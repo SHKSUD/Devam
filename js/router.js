@@ -123,7 +123,7 @@ function handleHashRoute() {
       switchTab('practice', true);
     } else if (head === 'quiz') {
       const qSub = (arg1 && SUBJECTS.some(s => s.id === arg1)) ? arg1 : (activeQuiz.subjectId || 'SCIENCE');
-      const qCh = arg2.startsWith('ch') ? (parseInt(arg2.replace('ch', ''), 10) || null) : null;
+      const qCh = arg2.startsWith('ch') ? (parseInt(arg2.replace('ch', ''), 10) || null) : (['PA1', 'PA2', 'MIDTERM', 'ANNUAL'].includes(arg2.toUpperCase()) ? arg2.toUpperCase() : null);
       if (!activeQuiz.questions.length || activeQuiz.subjectId !== qSub || activeQuiz.chapterNum !== qCh) {
         startQuiz(qSub, qCh);
       } else {

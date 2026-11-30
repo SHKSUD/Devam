@@ -109,6 +109,35 @@
         options: ["Christina Rossetti", "Robert Frost", "William Wordsworth", "Sarojini Naidu"],
         correct: 0,
         explanation: "Christina Rossetti wrote the famous poem 'The Rainbow'."
+      },
+      {
+        id: "e4",
+        chapter: "Chapter 4 - Unit 4 & PA-2 Grammar",
+        question: "Change into Passive Voice: 'Rohan wrote a diary entry.'",
+        options: [
+          "A diary entry is written by Rohan.",
+          "A diary entry was written by Rohan.",
+          "Rohan was writing a diary entry.",
+          "A diary entry has been written by Rohan."
+        ],
+        correct: 1,
+        explanation: "Simple past ('wrote') changes to 'was written' in Passive Voice."
+      },
+      {
+        id: "e5",
+        chapter: "Chapter 5 - Unit 5: Hamara Bharat & Prepositions",
+        question: "Choose the correct preposition: 'The book is lying ___ the table.'",
+        options: ["on", "between", "into", "among"],
+        correct: 0,
+        explanation: "'On' indicates a surface position above the table."
+      },
+      {
+        id: "e6",
+        chapter: "Chapter 6 - PA-2 Literature & Conjunctions",
+        question: "Which conjunction joins two contrasting ideas? 'He is tired ___ he finished his essay.'",
+        options: ["and", "yet", "because", "so"],
+        correct: 1,
+        explanation: "'Yet' (or 'but') connects two contrasting statements."
       }
     ],
     HINDI: [
@@ -122,11 +151,104 @@
       },
       {
         id: "h2",
-        chapter: "व्याकरण",
+        chapter: "Chapter 14 - व्याकरण",
         question: "संज्ञा के स्थान पर प्रयोग होने वाले शब्दों को क्या कहते हैं?",
         options: ["विशेषण", "क्रिया", "सर्वनाम", "अव्यय"],
         correct: 2,
         explanation: "जो शब्द संज्ञा के स्थान पर बोले या लिखे जाते हैं, उन्हें सर्वनाम कहते हैं।"
+      },
+      {
+        id: "h3",
+        chapter: "Chapter 8 - ईदगाह",
+        question: "'ईदगाह' कहानी के लेखक कौन हैं?",
+        options: ["सूरदास", "प्रेमचंद", "कबीरदास", "सुभद्रा कुमारी चौहान"],
+        correct: 1,
+        explanation: "प्रसिद्ध कहानी 'ईदगाह' मुंशी प्रेमचंद द्वारा लिखी गई है।"
+      },
+      {
+        id: "h4",
+        chapter: "Chapter 14 - व्याकरण (विलोम)",
+        question: "'आशा' शब्द का सही विलोम शब्द क्या है?",
+        options: ["उत्साह", "निराशा", "प्रसन्नता", "सफलता"],
+        correct: 1,
+        explanation: "'आशा' का विपरीतार्थक (विलोम) शब्द 'निराशा' है।"
+      },
+      {
+        id: "h5",
+        chapter: "Chapter 8 - ईदगाह",
+        question: "अमीना हामिद की रिश्ते में क्या लगती थी?",
+        options: ["माता", "दादी", "नानी", "मौसी"],
+        correct: 1,
+        explanation: "हामिद अपनी बूढ़ी दादी अमीना के साथ रहता था।"
+      },
+      {
+        id: "h6",
+        chapter: "Chapter 8 - ईदगाह",
+        question: "ईदगाह मेले में जाने से पहले हामिद के मन में क्या भाव था?",
+        options: ["उत्साह और प्रसन्नता", "उदासी", "डर", "क्रोध"],
+        correct: 0,
+        explanation: "गरीबी के बावजूद हामिद ईद के दिन सबसे अधिक प्रसन्न और उत्साहित था।"
+      },
+      {
+        id: "h7",
+        chapter: "Chapter 9 - साए",
+        question: "'शीतल' शब्द का सही विलोम शब्द क्या है?",
+        options: ["उष्ण (गर्म)", "ठंडा", "मधुर", "कोमल"],
+        correct: 0,
+        explanation: "'शीतल' का अर्थ ठंडा और इसका विलोम 'उष्ण' (गर्म) होता है।"
+      },
+      {
+        id: "h8",
+        chapter: "Chapter 9 - साए",
+        question: "वृक्ष मनुष्य को परोपकार का क्या संदेश देते हैं?",
+        options: [
+          "स्वयं धूप सहकर दूसरों को शीतल छाया देना",
+          "दूसरों से बदला लेना",
+          "सब कुछ अपने पास रखना",
+          "हमेशा अकेले रहना"
+        ],
+        correct: 0,
+        explanation: "पेड़ स्वयं कड़ी धूप सहते हैं और राहगीरों को छाया व फल देते हैं।"
+      },
+      {
+        id: "h9",
+        chapter: "Chapter 9 - साए",
+        question: "पेड़ों के संरक्षण से हमें मुख्य रूप से क्या प्राप्त होता है?",
+        options: ["शुद्ध वायु और छाया", "लोहा और कोयला", "प्लास्टिक", "काँच"],
+        correct: 0,
+        explanation: "पेड़ ऑक्सीजन (शुद्ध वायु) देते हैं और पर्यावरण का संतुलन बनाए रखते हैं।"
+      },
+      {
+        id: "h10",
+        chapter: "Chapter 10 - कबीर के दोहे",
+        question: "'ऐसी बानी बोलिए, मन का आपा खोय' में 'आपा' शब्द का क्या अर्थ है?",
+        options: ["अहंकार (घमंड)", "धन", "आँखें", "परिवार"],
+        correct: 0,
+        explanation: "'आपा खोना' अर्थात अपने अहंकार व घमंड को मिटाकर मीठे वचन बोलना।"
+      },
+      {
+        id: "h11",
+        chapter: "Chapter 10 - कबीर के दोहे",
+        question: "'पोथी पढ़ि पढ़ि जग मुआ, पंडित भया न कोय' — कबीरदास जी किस ज्ञान को सच्चा मानते हैं?",
+        options: ["प्रेम और मानवीय संवेदना का ज्ञान", "केवल किताबें रटना", "बहुत धन कमाना", "दूसरों से लड़ना"],
+        correct: 0,
+        explanation: "कबीर के अनुसार केवल किताबें पढ़ने से नहीं, बल्कि प्रेम और सद्भाव से ही सच्चा ज्ञान मिलता है।"
+      },
+      {
+        id: "h12",
+        chapter: "Chapter 14 - व्याकरण",
+        question: "'घोड़ा बहुत तेज़ दौड़ता है' — इस वाक्य में 'तेज़' शब्द क्या है?",
+        options: ["संज्ञा", "सर्वनाम", "क्रियाविशेषण", "विस्मयादिबोधक"],
+        correct: 2,
+        explanation: "'तेज़' शब्द दौड़ने (क्रिया) की रीति बता रहा है, अतः यह क्रियाविशेषण है।"
+      },
+      {
+        id: "h13",
+        chapter: "Chapter 14 - व्याकरण (पर्यायवाची)",
+        question: "निम्नलिखित में से कौन-सा शब्द 'जल' का पर्यायवाची नहीं है?",
+        options: ["पानी", "नीर", "अनल", "वारि"],
+        correct: 2,
+        explanation: "'अनल' अग्नि (आग) का पर्यायवाची है, जल का नहीं।"
       }
     ],
     SSC: [
@@ -163,6 +285,70 @@
         options: ["बालक खेलता है", "बालक पढ़ता है", "बालक सोता है", "बालक दौड़ता है"],
         correct: 1,
         explanation: "'पठति' इत्यस्य अर्थः 'पढ़ता है' भवति।"
+      },
+      {
+        id: "san2",
+        chapter: "Chapter 8 - अव्ययपदानि",
+        question: "'सः अधुना गच्छति' — अस्मिन् वाक्ये 'अधुना' पदस्य अर्थः कः?",
+        options: ["कल", "यहाँ", "अब (इस समय)", "वहाँ"],
+        correct: 2,
+        explanation: "'अधुना' एकम् अव्ययपदम् अस्ति यस्य अर्थः 'अब' भवति।"
+      },
+      {
+        id: "san3",
+        chapter: "Chapter 10 - धातुरूपाणि",
+        question: "'अहम् विद्यालयं ___।' रिक्तस्थाने उचितं क्रियापदं चित्वा लिखत:",
+        options: ["गच्छति", "गच्छसि", "गच्छामि", "गच्छन्ति"],
+        correct: 2,
+        explanation: "'अहम्' उत्तमपुरुष-एकवचनम् अस्ति, अतः 'गच्छामि' भवति।"
+      },
+      {
+        id: "san4",
+        chapter: "Chapter 8 - अव्ययपदानि",
+        question: "'श्वः' (आने वाला कल) इत्यस्य कः अर्थः?",
+        options: ["Yesterday (बीता हुआ कल)", "Tomorrow (आने वाला कल)", "Today (आज)", "Now (अब)"],
+        correct: 1,
+        explanation: "'श्वः' इत्युक्ते आने वाला कल (Tomorrow), 'ह्यः' इत्युक्ते बीता हुआ कल (Yesterday)।"
+      },
+      {
+        id: "san5",
+        chapter: "Chapter 9 - शब्दरूपाणि",
+        question: "'लता' शब्दस्य तृतीया-एकवचने किं रूपं भवति?",
+        options: ["लतया", "लताम्", "लतायाः", "लतायै"],
+        correct: 0,
+        explanation: "आकारान्त स्त्रीलिङ्ग 'लता' शब्दस्य तृतीया-एकवचने 'लतया' रूपं भवति।"
+      },
+      {
+        id: "san6",
+        chapter: "Chapter 9 - शब्दरूपाणि",
+        question: "'बालकेन' पदे का विभक्तिः अस्ति?",
+        options: ["प्रथमा", "द्वितीया", "तृतीया", "चतुर्थी"],
+        correct: 2,
+        explanation: "अकारान्त पुंलिङ्ग 'बालक' शब्दस्य तृतीया-एकवचने 'बालकेन' भवति।"
+      },
+      {
+        id: "san7",
+        chapter: "Chapter 10 - धातुरूपाणि",
+        question: "'सह ग्रन्थं पठिष्यति' — अस्मिन् वाक्ये कः लकारः प्रयुक्तः?",
+        options: ["लट् लकारः (वर्तमान)", "लृट् लकारः (भविष्यत्)", "लोट् लकारः (आज्ञा)", "लङ् लकारः (भूतकाल)"],
+        correct: 1,
+        explanation: "'पठिष्यति' भविष्यत्कालस्य (लृट् लकारस्य) प्रथमपुरुष-एकवचनम् अस्ति।"
+      },
+      {
+        id: "san8",
+        chapter: "Chapter 11 - संस्कृतसंख्या",
+        question: "संस्कृतभाषायां 'पञ्च' (5) कति सूचयति?",
+        options: ["चार", "पाँच", "सात", "दस"],
+        correct: 1,
+        explanation: "'पञ्च' इत्युक्ते संख्या 5 (पाँच)।"
+      },
+      {
+        id: "san9",
+        chapter: "Chapter 11 - संस्कृतसंख्या",
+        question: "'विंशतिः' संख्यायाः कृते कः अङ्कः अस्ति?",
+        options: ["10", "12", "15", "20"],
+        correct: 3,
+        explanation: "'विंशतिः' इत्यस्य अर्थः 20 (बीस) भवति।"
       }
     ],
     FRENCH: [

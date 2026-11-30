@@ -25,9 +25,35 @@ function shuffleWithCorrect(options, correctIdx) {
   };
 }
 
+function getTermChapters(subjectId, termKey) {
+  if (!termKey || typeof termKey !== 'string') return null;
+  const tk = termKey.toUpperCase();
+  const bp = (typeof EXAM_BLUEPRINTS !== 'undefined' && EXAM_BLUEPRINTS[subjectId]) || null;
+  if (bp && bp.termSyllabi && bp.termSyllabi[tk] && Array.isArray(bp.termSyllabi[tk].chapters)) {
+    return bp.termSyllabi[tk].chapters;
+  }
+  const sub = typeof SUBJECTS !== 'undefined' ? SUBJECTS.find(s => s.id === subjectId) : null;
+  if (sub && sub.termSyllabi && sub.termSyllabi[tk] && Array.isArray(sub.termSyllabi[tk].chapters)) {
+    return sub.termSyllabi[tk].chapters;
+  }
+  return null;
+}
+
+function matchChapterFilter(subjectId, chNum, filterVal) {
+  if (!filterVal) return true;
+  if (typeof filterVal === 'number') return Number(chNum) === filterVal;
+  if (typeof filterVal === 'string') {
+    const termChs = getTermChapters(subjectId, filterVal);
+    if (termChs) return termChs.includes(Number(chNum));
+    const asNum = Number(filterVal);
+    if (!isNaN(asNum)) return Number(chNum) === asNum;
+  }
+  return true;
+}
+
 function generateParametricQuestions(subjectId, chapterNum = null) {
   const out = [];
-  const want = (ch) => !chapterNum || Number(chapterNum) === ch;
+  const want = (ch) => matchChapterFilter(subjectId, ch, chapterNum);
 
   if (subjectId === 'MATH') {
     if (want(1)) {
@@ -221,7 +247,7 @@ function buildDynamicQuizPool(subjectId, chapterNum = null) {
   const subConcepts = (typeof CONCEPTS !== 'undefined' && CONCEPTS[subjectId]) ? CONCEPTS[subjectId] : {};
   Object.keys(subConcepts).forEach(chKey => {
     const chN = Number(chKey);
-    if (chapterNum && chN !== Number(chapterNum)) return;
+    if (!matchChapterFilter(subjectId, chN, chapterNum)) return;
     const chTitle = sub && sub.chapters[chN - 1] ? sub.chapters[chN - 1] : `Chapter ${chN}`;
     (subConcepts[chKey] || []).forEach(c => {
       (c.check || []).forEach(qItem => {
@@ -243,7 +269,7 @@ function buildDynamicQuizPool(subjectId, chapterNum = null) {
 
   if (activeBp) {
     (activeBp.sectionAMcqPool || []).forEach(m => {
-      if (chapterNum && Number(m.ch) !== Number(chapterNum)) return;
+      if (!matchChapterFilter(subjectId, m.ch, chapterNum)) return;
       const chTitle = sub && sub.chapters[m.ch - 1] ? sub.chapters[m.ch - 1] : `Chapter ${m.ch}`;
       const cleanOpts = m.options.map(o => o.replace(/^(?:[A-D]\.|\([a-d]\))\s*/i, ''));
       const shuffled = shuffleWithCorrect(cleanOpts, m.correct);
@@ -263,7 +289,7 @@ function buildDynamicQuizPool(subjectId, chapterNum = null) {
   baseList.forEach(qItem => {
     const chMatch = (qItem.chapter || '').match(/Chapter\s*(\d+)/i);
     const parsedCh = chMatch ? Number(chMatch[1]) : null;
-    if (chapterNum && parsedCh && parsedCh !== Number(chapterNum)) return;
+    if (parsedCh && !matchChapterFilter(subjectId, parsedCh, chapterNum)) return;
     const shuffled = shuffleWithCorrect(qItem.options, qItem.correct);
     pushUnique({
       chapterNum: parsedCh,
@@ -294,8 +320,28 @@ function populateQuizSelectors(subjectId, chapterNum) {
   if (chSel) {
     const sub = SUBJECTS.find(s => s.id === subjectId);
     const chapters = sub ? sub.chapters : [];
-    chSel.innerHTML = `<option value="">All Chapters (Mixed)</option>` +
-      chapters.map((name, i) => `<option value="${i + 1}" ${Number(chapterNum) === i + 1 ? 'selected' : ''}>Ch ${i + 1}: ${escapeHtml(name)}</option>`).join('');
+    const pa2Chs = getTermChapters(subjectId, 'PA2');
+    const pa1Chs = getTermChapters(subjectId, 'PA1');
+    const midChs = getTermChapters(subjectId, 'MIDTERM');
+    const isPa2 = String(chapterNum).toUpperCase() === 'PA2';
+    const isPa1 = String(chapterNum).toUpperCase() === 'PA1';
+    const isMid = String(chapterNum).toUpperCase() === 'MIDTERM';
+
+    let optionsHtml = `<option value="">All Chapters (Mixed)</option>`;
+    if (pa2Chs && pa2Chs.length) {
+      optionsHtml += `<option value="PA2" ${isPa2 ? 'selected' : ''}>⚡ PA-2 Syllabus (Ch ${pa2Chs.join(', ')})</option>`;
+    }
+    if (pa1Chs && pa1Chs.length) {
+      optionsHtml += `<option value="PA1" ${isPa1 ? 'selected' : ''}>PA-1 Syllabus (Ch ${pa1Chs.join(', ')})</option>`;
+    }
+    if (midChs && midChs.length) {
+      optionsHtml += `<option value="MIDTERM" ${isMid ? 'selected' : ''}>Mid-Term Syllabus (Ch ${midChs.join(', ')})</option>`;
+    }
+    optionsHtml += chapters.map((name, i) =>
+      `<option value="${i + 1}" ${Number(chapterNum) === i + 1 ? 'selected' : ''}>Ch ${i + 1}: ${escapeHtml(name)}</option>`
+    ).join('');
+
+    chSel.innerHTML = optionsHtml;
   }
 }
 
@@ -304,7 +350,8 @@ function onQuizSubjectChange(newSubId) {
 }
 
 function onQuizChapterChange(chVal) {
-  startQuiz(activeQuiz.subjectId || 'SCIENCE', chVal ? Number(chVal) : null);
+  const parsedVal = chVal ? (isNaN(Number(chVal)) ? chVal : Number(chVal)) : null;
+  startQuiz(activeQuiz.subjectId || 'SCIENCE', parsedVal);
 }
 
 function refreshActiveQuiz() {

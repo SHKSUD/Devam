@@ -103,7 +103,13 @@
         'The Unlikely Best Friends',
         "A Friend's Prayer",
         'The Chair'
-      ]
+      ],
+      termSyllabi: {
+        PA1: { label: 'PA-1', chapters: [1, 2, 4] },
+        MIDTERM: { label: 'Mid-Term', chapters: [1, 2, 3, 4, 5, 6] },
+        PA2: { label: 'PA-2', chapters: [4, 5, 6] },
+        ANNUAL: { label: 'Annual', chapters: [1, 2, 3, 4, 5, 6] }
+      }
     },
     {
       id: 'HINDI',
@@ -131,7 +137,13 @@
         'नीलू',
         'पत्र और डायरी',
         'अभ्यास और व्याकरण'
-      ]
+      ],
+      termSyllabi: {
+        PA1: { label: 'PA-1', chapters: [1, 2, 3] },
+        MIDTERM: { label: 'Mid-Term', chapters: [1, 2, 3, 4, 5, 6, 7] },
+        PA2: { label: 'PA-2', chapters: [8, 9, 10, 14] },
+        ANNUAL: { label: 'Annual', chapters: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] }
+      }
     },
     {
       id: 'SANSKRIT',
@@ -144,7 +156,13 @@
       syllabus: 'CURRICULUM/SYLLABUS/Sankrit_Dipakam_Syllabus.pdf',
       samplePaper: 'CURRICULUM/SAMPLE_PAPERS/MID_TERM/SANSKRIT_VIA_SMP_.pdf',
       khanQuery: 'ncert sanskrit class 6 deepakam',
-      chapters: Array.from({ length: 17 }, (_, i) => `दीपकम - प्रथमो भागः (पाठ ${i + 1})`)
+      chapters: Array.from({ length: 17 }, (_, i) => `दीपकम - प्रथमो भागः (पाठ ${i + 1})`),
+      termSyllabi: {
+        PA1: { label: 'PA-1', chapters: [1, 2, 3, 4] },
+        MIDTERM: { label: 'Mid-Term', chapters: [1, 2, 3, 4, 5, 6, 7] },
+        PA2: { label: 'PA-2', chapters: [8, 9, 10, 11] },
+        ANNUAL: { label: 'Annual', chapters: Array.from({ length: 17 }, (_, i) => i + 1) }
+      }
     },
     {
       id: 'FRENCH',

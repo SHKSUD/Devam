@@ -138,7 +138,7 @@ function openTermPaperFromDatesheet(subjectId, termKey) {
     annualPaperState.paper = null;
     openAnnualPaperStudio(subjectId);
   } else {
-    startQuiz(subjectId);
+    startQuiz(subjectId, termKey || 'PA2');
   }
 }
 
@@ -372,6 +372,11 @@ function renderIveHome() {
             const bp = EXAM_BLUEPRINTS[ex.subjectId] || null;
             if (bp && bp.termSyllabi && bp.termSyllabi[activeTermKey]) {
               sylInfo = `Ch ${bp.termSyllabi[activeTermKey].chapters.join(', ')}`;
+            } else {
+              const subObj = SUBJECTS.find(s => s.id === ex.subjectId);
+              if (subObj && subObj.termSyllabi && subObj.termSyllabi[activeTermKey]) {
+                sylInfo = `Ch ${subObj.termSyllabi[activeTermKey].chapters.join(', ')}`;
+              }
             }
 
             return `
@@ -392,8 +397,13 @@ function renderIveHome() {
                 </div>
                 <div class="datesheet-action-col">
                   <button class="btn-suave ${ex.hasMockPaper ? 'primary' : ''}" onclick="openTermPaperFromDatesheet('${ex.subjectId}', '${activeTermKey}')">
-                    ${ex.hasMockPaper ? `${termData.maxMarks}M Paper ›` : 'Quick Quiz ›'}
+                    ${ex.hasMockPaper ? `${termData.maxMarks}M Paper ›` : `${activeTermKey} Quiz ›`}
                   </button>
+                  ${ex.hasMockPaper ? `
+                    <button class="btn-suave" style="font-size:11px;padding:3px 8px;margin-top:4px;" onclick="startQuiz('${ex.subjectId}', '${activeTermKey}')" title="5-Question ${activeTermKey} Quick Quiz">
+                      ⚡ Quick Quiz ›
+                    </button>
+                  ` : ''}
                 </div>
               </div>
             `;

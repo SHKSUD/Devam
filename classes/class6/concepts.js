@@ -439,6 +439,32 @@
           ]
         }
       ],
+      3: [
+        {
+          id: 'ssc3-landforms', section: '3.1–3.3', title: 'Mountains, Plateaus and Plains',
+          idea: 'Earth’s major landforms—mountains, plateaus and plains—shape human settlements, farming and livelihoods.',
+          explain: 'Mountains are steep landforms with snow-capped peaks (Himalayas); plateaus are elevated flat-topped tablelands rich in minerals (Deccan Plateau); plains are flat, fertile river-deposited lands ideal for agriculture (Ganga Plain).',
+          example: 'Terrace farming is practiced on mountain slopes, while mining is common in mineral-rich plateaus like Chota Nagpur.',
+          check: [
+            { q: 'Which landform is most suitable for large-scale crop cultivation and dense settlements due to fertile alluvial soil?', options: ['Mountain peaks', 'River Plains', 'Steep gorges', 'Volcanic craters'], correct: 1, why: 'River plains have flat terrain and fertile alluvial soil deposited by rivers.' },
+            { q: 'Why are plateaus often called "storehouses of minerals"?', options: ['They are always underwater', 'They contain rich deposits of iron, coal, and manganese', 'They have no rocks', 'They receive zero rainfall'], correct: 1, why: 'Ancient plateau rocks (like the Chota Nagpur & Deccan plateaus) hold abundant mineral ores.' },
+            { q: 'Which farming method is specially adapted for steep mountain slopes?', options: ['Terrace farming', 'Deep-sea fishing', 'Canal dredging', 'Desert oasis farming'], correct: 0, why: 'Steps or terraces are cut into mountain slopes to slow water runoff and grow crops.' }
+          ]
+        }
+      ],
+      7: [
+        {
+          id: 'ssc7-roots', section: '7.1–7.4', title: 'Vedas, Upanishads, Buddhism and Jainism',
+          idea: 'India’s ancient cultural roots grew from Vedic hymns, Upanishadic inquiry, and the teachings of the Buddha and Mahāvīra.',
+          explain: 'The Rig Veda is the oldest Vedic text; Upanishads explore the nature of consciousness (Brahman and Ātman). Siddhārtha Gautama (Buddha) taught the Four Noble Truths and ahimsā; Vardhamāna Mahāvīra (24th Tīrthaṅkara) emphasized ahimsā, anekāntavāda and aparigraha.',
+          example: 'The Sarnath Lion Capital of Ashoka is India’s national emblem, symbolizing dharma and peace.',
+          check: [
+            { q: 'Which is the oldest of the four Vedas?', options: ['Sāma Veda', 'Yajur Veda', 'Rig Veda', 'Atharva Veda'], correct: 2, why: 'The Rig Veda is the oldest Vedic text, composed in early Sanskrit.' },
+            { q: 'Who was the 24th Tīrthaṅkara of Jainism who taught non-violence (ahimsā) and non-possession (aparigraha)?', options: ['Gautama Buddha', 'Vardhamāna Mahāvīra', 'Emperor Ashoka', 'Chanakya'], correct: 1, why: 'Vardhamāna Mahāvīra revitalized Jain teachings as the 24th Tīrthaṅkara.' },
+            { q: 'Where did Gautama Buddha deliver his first sermon after attaining enlightenment?', options: ['Bodh Gaya', 'Sarnath', 'Lumbini', 'Nalanda'], correct: 1, why: 'He delivered his first sermon (Dharmachakrapravartana) at Sarnath near Varanasi.' }
+          ]
+        }
+      ],
       10: [
         {
           id: 'ssc10-democracy', section: '10.1–10.3', title: 'Three organs of government and grassroots democracy',
@@ -447,6 +473,19 @@
           example: 'In a village Gram Sabha, adult residents directly discuss and decide local priorities.',
           check: [
             { q: 'Which organ of government is responsible for making laws?', options: ['Judiciary', 'Executive', 'Legislature', 'Police'], correct: 2, why: 'The Legislature (Parliament / State Assembly) debates and passes laws.' }
+          ]
+        }
+      ],
+      12: [
+        {
+          id: 'ssc12-urban', section: '12.1–12.3', title: 'Urban Local Bodies & Citizen Participation',
+          idea: 'Cities and towns are governed locally through Wards, Nagar Panchayats, Municipal Councils and Municipal Corporations.',
+          explain: 'Towns transitioning from rural to urban have a Nagar Panchayat; medium cities (1–10 lakh population) have a Municipal Council (Nagar Palika); large cities (>10 lakh) have a Municipal Corporation (Mahanagar Nigam). Citizens elect Ward Councillors and fund services via property & water taxes.',
+          example: 'Indore has consistently topped Swachh Survekshan thanks to active citizen waste segregation and Municipal Corporation coordination.',
+          check: [
+            { q: 'Which urban local body governs a small town transitioning from rural to urban?', options: ['Municipal Corporation', 'Nagar Panchayat', 'Gram Sabha', 'High Court'], correct: 1, why: 'A Nagar Panchayat serves smaller towns in transition from rural to urban areas.' },
+            { q: 'For administrative and election purposes, a city is divided into smaller units called:', options: ['States', 'Wards', 'Continents', 'Zones only'], correct: 1, why: 'Each city is divided into Wards, and residents elect a Ward Councillor.' },
+            { q: 'Which of these is a primary source of revenue for Urban Local Bodies?', options: ['Property tax and water charges', 'International tariffs', 'Income tax', 'Passport fees'], correct: 0, why: 'Municipalities collect property tax, water charges, and local trade license fees.' }
           ]
         }
       ]
@@ -474,6 +513,42 @@
             { q: 'What lesson does the Fox teach the Raven at the end?', options: ['Always sing loudly', 'Ignore sweet words that make you glow with pride', 'Never sit on trees', 'Share food with foxes'], correct: 1, why: 'Flattery is often a trap used by the cunning.' }
           ]
         }
+      ],
+      4: [
+        {
+          id: 'e4-friends', section: 'Unit 2 / PA-2', title: 'The Unlikely Best Friends & Grammar: Voice/Adverbs',
+          idea: 'True friendship crosses boundaries of species and background through kindness and loyalty.',
+          explain: 'Gajaraj the royal elephant and Buntee the stray dog form a deep bond in the royal stables, refusing to eat when separated. In PA-2 Grammar, Active Voice focuses on the doer ("Gajaraj ate the food"), while Passive Voice focuses on the receiver ("The food was eaten by Gajaraj").',
+          example: 'Adverbs modify verbs/adjectives (e.g., "quietly", "always"); Prepositions show relation ("under the tree", "beside Buntee").',
+          check: [
+            { q: 'Identify the Passive Voice sentence:', options: ['The dog chased the ball.', 'The ball was chased by the dog.', 'She writes a diary entry.', 'They played yoga together.'], correct: 1, why: 'In passive voice, the object becomes the subject ("was chased by...").' },
+            { q: 'In "Buntee waited patiently outside the stable", which word is an adverb?', options: ['Buntee', 'waited', 'patiently', 'stable'], correct: 2, why: '"Patiently" describes how Buntee waited, making it an adverb of manner.' }
+          ]
+        }
+      ],
+      5: [
+        {
+          id: 'e5-prayer', section: 'Unit 2 / PA-2', title: "A Friend's Prayer & Prepositions / Conjunctions",
+          idea: 'Gratitude and empathy make friendships meaningful — caring for friends in both joy and sorrow.',
+          explain: 'The poet wishes to be the kind of friend who understands unspoken feelings and stands beside friends without judging. Conjunctions (and, but, because, although) join clauses smoothly.',
+          example: 'Interjections express sudden emotion: "Hurrah!", "Alas!", "Oh!"',
+          check: [
+            { q: 'Choose the correct conjunction: "She practiced yoga daily ___ she wanted better focus."', options: ['but', 'because', 'or', 'unless'], correct: 1, why: '"Because" introduces the reason why she practiced daily.' },
+            { q: 'Which word is an interjection in "Bravo! You won the race."?', options: ['You', 'won', 'Bravo!', 'race'], correct: 2, why: '"Bravo!" expresses sudden praise/emotion.' }
+          ]
+        }
+      ],
+      6: [
+        {
+          id: 'e6-chair', section: 'Unit 2 / PA-2', title: 'The Chair & Unit 4–5 PA-2 Literature + Grammar',
+          idea: 'True friends stand by you during hard times; fair-mindedness and sportsmanship matter more than winning.',
+          explain: 'Mario discovers with an invisible magic chair who his real friends are when he falls—only Goga, Julio, and Teresa catch him. In PA-2 Poorvi Unit 4 (Change of Heart, The Winner, Yoga) & Unit 5 (Hamara Bharat), we celebrate inner strength, mindfulness, and India’s diverse heritage.',
+          example: 'Diary Entry format starts with Date, Day, Time, Salutation ("Dear Diary"), and first-person reflection.',
+          check: [
+            { q: 'In "The Winner" (Unit 4), what happens at dusk when the game ends?', options: ['The sun rises', 'Night wins and the children must go home', 'It starts snowing', 'The ball disappears'], correct: 1, why: 'In the poem, "Night wins!" as evening darkness brings play to a close.' },
+            { q: 'Which preposition correctly completes: "Yoga keeps our mind ___ peace."?', options: ['at', 'into', 'over', 'between'], correct: 0, why: 'The standard idiomatic prepositional phrase is "at peace".' }
+          ]
+        }
       ]
     },
 
@@ -488,6 +563,53 @@
             { q: 'कविता में भारत के चरण कौन पखारता है?', options: ['हिमालय', 'हिंद महासागर (सिंधु)', 'झरने', 'बादल'], correct: 1, why: 'दक्षिण में स्थित सिंधु (हिंद महासागर) भारत के चरणों को धोता है।' }
           ]
         }
+      ],
+      8: [
+        {
+          id: 'h8-idgah', section: 'पाठ 8 (PA-2)', title: 'ईदगाह (प्रेमचंद) — त्याग और संवेदनशीलता',
+          idea: 'ईदगाह कहानी बालक हामिद के निस्वार्थ प्रेम, विवेक और अपनी दादी अमीना के प्रति संवेदनशीलता को दर्शाती है।',
+          explain: 'मेले में सभी बच्चे मिठाइयाँ और खिलौने खरीदते हैं, लेकिन हामिद अपने तीन पैसों से लोहे का चिमटा खरीदता है ताकि रोटी सेंकते समय उसकी दादी के हाथ न जलें।',
+          example: 'मुहावरा: "दिल कचोटना" — मन में गहरी पीड़ा होना।',
+          check: [
+            { q: 'हामिद ने मेले में अपनी दादी अमीना के लिए क्या खरीदा?', options: ['मिट्टी का सिपाही', 'लोहे का चिमटा', 'जलेबी', 'काँच की चूड़ियाँ'], correct: 1, why: 'हामिद ने सोचा कि चिमटे से रोटी उतारते समय दादी की उँगलियाँ नहीं जलेंगी।' },
+            { q: 'प्रेमचंद की कहानी "ईदगाह" में हामिद के पास कुल कितने पैसे थे?', options: ['दो पैसे', 'तीन पैसे', 'पाँच पैसे', 'दस पैसे'], correct: 1, why: 'हामिद के पास केवल तीन पैसे थे, जिनसे उसने चिमटा खरीदा।' }
+          ]
+        }
+      ],
+      9: [
+        {
+          id: 'h9-saye', section: 'पाठ 9 (PA-2)', title: 'साए — प्रकृति और जीवन का सहारा',
+          idea: 'साए कविता/पाठ में वृक्षों की छाया, प्रकृति के संरक्षण और आपसी सहयोग के महत्व को समझाया गया है।',
+          explain: 'पेड़ स्वयं धूप सहकर दूसरों को शीतल छाया देते हैं; उसी प्रकार मनुष्य को भी परोपकारी बनना चाहिए।',
+          example: 'विलोम शब्द: "छाया" का विलोम "धूप" होता है।',
+          check: [
+            { q: '"साए" शब्द का क्या अर्थ है?', options: ['छाया / आश्रय', 'क्रोध', 'पर्वत', 'नदी'], correct: 0, why: '"साया" (बहुवचन "साए") का अर्थ छाया या आश्रय होता है।' }
+          ]
+        }
+      ],
+      10: [
+        {
+          id: 'h10-kabir', section: 'पाठ 10 (PA-2)', title: 'कबीर के दोहे — मीठी वाणी और समय का महत्व',
+          idea: 'कबीरदास जी ने अपने दोहों में अहंकार त्यागने, मधुर बोलने और आज का काम आज ही करने की सीख दी है।',
+          explain: '"ऐसी बानी बोलिए, मन का आपा खोय" में मधुर वाणी का महत्व है, और "काल्ह करै सो आज कर" में समय के सदुपयोग का संदेश है।',
+          example: 'दोहा: "बुरा जो देखन मैं चला, बुरा न मिलिया कोय" — पहले अपने भीतर झाँकना चाहिए।',
+          check: [
+            { q: 'कबीर के अनुसार हमें कैसी वाणी बोलनी चाहिए?', options: ['अहंकार भरी', 'मधुर और शीतल वाणी', 'कठोर वाणी', 'बहुत तेज़ आवाज़ में'], correct: 1, why: 'मीठी वाणी बोलने से स्वयं को भी शीतलता मिलती है और सुनने वाले को भी सुख होता है।' },
+            { q: '"काल्ह करै सो आज कर, आज करै सो अब" — इस दोहे में किसका महत्व बताया गया है?', options: ['धन का', 'समय के सदुपयोग का', 'क्रोध का', 'आलस्य का'], correct: 1, why: 'कबीर समय की कद्र करने और कार्य न टालने की प्रेरणा देते हैं।' }
+          ]
+        }
+      ],
+      14: [
+        {
+          id: 'h14-vyakaran', section: 'व्याकरण (PA-2)', title: 'विशेषण, क्रिया, काल और मुहावरे',
+          idea: 'संज्ञा या सर्वनाम की विशेषता बताने वाले शब्द विशेषण कहलाते हैं और कार्य के होने का बोध कराने वाले शब्द क्रिया कहलाते हैं।',
+          explain: 'काल के तीन भेद हैं: भूतकाल (बीता समय), वर्तमान काल (चल रहा समय) और भविष्यत् काल (आने वाला समय)।',
+          example: '"ईमानदार बालक ने सच बोला" — यहाँ "ईमानदार" विशेषण है और "बोला" भूतकाल की क्रिया है।',
+          check: [
+            { q: '"मीठा आम" में "मीठा" शब्द व्याकरण की दृष्टि से क्या है?', options: ['संज्ञा', 'सर्वनाम', 'विशेषण', 'क्रिया'], correct: 2, why: '"मीठा" शब्द आम (संज्ञा) की विशेषता बता रहा है, इसलिए यह विशेषण है।' },
+            { q: '"कल हम विद्यालय जाएंगे" — यह वाक्य किस काल का है?', options: ['भूतकाल', 'वर्तमान काल', 'भविष्यत् काल', 'इनमें से कोई नहीं'], correct: 2, why: '"जाएंगे" आने वाले समय (भविष्यत् काल) का बोध कराता है।' }
+          ]
+        }
       ]
     },
 
@@ -500,6 +622,53 @@
           example: 'सः गच्छति (वह जाता है), तौ गच्छतः (वे दोनों जाते हैं), ते गच्छन्ति (वे सब जाते हैं)।',
           check: [
             { q: '"बालकाः" के साथ कौन-सी क्रिया सही है?', options: ['पठति', 'पठतः', 'पठन्ति', 'पठसि'], correct: 2, why: '"बालकाः" प्रथम पुरुष बहुवचन है, इसलिए "पठन्ति" आएगा।' }
+          ]
+        }
+      ],
+      8: [
+        {
+          id: 'san8-avyaya', section: 'पाठ 8 (PA-2)', title: 'अव्ययपदानि और सदाचारः',
+          idea: 'जो शब्द तीनों लिङ्गों, सभी विभक्तियों और वचनों में एक समान रहते हैं (बदलते नहीं), उन्हें अव्यय कहते हैं।',
+          explain: 'प्रमुख अव्यय शब्द: अत्र (यहाँ), तत्र (वहाँ), कुत्र (कहाँ), सर्वत्र (सब जगह), अधुना (अब), श्वः (आने वाला कल), ह्यः (बीता हुआ कल)।',
+          example: 'ईश्वरः सर्वत्र अस्ति। (ईश्वर सब जगह है।)',
+          check: [
+            { q: 'संस्कृत में "यहाँ" के लिए कौन-सा अव्यय प्रयोग होता है?', options: ['तत्र', 'अत्र', 'कुत्र', 'सर्वत्र'], correct: 1, why: '"अत्र" का अर्थ यहाँ, "तत्र" का वहाँ और "कुत्र" का कहाँ होता है।' },
+            { q: 'निम्नलिखित में से कौन-सा शब्द "अव्यय" है?', options: ['बालकः', 'लता', 'सर्वत्र', 'फलम्'], correct: 2, why: '"सर्वत्र" का रूप कभी नहीं बदलता, अतः यह अव्यय है।' }
+          ]
+        }
+      ],
+      9: [
+        {
+          id: 'san9-shabdroop', section: 'पाठ 9 (PA-2)', title: 'शब्दरूपाणि — बालक, लता और फल',
+          idea: 'संस्कृत में संज्ञा शब्दों के रूप विभक्तियों (प्रथमा से सप्तमी) और वचनों के अनुसार चलते हैं।',
+          explain: 'अकारान्त पुंलिङ्ग "बालक" (बालकः, बालकौ, बालकाः), आकारान्त स्त्रीलिङ्ग "लता" (लता, लते, लताः), और नपुंसकलिङ्ग "फल" (फलम्, फले, फलानि)।',
+          example: 'वृक्षात् फलानि पतन्ति। (पेड़ से फल गिरते हैं — पञ्चमी विभक्ति "वृक्षात्")।',
+          check: [
+            { q: '"फलम्" शब्द का बहुवचन रूप क्या होगा?', options: ['फले', 'फलानि', 'फलाः', 'फलस्य'], correct: 1, why: 'नपुंसकलिङ्ग प्रथमा विभक्ति में फलम् — फले — फलानि होता है।' },
+            { q: '"बालकस्य" में कौन-सी विभक्ति है?', options: ['प्रथमा', 'तृतीया', 'षष्ठी', 'सप्तमी'], correct: 2, why: 'षष्ठी एकवचन में "बालकस्य" (बालक का) रूप बनता है।' }
+          ]
+        }
+      ],
+      10: [
+        {
+          id: 'san10-dhaturoop', section: 'पाठ 10 (PA-2)', title: 'धातुरूपाणि — लट् एवं लृट् लकारः',
+          idea: 'वर्तमान काल के लिए लट् लकार (पठति) तथा भविष्यत् काल के लिए लृट् लकार (पठिष्यति) का प्रयोग होता है।',
+          explain: 'लट् लकार: पठति, पठतः, पठन्ति; मध्यम पुरुष: पठसि, पठथः, पठथ; उत्तम पुरुष: पठामि, पठावः, पठामः। लृट् लकार में गम् धातु का रूप "गमिष्यति" बनता है।',
+          example: 'अहम् पुस्तकं पठामि। (मैं पुस्तक पढ़ता हूँ।) / अहम् ग्रामं गमिष्यामि। (मैं गाँव जाऊँगा।)',
+          check: [
+            { q: '"त्वम्" (तुम) के साथ "पठ्" धातु लट् लकार में कौन-सा रूप सही है?', options: ['पठति', 'पठसि', 'पठामि', 'पठन्ति'], correct: 1, why: '"त्वम्" मध्यम पुरुष एकवचन है, इसलिए "पठसि" लगता है।' },
+            { q: '"गम्" धातु का लृट् लकार (भविष्यत् काल) प्रथम पुरुष एकवचन रूप क्या है?', options: ['गच्छति', 'अगच्छत्', 'गमिष्यति', 'गच्छतु'], correct: 2, why: 'भविष्यत् काल में गम् का रूप गमिष्यति, गमिष्यतः, गमिष्यन्ति चलता है।' }
+          ]
+        }
+      ],
+      11: [
+        {
+          id: 'san11-sankhya', section: 'पाठ 11 (PA-2)', title: 'संस्कृत संख्या (1–20) और सूक्तयः',
+          idea: 'संस्कृत में 1 से 4 तक संख्याओं के रूप लिङ्ग के अनुसार बदलते हैं, जबकि 5 से आगे सभी लिङ्गों में समान रहते हैं।',
+          explain: 'पुंलिङ्ग: एकः, द्वौ, त्रयः, चत्वारः। स्त्रीलिङ्ग: एका, द्वे, तिस्रः, चतस्रः। 5 = पञ्च, 6 = षट्, 7 = सप्त, 8 = अष्ट, 9 = नव, 10 = दश।',
+          example: 'सप्ताहे सप्त दिवसाः भवन्ति। (सप्ताह में सात दिन होते हैं।)',
+          check: [
+            { q: 'संस्कृत में "दस" (10) को क्या कहते हैं?', options: ['नव', 'दश', 'एकादश', 'विंशतिः'], correct: 1, why: '9 = नव, 10 = दश, 11 = एकादश, 20 = विंशतिः।' }
           ]
         }
       ]
