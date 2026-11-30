@@ -1,0 +1,482 @@
+/**
+ * Master Study App — Class VI Academic Suite
+ * Core Logic & State Management
+ * Includes: Rebuilt Formulas (Point 4) & Gemini Navy Video Studio (Point 6)
+ */
+
+// Class data for the active class is loaded from classes/registry.js
+const ACTIVE_CLASS = getActiveClass();
+const SUBJECTS = ACTIVE_CLASS.data.subjects || [];
+const SAMPLE_PAPERS_DATA = ACTIVE_CLASS.data.samplePapers || [];
+const WEBAPPS_DATA = ACTIVE_CLASS.data.webapps || [];
+const EXAM_SCHEDULE_DATA = ACTIVE_CLASS.data.examSchedule || [];
+const DATESHEETS_DATA = ACTIVE_CLASS.data.datesheets || {};
+const DEEP_LEARNING_DATA = ACTIVE_CLASS.data.deepLearning || { verticals: [], missions: [] };
+
+// One-time move of old (pre-registry) Class 6 progress into class-scoped keys
+(function migrateLegacyStorage() {
+  const pairs = [[classStorageKey('completed', ACTIVE_CLASS.id), 'completed'], [classStorageKey('notebook_urls', ACTIVE_CLASS.id), 'notebook_urls'], [classStorageKey('scratchpad', ACTIVE_CLASS.id), 'scratchpad']];
+  try {
+    pairs.forEach(([oldKey, name]) => {
+      const newKey = classStorageKey(name, '6');
+      const old = localStorage.getItem(oldKey);
+      if (old !== null && localStorage.getItem(newKey) === null) localStorage.setItem(newKey, old);
+    });
+  } catch (e) {}
+})();
+const QUIZ_DATA = ACTIVE_CLASS.data.quiz || {};
+const FORMULA_DATABASE = ACTIVE_CLASS.data.formulas || [];
+const CURATED_VIDEOS_DATABASE = ACTIVE_CLASS.data.videos || [];
+const CONCEPTS = ACTIVE_CLASS.data.concepts || {};
+const EXAM_BLUEPRINTS = ACTIVE_CLASS.data.examBlueprints || {};
+
+function todayIsoKey(d = new Date()) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+// Global State (Jony Ive v2 Restrained Architecture)
+let appState = {
+  activeTab: 'home',
+  activeDest: 'home',
+  previousDest: 'home',
+  theme: localStorage.getItem('study_theme_ive_v2') || 'dark',
+  skin: localStorage.getItem('study_skin_ive_v2') || 'cyber',
+  studyMode: localStorage.getItem('study_mode_ive_v2') || 'regular',
+  learnSubjectId: 'SCIENCE',
+  chapterTab: 'watch',
+  chapterVideoPlaying: false,
+  lastStudied: JSON.parse(localStorage.getItem(classStorageKey('last_studied', ACTIVE_CLASS.id)) || '{"subjectId":"SCIENCE","chapterNum":3}'),
+  todayTasks: JSON.parse(localStorage.getItem(classStorageKey('today_tasks_' + todayIsoKey(), ACTIVE_CLASS.id)) || '{"video":false,"quiz":false,"revise":false}'),
+  currentSubject: null,
+  currentReaderDoc: null,
+  completedChapters: JSON.parse(localStorage.getItem(classStorageKey('completed', ACTIVE_CLASS.id)) || '{}'),
+  mastery: JSON.parse(localStorage.getItem(classStorageKey('mastery', ACTIVE_CLASS.id)) || '{}'),
+  conceptAnswers: {},
+  openConceptPanels: new Set(),
+  notebookUrls: JSON.parse(localStorage.getItem(classStorageKey('notebook_urls', ACTIVE_CLASS.id)) || '{}'),
+  searchQuery: '',
+  formulaCategory: 'ALL',
+  formulaSearchQuery: '',
+  videoCategory: 'ALL',
+  conceptCategory: 'ALL',
+  activeConceptDetail: null,
+  subjectViewMode: localStorage.getItem('study_subject_view_mode') || 'swipe',
+  subjectSwipeIndex: 0,
+  conceptViewMode: localStorage.getItem('study_concept_view_mode') || 'swipe',
+  conceptSwipeIndex: 0,
+  deepVertical: 'ALL',
+  activeDeepMissionId: 'dl_spacex_staging',
+  deepSimState: {},
+  deepMastered: JSON.parse(localStorage.getItem(classStorageKey('deep_mastered', ACTIVE_CLASS.id)) || '{}'),
+  deepChallengePicks: {},
+  deepHintOpen: {},
+  examHomeTerm: null,
+  parentMode: localStorage.getItem('study_parent_mode') === 'true',
+  focusSessions: Number(localStorage.getItem(classStorageKey('focus_sessions', ACTIVE_CLASS.id)) || 0)
+};
+
+const SUBJECT_SHORT_NAMES = {
+  MATH: 'Maths',
+  SCIENCE: 'Science',
+  SSC: 'Social',
+  HINDI: 'Hindi',
+  ENGLISH: 'English',
+  SANSKRIT: 'Sanskrit',
+  FRENCH: 'French'
+};
+
+const SUBJECT_ACCENT_COLORS = {
+  MATH: '#2563EB',
+  SCIENCE: '#16A34A',
+  SSC: '#D97706',
+  HINDI: '#DB2777',
+  ENGLISH: '#0891B2',
+  SANSKRIT: '#9333EA',
+  FRENCH: '#64748B'
+};
+
+// ---------------------------------------------------------------------------
+// PHASE 2: INDEXEDDB PROGRESS MODEL + SPACED REPETITION (LEITNER / SM-2)
+// ---------------------------------------------------------------------------
+appState.srSchedule = JSON.parse(localStorage.getItem(classStorageKey('sr_schedule', ACTIVE_CLASS.id)) || '{}');
+appState.missedQuizCards = JSON.parse(localStorage.getItem(classStorageKey('missed_quiz_cards', ACTIVE_CLASS.id)) || '[]');
+appState.quizAttempts = JSON.parse(localStorage.getItem(classStorageKey('quiz_attempts', ACTIVE_CLASS.id)) || '[]');
+appState.activityLog = JSON.parse(localStorage.getItem(classStorageKey('activity_log', ACTIVE_CLASS.id)) || '{}');
+appState.showCoverageReport = false;
+
+const SR_INTERVAL_DAYS = { 1: 0, 2: 1, 3: 3, 4: 7, 5: 14 };
+const IDB_NAME = 'DevamStudyDB';
+const IDB_VERSION = 1;
+const IDB_STORE = 'progress_v2';
+let idbInstance = null;
+const localStateUpdatedAt = {};
+
+function openStudyIndexedDB() {
+  return new Promise((resolve) => {
+    if (typeof indexedDB === 'undefined') { resolve(null); return; }
+    if (idbInstance) { resolve(idbInstance); return; }
+    try {
+      const req = indexedDB.open(IDB_NAME, IDB_VERSION);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(IDB_STORE)) {
+          db.createObjectStore(IDB_STORE, { keyPath: 'key' });
+        }
+      };
+      req.onsuccess = (e) => {
+        idbInstance = e.target.result;
+        resolve(idbInstance);
+      };
+      req.onerror = () => resolve(null);
+    } catch (err) {
+      resolve(null);
+    }
+  });
+}
+
+function idbPutProgress(shortKey, value) {
+  const scopedKey = classStorageKey(shortKey, ACTIVE_CLASS.id);
+  const ts = Date.now();
+  localStateUpdatedAt[scopedKey] = ts;
+  try {
+    localStorage.setItem(scopedKey, JSON.stringify(value));
+    localStorage.setItem(scopedKey + '__ts', String(ts));
+  } catch (e) {}
+  openStudyIndexedDB().then(db => {
+    if (!db) return;
+    try {
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      tx.objectStore(IDB_STORE).put({ key: scopedKey, value, updatedAt: ts });
+    } catch (e) {}
+  });
+}
+
+async function hydrateFromIndexedDB() {
+  const db = await openStudyIndexedDB();
+  if (!db) return;
+  const keysToSync = [
+    ['completed', 'completedChapters'],
+    ['mastery', 'mastery'],
+    ['sr_schedule', 'srSchedule'],
+    ['missed_quiz_cards', 'missedQuizCards'],
+    ['quiz_attempts', 'quizAttempts'],
+    ['activity_log', 'activityLog'],
+    ['last_studied', 'lastStudied'],
+    ['deep_mastered', 'deepMastered'],
+    ['focus_sessions', 'focusSessions'],
+    ['today_tasks_' + todayIsoKey(), 'todayTasks']
+  ];
+
+  await Promise.all(keysToSync.map(([shortKey, stateProp]) => new Promise((resolve) => {
+    const scopedKey = classStorageKey(shortKey, ACTIVE_CLASS.id);
+    const localTs = Math.max(
+      localStateUpdatedAt[scopedKey] || 0,
+      Number(localStorage.getItem(scopedKey + '__ts')) || 0
+    );
+    try {
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      const store = tx.objectStore(IDB_STORE);
+      const getReq = store.get(scopedKey);
+      getReq.onsuccess = () => {
+        const rec = getReq.result;
+        const idbTs = (rec && Number(rec.updatedAt)) || 0;
+        if (rec && rec.value !== undefined && idbTs >= localTs) {
+          appState[stateProp] = rec.value;
+          try {
+            localStorage.setItem(scopedKey, JSON.stringify(rec.value));
+            if (idbTs) localStorage.setItem(scopedKey + '__ts', String(idbTs));
+          } catch (e) {}
+        } else if (appState[stateProp] !== undefined) {
+          const writeTs = localTs || Date.now();
+          store.put({ key: scopedKey, value: appState[stateProp], updatedAt: writeTs });
+        }
+        resolve();
+      };
+      getReq.onerror = () => resolve();
+    } catch (e) {
+      resolve();
+    }
+  })));
+
+  // Re-render only the currently active view after IndexedDB hydration
+  renderViewForTab(appState.activeTab || 'home', true);
+}
+
+function recordStudyActivity(kind) {
+  const dayKey = todayIsoKey();
+  if (!appState.activityLog[dayKey]) {
+    appState.activityLog[dayKey] = { videos: 0, quizzes: 0, revisions: 0, quests: 0 };
+  }
+  appState.activityLog[dayKey][kind] = (appState.activityLog[dayKey][kind] || 0) + 1;
+  idbPutProgress('activity_log', appState.activityLog);
+}
+
+function computeActiveStudyStreak() {
+  const log = appState.activityLog || {};
+  const qLog = typeof loadQuestLog === 'function' ? loadQuestLog() : {};
+  const isDayActive = (dateObj) => {
+    const k = todayIsoKey(dateObj);
+    const a = log[k];
+    const q = qLog[k];
+    return Boolean((a && (a.videos || a.quizzes || a.revisions || a.quests)) || (q && q.solved));
+  };
+
+  const d = new Date();
+  if (!isDayActive(d)) {
+    d.setDate(d.getDate() - 1);
+  }
+  let streak = 0;
+  while (isDayActive(d)) {
+    streak++;
+    d.setDate(d.getDate() - 1);
+  }
+  return streak;
+}
+
+function getConceptSchedule(conceptId) {
+  const entry = appState.srSchedule && appState.srSchedule[conceptId];
+  if (entry) return entry;
+  const isMast = Boolean(appState.mastery && appState.mastery[conceptId]);
+  return {
+    box: isMast ? 5 : 1,
+    intervalDays: isMast ? 14 : 0,
+    nextDue: isMast ? (Date.now() + 7 * 86400000) : 0,
+    lastReviewed: 0,
+    misses: 0,
+    missedInQuiz: false
+  };
+}
+
+function isConceptDueNow(conceptId) {
+  const sched = getConceptSchedule(conceptId);
+  if (sched.missedInQuiz || sched.box === 1) return true;
+  if (!appState.mastery[conceptId]) return true;
+  return Date.now() >= (sched.nextDue || 0);
+}
+
+function formatConceptScheduleBadge(conceptId) {
+  const sched = getConceptSchedule(conceptId);
+  if (sched.missedInQuiz) return 'Due today · Missed in quiz';
+  const now = Date.now();
+  if (!appState.mastery[conceptId] || sched.box === 1 || now >= (sched.nextDue || 0)) {
+    return `Box ${sched.box || 1} · Due today`;
+  }
+  const daysLeft = Math.max(1, Math.ceil((sched.nextDue - now) / 86400000));
+  return sched.box >= 5 ? `Mastered · Box 5 (${daysLeft}d)` : `Box ${sched.box} · Due in ${daysLeft}d`;
+}
+
+function updateConceptSchedule(conceptId, isCorrect, fromQuiz = false) {
+  const prev = getConceptSchedule(conceptId);
+  const now = Date.now();
+  if (isCorrect) {
+    const nextBox = fromQuiz ? Math.max(prev.box || 1, 2) : Math.min(5, (prev.box || 1) + 1);
+    const intervalDays = SR_INTERVAL_DAYS[nextBox] || 1;
+    appState.srSchedule[conceptId] = {
+      box: nextBox,
+      intervalDays,
+      nextDue: now + intervalDays * 86400000,
+      lastReviewed: now,
+      misses: prev.misses || 0,
+      missedInQuiz: false
+    };
+    appState.mastery[conceptId] = true;
+    saveMastery();
+    appState.todayTasks.revise = true;
+    saveTodayTasks();
+    recordStudyActivity('revisions');
+  } else {
+    appState.srSchedule[conceptId] = {
+      box: 1,
+      intervalDays: 0,
+      nextDue: now,
+      lastReviewed: now,
+      misses: (prev.misses || 0) + 1,
+      missedInQuiz: Boolean(fromQuiz || prev.missedInQuiz)
+    };
+    delete appState.mastery[conceptId];
+    saveMastery();
+  }
+  idbPutProgress('sr_schedule', appState.srSchedule);
+}
+
+function recordMissedQuizToSpacedRepetition(q, subjectId, chapterNum) {
+  const chN = q.chapterNum || chapterNum || 1;
+  const sub = SUBJECTS.find(s => s.id === subjectId);
+  const chTitle = (sub && sub.chapters[chN - 1]) || q.chapter || `Chapter ${chN}`;
+
+  // 1. Demote matching chapter concept to Box 1 (Due Today · Missed in Quiz)
+  const chConcepts = (CONCEPTS[subjectId] && CONCEPTS[subjectId][chN]) || [];
+  if (chConcepts.length > 0) {
+    const qLower = (q.question || '').toLowerCase();
+    const bestMatch = chConcepts.find(c => qLower.includes((c.title || '').toLowerCase().split(' ')[0])) || chConcepts[0];
+    updateConceptSchedule(bestMatch.id, false, true);
+  }
+
+  // 2. Also upsert the exact missed question into missedQuizCards so it appears at top of Revise
+  const cardId = `mq_${subjectId}_${chN}_${(q.question || '').replace(/[^a-zA-Z0-9]/g, '').slice(0, 28)}`;
+  const existingIdx = appState.missedQuizCards.findIndex(c => c.id === cardId);
+  const cardObj = {
+    id: cardId,
+    subjectId,
+    subjectName: (sub && sub.name) || subjectId,
+    chapterNum: chN,
+    chapterTitle: chTitle,
+    question: q.question,
+    options: q.options,
+    correct: q.correct,
+    explanation: q.explanation || '',
+    box: 1,
+    nextDue: Date.now(),
+    misses: existingIdx >= 0 ? (appState.missedQuizCards[existingIdx].misses || 1) + 1 : 1
+  };
+  if (existingIdx >= 0) {
+    appState.missedQuizCards[existingIdx] = cardObj;
+  } else {
+    appState.missedQuizCards.unshift(cardObj);
+  }
+  idbPutProgress('missed_quiz_cards', appState.missedQuizCards);
+}
+
+function answerMissedQuizCard(cardId, optIdx) {
+  const idx = appState.missedQuizCards.findIndex(c => c.id === cardId);
+  if (idx === -1) return;
+  const card = appState.missedQuizCards[idx];
+  if (optIdx === card.correct) {
+    appState.missedQuizCards.splice(idx, 1);
+    idbPutProgress('missed_quiz_cards', appState.missedQuizCards);
+    appState.todayTasks.revise = true;
+    saveTodayTasks();
+    recordStudyActivity('revisions');
+    showToast('Cleared from missed quiz queue! Scheduled for next review.');
+  } else {
+    card.misses = (card.misses || 1) + 1;
+    card.lastWrongPick = optIdx;
+    idbPutProgress('missed_quiz_cards', appState.missedQuizCards);
+    showToast('Not quite — review the explanation and try again.');
+  }
+  renderConceptHub(appState.conceptCategory || 'ALL');
+}
+
+function saveTodayTasks() {
+  const key = 'today_tasks_' + todayIsoKey();
+  idbPutProgress(key, appState.todayTasks);
+}
+
+function saveLastStudied(subjectId, chapterNum) {
+  appState.lastStudied = { subjectId, chapterNum };
+  idbPutProgress('last_studied', appState.lastStudied);
+}
+
+// Interactive Lab postMessage Bridge (credits student streaks & quiz tasks from WEBAPPS/)
+function handleLabPostMessage(event) {
+  if (event.origin && event.origin !== 'null' && event.origin !== window.location.origin) return;
+  const msg = event.data;
+  if (!msg || msg.type !== 'DEVAM_LAB_PROGRESS') return;
+
+  recordStudyActivity(msg.kind || 'quizzes');
+  if ((msg.subjectId === 'MATH' || msg.labId === 'math_numbers' || msg.labId === 'math_datahandling') && appState.todayTasks && !appState.todayTasks.quiz) {
+    appState.todayTasks.quiz = true;
+    saveTodayTasks();
+  }
+  if (msg.event === 'complete' && typeof showToast === 'function') {
+    showToast(`Lab completed${typeof msg.score === 'number' ? ` (${msg.score}/${msg.total})` : ''}! Progress saved to your study streak.`);
+  }
+  if (appState.activeTab === 'home') renderIveHome();
+}
+
+
+// Theme & Student Neon Skin Management
+const STUDENT_SKINS = [
+  { id: 'cyber', label: 'Cyber', fullName: 'Cyber Neon (Cyan → Violet)', theme: 'dark', themeColor: '#070914' },
+  { id: 'aurora', label: 'Aurora', fullName: 'Aurora Neon (Emerald → Sky)', theme: 'dark', themeColor: '#061014' },
+  { id: 'sunset', label: 'Sunset', fullName: 'Sunset Neon (Amber → Magenta)', theme: 'dark', themeColor: '#110914' },
+  { id: 'daylight', label: 'Daylight', fullName: 'Daylight (Clean Light)', theme: 'light', themeColor: '#4F46E5' }
+];
+
+function applySkin(skinId, silent = false) {
+  const valid = STUDENT_SKINS.find(s => s.id === skinId) || STUDENT_SKINS[0];
+  appState.skin = valid.id;
+  if (valid.id !== 'daylight') {
+    try { localStorage.setItem('study_last_neon_skin', valid.id); } catch (e) {}
+  }
+  document.documentElement.setAttribute('data-skin', valid.id);
+  try { localStorage.setItem('study_skin_ive_v2', valid.id); } catch (e) {}
+
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) metaTheme.setAttribute('content', valid.themeColor);
+
+  applyTheme(valid.theme);
+  if (!silent) {
+    renderIveHome();
+    if (typeof showToast === 'function') {
+      showToast(`Theme switched to ${valid.fullName}`);
+    }
+  }
+}
+
+function applyTheme(theme) {
+  appState.theme = theme;
+  document.documentElement.setAttribute('data-theme', theme);
+  localStorage.setItem('study_theme_ive_v2', theme);
+  localStorage.setItem('study_theme_v6', theme);
+  const themeBtn = document.getElementById('themeToggleBtn');
+  if (themeBtn) {
+    themeBtn.innerHTML = `<span>${theme === 'dark' ? 'Light' : 'Dark'}</span>`;
+  }
+  renderIveMore();
+}
+
+function toggleTheme() {
+  if (appState.skin === 'daylight') {
+    const lastNeon = localStorage.getItem('study_last_neon_skin') || 'cyber';
+    applySkin(lastNeon);
+  } else {
+    applySkin('daylight');
+  }
+}
+
+// ---------------------------------------------------------------------------
+// JONY IVE v2 5-DESTINATION ROUTER & FOCUS MODE (REAL PUSHSTATE DEEP LINKS)
+// ---------------------------------------------------------------------------
+
+let toastTimer = null;
+function showToast(message) {
+  let toast = document.getElementById('suaveToast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'suaveToast';
+    document.body.appendChild(toast);
+  }
+
+  toast.innerHTML = `
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-primary)" stroke-width="2">
+      <circle cx="12" cy="12" r="10"></circle>
+      <line x1="12" y1="16" x2="12" y2="12"></line>
+      <line x1="12" y1="8" x2="12.01" y2="8"></line>
+    </svg>
+    <span>${escapeHtml(message)}</span>
+  `;
+
+  toast.style.opacity = '1';
+  toast.style.transform = 'translateY(0)';
+
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.style.opacity = '0';
+    toast.style.transform = 'translateY(10px)';
+  }, 3000);
+}
+
+// Utilities
+function escapeHtml(str) {
+  if (!str) return '';
+  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function escapeJs(str) {
+  if (!str) return '';
+  return str.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+}
+
+
+// Class switcher & class-specific labels

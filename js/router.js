@@ -1,0 +1,390 @@
+const DEST_TO_TAB = {
+  home: 'home',
+  learn: 'learn',
+  practice: 'practice',
+  revise: 'concepts',
+  more: 'more'
+};
+
+const TAB_TO_DEST = {
+  home: 'home',
+  learn: 'learn',
+  chapter: 'learn',
+  lessons: 'learn',
+  curriculum: 'learn',
+  videos: 'learn',
+  practice: 'practice',
+  quiz: 'practice',
+  papers: 'practice',
+  quest: 'practice',
+  webapps: 'practice',
+  deep: 'learn',
+  concepts: 'revise',
+  more: 'more',
+  formulas: 'more',
+  notebook: 'more',
+  exams: 'more',
+  focus: 'practice',
+  parent: 'more'
+};
+
+const FOCUS_MODE_TABS = new Set(['quiz', 'papers']);
+const renderedTabs = new Set();
+let isHandlingRoutePop = false;
+let lastRoutedHash = null;
+
+function renderViewForTab(tabId, force = false) {
+  if (!force && renderedTabs.has(tabId)) return;
+  renderedTabs.add(tabId);
+
+  if (tabId === 'home') renderIveHome();
+  else if (tabId === 'learn') renderIveLearn();
+  else if (tabId === 'practice') renderIvePractice();
+  else if (tabId === 'more') renderIveMore();
+  else if (tabId === 'concepts') renderConceptHub(appState.conceptCategory || 'ALL');
+  else if (tabId === 'quest') renderQuest();
+  else if (tabId === 'curriculum') {
+    renderCurriculum();
+    renderQuestBanner();
+  } else if (tabId === 'videos') renderVideos(appState.videoCategory || 'ALL');
+  else if (tabId === 'formulas') renderFormulas(appState.formulaCategory || 'ALL', appState.formulaSearchQuery || '');
+  else if (tabId === 'notebook') renderNotebookStudio();
+  else if (tabId === 'webapps') renderWebapps();
+  else if (tabId === 'deep') renderDeepLearningLab();
+  else if (tabId === 'exams') renderExamSchedule();
+  else if (tabId === 'focus') renderFocusMode();
+  else if (tabId === 'parent') renderParentMode();
+  else if (tabId === 'papers') {
+    if (!renderedTabs.has('samplePapers')) {
+      renderSamplePapers();
+      renderedTabs.add('samplePapers');
+    }
+    renderAnnualPaperStudio();
+  } else if (tabId === 'chapter') renderChapterPage();
+  else if (tabId === 'quiz' && !activeQuiz.questions.length) {
+    startQuiz(activeQuiz.subjectId || 'SCIENCE', activeQuiz.chapterNum || null);
+  }
+}
+
+function navigateToDestination(dest) {
+  const targetTab = DEST_TO_TAB[dest] || 'home';
+  appState.activeDest = dest;
+  if (dest === 'more') appState.showCoverageReport = false;
+  switchTab(targetTab);
+}
+
+function exitFocusView(fallbackDest) {
+  const dest = fallbackDest || appState.previousDest || 'home';
+  if (appState.activeTab === 'chapter' || (dest === 'learn' && appState.currentChapter)) {
+    switchTab('chapter');
+    return;
+  }
+  navigateToDestination(dest);
+}
+
+function openSubjectInLearn(subjectId) {
+  appState.learnSubjectId = subjectId;
+  renderIveLearn();
+  switchTab('learn');
+}
+
+function openCoverageReportInMore() {
+  appState.showCoverageReport = true;
+  switchTab('more');
+}
+
+function handleHashRoute() {
+  const currentHash = window.location.hash || '';
+  const raw = currentHash.replace(/^#\/?/, '').trim();
+  if (!raw) return;
+  if (currentHash === lastRoutedHash) return;
+  lastRoutedHash = currentHash;
+  isHandlingRoutePop = true;
+  try {
+    const parts = raw.split('/');
+    const head = (parts[0] || '').toLowerCase();
+    const arg1 = (parts[1] || '').toUpperCase();
+    const arg2 = (parts[2] || '').toLowerCase();
+
+    if (head === 'home') {
+      switchTab('home', true);
+    } else if (head === 'learn') {
+      if (arg1 && SUBJECTS.some(s => s.id === arg1)) {
+        appState.learnSubjectId = arg1;
+        if (arg2.startsWith('ch')) {
+          const chNum = parseInt(arg2.replace('ch', ''), 10) || 1;
+          openChapter(arg1, chNum);
+          return;
+        }
+      }
+      renderIveLearn();
+      switchTab('learn', true);
+    } else if (head === 'practice') {
+      switchTab('practice', true);
+    } else if (head === 'quiz') {
+      const qSub = (arg1 && SUBJECTS.some(s => s.id === arg1)) ? arg1 : (activeQuiz.subjectId || 'SCIENCE');
+      const qCh = arg2.startsWith('ch') ? (parseInt(arg2.replace('ch', ''), 10) || null) : null;
+      if (!activeQuiz.questions.length || activeQuiz.subjectId !== qSub || activeQuiz.chapterNum !== qCh) {
+        startQuiz(qSub, qCh);
+      } else {
+        switchTab('quiz', true);
+      }
+    } else if (head === 'exam') {
+      const eSub = (arg1 && ['SCIENCE', 'MATH', 'SSC'].includes(arg1)) ? arg1 : 'SCIENCE';
+      openAnnualPaperStudio(eSub);
+    } else if (head === 'revise') {
+      if (arg1 && (arg1 === 'ALL' || SUBJECTS.some(s => s.id === arg1))) {
+        appState.conceptCategory = arg1;
+      }
+      switchTab('concepts', true);
+    } else if (head === 'more') {
+      appState.showCoverageReport = (parts[1] || '').toLowerCase() === 'coverage';
+      switchTab('more', true);
+    } else if (head === 'formulas') {
+      switchTab('formulas', true);
+    } else if (head === 'quest') {
+      switchTab('quest', true);
+    } else if (head === 'labs') {
+      switchTab('webapps', true);
+    } else if (head === 'deep') {
+      const mid = (parts[1] || '').trim();
+      if (mid && DEEP_LEARNING_DATA.missions && DEEP_LEARNING_DATA.missions.some(m => m.id === mid)) {
+        appState.activeDeepMissionId = mid;
+      }
+      switchTab('deep', true);
+    } else if (head === 'exams') {
+      switchTab('exams', true);
+    } else if (head === 'focus') {
+      switchTab('focus', true);
+    } else if (head === 'parent') {
+      switchTab('parent', true);
+    }
+  } finally {
+    isHandlingRoutePop = false;
+  }
+}
+
+function buildRouteHashForState(tabId) {
+  const dest = TAB_TO_DEST[tabId] || 'home';
+  if (tabId === 'chapter' && appState.currentChapter) {
+    return `#/learn/${appState.currentChapter.subjectId.toLowerCase()}/ch${appState.currentChapter.chapterNum}`;
+  }
+  if (tabId === 'learn' && appState.learnSubjectId) {
+    return `#/learn/${appState.learnSubjectId.toLowerCase()}`;
+  }
+  if (tabId === 'deep') {
+    return appState.activeDeepMissionId ? `#/deep/${appState.activeDeepMissionId}` : '#/deep';
+  }
+  if (tabId === 'quiz') {
+    const s = (activeQuiz.subjectId || 'science').toLowerCase();
+    return activeQuiz.chapterNum ? `#/quiz/${s}/ch${activeQuiz.chapterNum}` : `#/quiz/${s}`;
+  }
+  if (tabId === 'papers') {
+    return `#/exam/${(annualPaperState.subjectId || 'science').toLowerCase()}`;
+  }
+  if (tabId === 'more' && appState.showCoverageReport) {
+    return '#/more/coverage';
+  }
+  if (tabId === 'formulas') return '#/formulas';
+  if (tabId === 'quest') return '#/quest';
+  if (tabId === 'webapps') return '#/labs';
+  if (tabId === 'exams') return '#/exams';
+  return `#/${dest}`;
+}
+
+function switchTab(tabId, skipHashUpdate = false) {
+  if (!FOCUS_MODE_TABS.has(appState.activeTab)) {
+    appState.previousDest = TAB_TO_DEST[appState.activeTab] || 'home';
+  }
+  appState.activeTab = tabId;
+  const dest = TAB_TO_DEST[tabId] || 'home';
+  appState.activeDest = dest;
+
+  // Toggle Focus Mode (hides left rail / bottom bar during Quiz & Exam Paper sessions)
+  document.body.classList.toggle('ive-focus-mode', FOCUS_MODE_TABS.has(tabId));
+
+  // Highlight active destination in 5-item rail
+  document.querySelectorAll('.ive-rail-item').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.dest === dest);
+  });
+
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+
+  const tabBtn = document.getElementById(`nav-tab-${tabId}`);
+  const viewSec = document.getElementById(`view-${tabId}`);
+  if (tabBtn) tabBtn.classList.add('active');
+  if (viewSec) viewSec.classList.add('active');
+
+  renderViewForTab(tabId, true);
+
+  if (!skipHashUpdate && !isHandlingRoutePop) {
+    const newHash = buildRouteHashForState(tabId);
+    lastRoutedHash = newHash;
+    if (window.location.hash !== newHash) {
+      history.pushState({ tabId, hash: newHash }, '', newHash);
+    }
+  }
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function initNavigation() {
+  document.querySelectorAll('.nav-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      const tabTarget = tab.getAttribute('data-tab');
+      if (tabTarget) switchTab(tabTarget);
+    });
+  });
+}
+
+// ---------------------------------------------------------------------------
+// JONY IVE v2 SCREEN RENDERERS: HOME · LEARN · PRACTICE · MORE
+// ---------------------------------------------------------------------------
+
+// GLOBAL SEARCH & FILTER
+// ---------------------------------------------------------------------------
+function initSearch() {
+  const input = document.getElementById('globalSearchInput');
+  if (!input) return;
+
+  input.addEventListener('input', (e) => {
+    appState.searchQuery = e.target.value;
+    renderedTabs.delete('curriculum');
+    renderedTabs.delete('samplePapers');
+    renderedTabs.delete('concepts');
+    if (appState.activeTab === 'curriculum') renderViewForTab('curriculum', true);
+    else if (appState.activeTab === 'papers') {
+      renderSamplePapers();
+      renderedTabs.add('samplePapers');
+    } else if (appState.activeTab === 'concepts') {
+      renderViewForTab('concepts', true);
+    }
+  });
+}
+
+// ---------------------------------------------------------------------------
+// TOAST NOTIFICATIONS
+// ---------------------------------------------------------------------------
+
+function initClassSwitcher() {
+  const cls = ACTIVE_CLASS;
+  document.title = `Master Study App — ${cls.label} Academic Suite`;
+  document.querySelectorAll('[data-class-roman]').forEach(el => { el.textContent = el.dataset.classRoman.replace('{roman}', cls.roman); });
+  document.querySelectorAll('[data-class-text]').forEach(el => {
+    el.textContent = el.dataset.classText.replace('{label}', cls.label).replace('{session}', cls.session);
+  });
+
+  const select = document.getElementById('classSelect');
+  if (!select) return;
+  select.innerHTML = CLASS_REGISTRY.map(c => {
+    const ready = c.available && CLASS_DATA[c.id];
+    return `<option value="${c.id}" ${c.id === cls.id ? 'selected' : ''} ${ready ? '' : 'disabled'}>${c.label}${ready ? '' : ' (coming soon)'}</option>`;
+  }).join('');
+  select.addEventListener('change', () => setActiveClass(select.value));
+}
+
+// ---------------------------------------------------------------------------
+// Concepts: key ideas per chapter, with self-checks and mastery tracking
+
+// GLOBAL SWIPE ENGINE (Touch Swipe + Drag + Keyboard ← / →)
+// ---------------------------------------------------------------------------
+function handleGlobalSwipeStep(delta) {
+  const readerOpen = document.getElementById('readerModal')?.classList.contains('active');
+  const videoOpen = document.getElementById('geminiVideoModal')?.classList.contains('active');
+  if (readerOpen || videoOpen) return;
+
+  if (appState.activeTab === 'curriculum' && appState.subjectViewMode === 'swipe') {
+    stepSubjectSwipe(delta);
+  } else if (appState.activeTab === 'concepts' && appState.conceptViewMode === 'swipe' && !appState.activeConceptDetail) {
+    stepConceptSwipe(delta);
+  } else if (appState.activeTab === 'chapter' && appState.currentChapter) {
+    const sub = SUBJECTS.find(s => s.id === appState.currentChapter.subjectId);
+    if (!sub) return;
+    const nextCh = appState.currentChapter.chapterNum + delta;
+    if (nextCh >= 1 && nextCh <= sub.count) {
+      openChapter(sub.id, nextCh);
+    }
+  }
+}
+
+function initTouchSwipeNavigation() {
+  let startX = 0;
+  let startY = 0;
+  let tracking = false;
+
+  document.addEventListener('touchstart', (e) => {
+    if (!e.touches || e.touches.length !== 1) return;
+    if (e.target.closest('.subject-scroll-snap-track, .chapter-swipe-rail, .swipe-pill-strip, .nav-tabs, input, textarea, select')) return;
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    tracking = true;
+  }, { passive: true });
+
+  document.addEventListener('touchend', (e) => {
+    if (!tracking || !e.changedTouches || !e.changedTouches.length) return;
+    tracking = false;
+    const dx = e.changedTouches[0].clientX - startX;
+    const dy = e.changedTouches[0].clientY - startY;
+    if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+      handleGlobalSwipeStep(dx < 0 ? 1 : -1);
+    }
+  }, { passive: true });
+}
+
+// ---------------------------------------------------------------------------
+// UX P1: Single-Row Minimalist Segmented Navigation + Chapter Study + Quest
+// ---------------------------------------------------------------------------
+const NAV_GROUPS = [
+  { id: 'study', label: 'Study', icon: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>', tabs: ['curriculum', 'videos', 'notebook'], also: ['lessons', 'chapter'] },
+  { id: 'practice', label: 'Practice', icon: '<circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle>', tabs: ['concepts', 'quiz', 'quest', 'papers'], also: [] },
+  { id: 'tools', label: 'Reference & Labs', icon: '<rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="9" y1="9" x2="15" y2="15"></line><line x1="15" y1="9" x2="9" y2="15"></line>', tabs: ['formulas', 'webapps'], also: [] },
+  { id: 'exams', label: 'Exams', icon: '<rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line>', tabs: ['exams'], also: [] }
+];
+
+function navGroupFor(tabId) {
+  return NAV_GROUPS.find(g => g.tabs.includes(tabId) || g.also.includes(tabId)) || NAV_GROUPS[0];
+}
+
+function buildGroupNav() {
+  const tabs = document.querySelector('.nav-tabs');
+  if (!tabs || document.getElementById('navGroups')) return;
+  const bar = document.createElement('div');
+  bar.id = 'navGroups';
+  bar.className = 'nav-groups';
+  bar.setAttribute('role', 'tablist');
+  bar.innerHTML = NAV_GROUPS.map(g => `
+    <button class="nav-group-btn" id="nav-group-${g.id}" data-group="${g.id}" role="tab">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${g.icon}</svg>
+      <span>${g.label}</span>
+    </button>`).join('');
+  tabs.parentNode.insertBefore(bar, tabs);
+  bar.querySelectorAll('.nav-group-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const g = NAV_GROUPS.find(x => x.id === btn.dataset.group);
+      switchTab(g.tabs[0]);
+    });
+  });
+  document.querySelectorAll('.nav-tab').forEach(t => {
+    t.dataset.group = navGroupFor(t.dataset.tab).id;
+  });
+  NAV_GROUPS.forEach(g => g.tabs.forEach(id => {
+    const t = document.getElementById(`nav-tab-${id}`);
+    if (t) tabs.appendChild(t);
+  }));
+}
+
+function updateGroupNav(tabId) {
+  const group = navGroupFor(tabId);
+  document.body.dataset.navGroup = group.id;
+  document.querySelectorAll('.nav-group-btn').forEach(b => b.classList.toggle('active', b.dataset.group === group.id));
+  document.querySelectorAll('.nav-tab').forEach(t => { t.hidden = t.dataset.group !== group.id; });
+  const tabsRow = document.querySelector('.nav-tabs');
+  if (tabsRow) tabsRow.hidden = group.tabs.length < 2;
+  // Inside a subject or chapter, keep "Subjects" highlighted
+  if (group.also.includes(tabId)) {
+    const home = document.getElementById(`nav-tab-${group.tabs[0]}`);
+    if (home) home.classList.add('active');
+  }
+}
+

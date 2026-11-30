@@ -1,0 +1,498 @@
+// ---------------------------------------------------------------------------
+// STEP 3: FOCUS MODE (POMODORO + AMBIENT + SPLIT PDF) & PARENT COMMAND CENTER
+// ---------------------------------------------------------------------------
+
+const focusState = {
+  presetMin: 25,
+  remainingSec: 25 * 60,
+  running: false,
+  intervalId: null,
+  zenMode: false,
+  subjectId: 'SCIENCE',
+  chapterNum: 1
+};
+
+function formatFocusClock(totalSec) {
+  const s = Math.max(0, Math.floor(totalSec));
+  const mins = Math.floor(s / 60);
+  const secs = s % 60;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
+function playFocusChime() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    [523.25, 659.25, 783.99].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      const start = ctx.currentTime + i * 0.16;
+      gain.gain.setValueAtTime(0.001, start);
+      gain.gain.exponentialRampToValueAtTime(0.12, start + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.45);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 0.46);
+    });
+  } catch (e) {}
+}
+
+function stopFocusInterval() {
+  if (focusState.intervalId) {
+    clearInterval(focusState.intervalId);
+    focusState.intervalId = null;
+  }
+}
+
+function setFocusPreset(mins) {
+  stopFocusInterval();
+  focusState.running = false;
+  focusState.presetMin = mins;
+  focusState.remainingSec = mins * 60;
+  renderFocusMode();
+}
+
+function toggleFocusTimer() {
+  if (focusState.running) {
+    stopFocusInterval();
+    focusState.running = false;
+    renderFocusMode();
+    return;
+  }
+  focusState.running = true;
+  focusState.intervalId = setInterval(() => {
+    focusState.remainingSec = Math.max(0, focusState.remainingSec - 1);
+    const digitsEl = document.getElementById('focusClockDigits');
+    const ringEl = document.getElementById('focusRingFill');
+    if (digitsEl) digitsEl.textContent = formatFocusClock(focusState.remainingSec);
+    if (ringEl) {
+      const total = Math.max(1, focusState.presetMin * 60);
+      const circum = 2 * Math.PI * 92;
+      const pctDone = 1 - focusState.remainingSec / total;
+      ringEl.style.strokeDashoffset = String(circum * (1 - pctDone));
+    }
+    if (focusState.remainingSec <= 0) {
+      stopFocusInterval();
+      focusState.running = false;
+      appState.focusSessions = (appState.focusSessions || 0) + 1;
+      localStorage.setItem(classStorageKey('focus_sessions', ACTIVE_CLASS.id), String(appState.focusSessions));
+      if (typeof idbPutProgress === 'function') idbPutProgress('focus_sessions', appState.focusSessions);
+      recordStudyActivity('focus');
+      playFocusChime();
+      showToast(`Focus block complete! (${appState.focusSessions} total sessions)`);
+      renderFocusMode();
+    }
+  }, 1000);
+  renderFocusMode();
+}
+
+function resetFocusTimer() {
+  stopFocusInterval();
+  focusState.running = false;
+  focusState.remainingSec = focusState.presetMin * 60;
+  renderFocusMode();
+}
+
+function addFocusMinutes(delta) {
+  focusState.remainingSec = Math.max(60, focusState.remainingSec + delta * 60);
+  if (focusState.remainingSec > focusState.presetMin * 60) {
+    focusState.presetMin = Math.ceil(focusState.remainingSec / 60);
+  }
+  renderFocusMode();
+}
+
+function toggleFocusZen() {
+  focusState.zenMode = !focusState.zenMode;
+  document.body.classList.toggle('focus-zen-active', focusState.zenMode);
+  renderFocusMode();
+}
+
+function onFocusSubjectChange(subId) {
+  focusState.subjectId = subId;
+  focusState.chapterNum = 1;
+  renderFocusMode();
+}
+
+function onFocusChapterChange(chNum) {
+  focusState.chapterNum = Number(chNum) || 1;
+}
+
+function openFocusSplitPdf() {
+  const sub = SUBJECTS.find(s => s.id === focusState.subjectId) || SUBJECTS[0];
+  if (!sub) return;
+  const chNum = Math.min(Math.max(1, focusState.chapterNum), sub.count);
+  const pdfUrl = `${sub.folder}/ch${String(chNum).padStart(2, '0')}.pdf`;
+  const chTitle = sub.chapters[chNum - 1] || `Chapter ${chNum}`;
+  openReader(pdfUrl, `${sub.name} — Ch ${chNum}: ${chTitle}`, 'TEXTBOOK', { subjectId: sub.id, chapterNum: chNum });
+  if (typeof toggleReaderSplitView === 'function') {
+    toggleReaderSplitView(true);
+  }
+}
+
+function onFocusNotesInput(val) {
+  localStorage.setItem('study_scratchpad_notes', val);
+  const mainPad = document.getElementById('scratchpadTextarea');
+  if (mainPad && mainPad.value !== val) mainPad.value = val;
+}
+
+function copyFocusNotes() {
+  const notes = localStorage.getItem('study_scratchpad_notes') || '';
+  if (!notes.trim()) {
+    showToast('Notes are empty.');
+    return;
+  }
+  navigator.clipboard.writeText(notes).then(() => showToast('Focus notes copied!'));
+}
+
+function renderFocusMode() {
+  const el = document.getElementById('iveFocusPage');
+  if (!el) return;
+
+  const totalSec = Math.max(1, focusState.presetMin * 60);
+  const pctDone = Math.min(1, Math.max(0, 1 - focusState.remainingSec / totalSec));
+  const radius = 92;
+  const circum = 2 * Math.PI * radius;
+  const dashOffset = circum * (1 - pctDone);
+
+  const sub = SUBJECTS.find(s => s.id === focusState.subjectId) || SUBJECTS[0];
+  const chOptions = sub ? sub.chapters.map((c, idx) => {
+    const num = idx + 1;
+    return `<option value="${num}" ${num === focusState.chapterNum ? 'selected' : ''}>Ch ${num}: ${escapeHtml(c)}</option>`;
+  }).join('') : '';
+
+  const savedNotes = localStorage.getItem('study_scratchpad_notes') || '';
+  const activeChannel = (typeof musicState !== 'undefined' && musicState.currentChannel) ? musicState.currentChannel : 'lofi';
+  const isPlayingMusic = typeof musicState !== 'undefined' && musicState.isPlaying;
+
+  el.innerHTML = `
+    <div class="focus-wrap">
+      <div class="focus-topbar">
+        <div class="focus-title-group">
+          <div class="focus-kicker">Distraction-Free Study Cockpit</div>
+          <h1 class="focus-title">Focus Mode</h1>
+        </div>
+        <div class="focus-actions-row">
+          <span class="ive-streak-pill">⏱ ${appState.focusSessions || 0} Sessions Done</span>
+          <button class="btn-suave" onclick="toggleFocusZen()">${focusState.zenMode ? 'Show Rail' : 'Zen Fullscreen'}</button>
+          <button class="btn-suave" onclick="navigateToDestination('home')">← Home</button>
+        </div>
+      </div>
+
+      <div class="focus-grid">
+        <div class="focus-card">
+          <div class="focus-preset-row">
+            ${[25, 50, 5, 15].map(m => `
+              <button class="focus-preset-btn ${focusState.presetMin === m ? 'active' : ''}" onclick="setFocusPreset(${m})">
+                ${m === 5 ? '5m Break' : m === 15 ? '15m Rest' : `${m}m Focus`}
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="focus-ring-wrap">
+            <svg class="focus-ring-svg" viewBox="0 0 210 210" aria-hidden="true">
+              <circle class="focus-ring-bg" cx="105" cy="105" r="${radius}"></circle>
+              <circle class="focus-ring-fill" id="focusRingFill" cx="105" cy="105" r="${radius}"
+                stroke-dasharray="${circum}" stroke-dashoffset="${dashOffset}"></circle>
+            </svg>
+            <div class="focus-ring-center">
+              <div class="focus-clock-digits" id="focusClockDigits">${formatFocusClock(focusState.remainingSec)}</div>
+              <div class="focus-clock-sub">${focusState.running ? 'Focusing now…' : 'Ready to start'}</div>
+            </div>
+          </div>
+
+          <div class="focus-controls-row">
+            <button class="ive-btn-primary-pill" style="padding:10px 22px;" onclick="toggleFocusTimer()">
+              ${focusState.running ? 'Pause' : 'Start Focus'}
+            </button>
+            <button class="btn-suave" onclick="resetFocusTimer()">Reset</button>
+            <button class="btn-suave" onclick="addFocusMinutes(5)">+5m</button>
+          </div>
+
+          <div class="focus-ambient-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:12px;font-weight:700;color:var(--text-secondary);">Ambient Sound</span>
+              <button class="btn-suave" style="padding:4px 10px;font-size:12px;" onclick="toggleMusicPlayback(); renderFocusMode();">
+                ${isPlayingMusic ? '❚❚ Mute Audio' : '▶ Play Audio'}
+              </button>
+            </div>
+            <div class="focus-ambient-pills">
+              ${Object.entries(typeof FOCUS_CHANNELS !== 'undefined' ? FOCUS_CHANNELS : {}).map(([cid, ch]) => `
+                <button class="focus-preset-btn ${activeChannel === cid ? 'active' : ''}" onclick="selectMusicChannel('${cid}'); renderFocusMode();">
+                  ${escapeHtml(ch.name.split(' ')[0])}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="focus-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div>
+              <div style="font-size:15px;font-weight:700;color:var(--text-primary);">Textbook + Quick Notes</div>
+              <div style="font-size:12px;color:var(--text-tertiary);">Dock your NCERT PDF on the left and capture key notes here.</div>
+            </div>
+            <button class="ive-btn-primary-pill" style="padding:8px 16px;font-size:13px;" onclick="openFocusSplitPdf()">
+              ◫ Open Split PDF
+            </button>
+          </div>
+
+          <div class="focus-study-selectors">
+            <select class="focus-select" aria-label="Select Subject" onchange="onFocusSubjectChange(this.value)">
+              ${SUBJECTS.map(s => `<option value="${s.id}" ${s.id === focusState.subjectId ? 'selected' : ''}>${escapeHtml(s.name)}</option>`).join('')}
+            </select>
+            <select class="focus-select" aria-label="Select Chapter" onchange="onFocusChapterChange(this.value)">
+              ${chOptions}
+            </select>
+          </div>
+
+          <textarea class="focus-notes-area" id="focusNotesArea" placeholder="Write key definitions, formulas, or questions as you read..." oninput="onFocusNotesInput(this.value)">${escapeHtml(savedNotes)}</textarea>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:12px;color:var(--text-tertiary);">Auto-saved offline to Scratchpad</span>
+            <div style="display:flex;gap:8px;">
+              <button class="btn-suave" onclick="copyFocusNotes()">Copy Notes</button>
+              <button class="btn-suave" onclick="switchTab('quiz')">Quick Quiz →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ---------------------------------------------------------------------------
+// PARENT MODE: ACADEMIC COMMAND CENTER
+// ---------------------------------------------------------------------------
+const parentPaperState = {
+  subjectId: 'SCIENCE',
+  termMode: 'ANNUAL'
+};
+
+function toggleParentMode(forceState) {
+  const next = typeof forceState === 'boolean' ? forceState : !appState.parentMode;
+  appState.parentMode = next;
+  localStorage.setItem('study_parent_mode', String(next));
+  document.body.classList.toggle('parent-mode-active', next);
+  if (next) {
+    switchTab('parent');
+    showToast('Parent Command Center enabled');
+  } else {
+    navigateToDestination('home');
+    showToast('Switched back to Student Mode');
+  }
+}
+
+function assignWeakChapterToToday(subjectId, chapterNum) {
+  const sub = SUBJECTS.find(s => s.id === subjectId);
+  if (!sub) return;
+  saveLastStudied(subjectId, chapterNum);
+  showToast(`Assigned ${SUBJECT_SHORT_NAMES[subjectId] || sub.name} Ch ${chapterNum} as today's focus!`);
+}
+
+function parentLaunchPaper(printNow = false) {
+  const subId = parentPaperState.subjectId || 'SCIENCE';
+  const term = parentPaperState.termMode || 'ANNUAL';
+  annualPaperState.subjectId = subId;
+  annualPaperState.termMode = term;
+  annualPaperState.replicaMode = true;
+  annualPaperState.paper = buildAnnualPaper(subId, annualPaperState.setMode || 'A', term);
+  switchTab('papers');
+  renderAnnualPaperStudio();
+  if (printNow) {
+    setTimeout(() => {
+      if (typeof printAnnualPaper === 'function') printAnnualPaper();
+    }, 250);
+  }
+}
+
+function renderParentMode() {
+  const el = document.getElementById('iveParentPage');
+  if (!el) return;
+
+  const totalChapters = SUBJECTS.reduce((acc, s) => acc + s.count, 0) || 1;
+  const completedChapters = SUBJECTS.reduce((acc, s) => {
+    return acc + s.chapters.filter((_, idx) => isChapterDone(s.id, idx + 1)).length;
+  }, 0);
+  const overallPct = Math.round((completedChapters / totalChapters) * 100);
+  const streak = computeActiveStudyStreak();
+  const dueConcepts = countConceptsToRevise();
+  const missedCards = appState.missedQuizCards || [];
+  const deepTotal = (DEEP_LEARNING_DATA.missions || []).length || 9;
+  const deepDone = Object.keys(appState.deepMastered || {}).filter(k => appState.deepMastered[k]).length;
+  const examSummary = getUpcomingExamSummary();
+
+  // Identify up to 5 priority chapters (missed quiz items or incomplete core chapters)
+  const priorityChapters = [];
+  const seenKey = new Set();
+  missedCards.forEach(c => {
+    const key = `${c.subjectId}_${c.chapterNum}`;
+    if (!seenKey.has(key) && c.subjectId && c.chapterNum) {
+      seenKey.add(key);
+      const sub = SUBJECTS.find(s => s.id === c.subjectId);
+      if (sub) {
+        priorityChapters.push({
+          subjectId: sub.id,
+          subjectName: SUBJECT_SHORT_NAMES[sub.id] || sub.name,
+          chapterNum: c.chapterNum,
+          title: sub.chapters[c.chapterNum - 1] || `Chapter ${c.chapterNum}`,
+          reason: 'Missed quiz concept'
+        });
+      }
+    }
+  });
+
+  ['SCIENCE', 'MATH', 'SSC'].forEach(sid => {
+    const sub = SUBJECTS.find(s => s.id === sid);
+    if (!sub) return;
+    for (let i = 1; i <= sub.count && priorityChapters.length < 6; i++) {
+      const key = `${sid}_${i}`;
+      if (!seenKey.has(key) && !isChapterDone(sid, i)) {
+        seenKey.add(key);
+        priorityChapters.push({
+          subjectId: sid,
+          subjectName: SUBJECT_SHORT_NAMES[sid] || sub.name,
+          chapterNum: i,
+          title: sub.chapters[i - 1] || `Chapter ${i}`,
+          reason: 'Pending chapter'
+        });
+        break;
+      }
+    }
+  });
+
+  el.innerHTML = `
+    <div class="parent-wrap">
+      <div class="parent-banner">
+        <div>
+          <div class="focus-kicker">Parent Command Center · ${escapeHtml(ACTIVE_CLASS.label)}</div>
+          <h1 class="focus-title">Academic Readiness &amp; Diagnostics</h1>
+          <div style="font-size:13px;color:var(--text-secondary);margin-top:2px;">
+            ${examSummary.nextExam
+              ? `Next Exam: <strong>${escapeHtml(examSummary.nextExam.subjectName)}</strong> (${escapeHtml(examSummary.upcomingTerm.label)}) in ${examSummary.daysToNextExam} day(s)`
+              : 'All 2026–27 scheduled exams reviewed ✓'}
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-suave" onclick="switchTab('exams')">Exam Datesheets</button>
+          <button class="ive-btn-primary-pill" style="padding:8px 18px;font-size:13px;" onclick="toggleParentMode(false)">
+            Return to Student View
+          </button>
+        </div>
+      </div>
+
+      <div class="parent-kpi-grid">
+        <div class="parent-kpi-card">
+          <span class="parent-kpi-label">Syllabus Completion</span>
+          <span class="parent-kpi-val">${overallPct}%</span>
+          <span class="parent-kpi-sub">${completedChapters} of ${totalChapters} chapters done</span>
+        </div>
+        <div class="parent-kpi-card">
+          <span class="parent-kpi-label">Active Streak</span>
+          <span class="parent-kpi-val">${streak}d</span>
+          <span class="parent-kpi-sub">${appState.focusSessions || 0} focus blocks logged</span>
+        </div>
+        <div class="parent-kpi-card">
+          <span class="parent-kpi-label">Revision Queue</span>
+          <span class="parent-kpi-val">${dueConcepts + missedCards.length}</span>
+          <span class="parent-kpi-sub">${missedCards.length} missed quiz · ${dueConcepts} due cards</span>
+        </div>
+        <div class="parent-kpi-card">
+          <span class="parent-kpi-label">Deep Learning Lab</span>
+          <span class="parent-kpi-val">${deepDone}/${deepTotal}</span>
+          <span class="parent-kpi-sub">Frontier missions mastered</span>
+        </div>
+      </div>
+
+      <div class="parent-two-col">
+        <div class="parent-panel">
+          <div class="parent-panel-title">
+            <span>Subject Readiness Breakdown</span>
+            <button class="btn-suave" style="font-size:12px;padding:4px 10px;" onclick="switchTab('curriculum')">Full Matrix →</button>
+          </div>
+          ${SUBJECTS.map(sub => {
+            const pct = computeSubjectProgressPct(sub.id);
+            const done = sub.chapters.filter((_, idx) => isChapterDone(sub.id, idx + 1)).length;
+            const mc = subjectMasteryCounts(sub.id);
+            return `
+              <div class="parent-sub-row">
+                <div class="parent-sub-head">
+                  <span>${escapeHtml(sub.name)} <span style="color:var(--text-tertiary);font-weight:500;">(${done}/${sub.count} ch)</span></span>
+                  <span>${pct}%${mc.total ? ` · ${mc.mastered}/${mc.total} concepts` : ''}</span>
+                </div>
+                <div class="parent-bar-track">
+                  <div class="parent-bar-fill" style="width:${pct}%"></div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:18px;">
+          <div class="parent-panel">
+            <div class="parent-panel-title">
+              <span>1-Click School Paper &amp; Print</span>
+            </div>
+            <div style="font-size:12px;color:var(--text-secondary);">
+              Generate and print an official Bloom Public School replica paper (white paper, term-specific syllabus).
+            </div>
+            <div class="focus-study-selectors">
+              <select class="focus-select" aria-label="Paper Subject" onchange="parentPaperState.subjectId = this.value">
+                <option value="SCIENCE" ${parentPaperState.subjectId === 'SCIENCE' ? 'selected' : ''}>Science</option>
+                <option value="MATH" ${parentPaperState.subjectId === 'MATH' ? 'selected' : ''}>Mathematics</option>
+                <option value="SSC" ${parentPaperState.subjectId === 'SSC' ? 'selected' : ''}>Social Science</option>
+              </select>
+              <select class="focus-select" aria-label="Paper Term" onchange="parentPaperState.termMode = this.value">
+                <option value="PA1" ${parentPaperState.termMode === 'PA1' ? 'selected' : ''}>PA-1 (25M · 1h)</option>
+                <option value="MIDTERM" ${parentPaperState.termMode === 'MIDTERM' ? 'selected' : ''}>Mid-Term (60M · 2.5h)</option>
+                <option value="PA2" ${parentPaperState.termMode === 'PA2' ? 'selected' : ''}>PA-2 (25M · 1h)</option>
+                <option value="ANNUAL" ${parentPaperState.termMode === 'ANNUAL' ? 'selected' : ''}>Annual (60M · 2.5h)</option>
+              </select>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="ive-btn-primary-pill" style="padding:9px 18px;font-size:13px;" onclick="parentLaunchPaper(true)">
+                🖨 1-Click Print Replica
+              </button>
+              <button class="btn-suave" onclick="parentLaunchPaper(false)">Preview Paper</button>
+            </div>
+          </div>
+
+          <div class="parent-panel">
+            <div class="parent-panel-title">
+              <span>Priority Weaknesses &amp; Next Actions</span>
+            </div>
+            ${priorityChapters.length ? priorityChapters.map(item => `
+              <div class="parent-weak-item">
+                <div>
+                  <div style="font-size:13px;font-weight:600;color:var(--text-primary);">${escapeHtml(item.subjectName)} · Ch ${item.chapterNum}: ${escapeHtml(item.title)}</div>
+                  <div style="font-size:11px;color:var(--text-tertiary);">${escapeHtml(item.reason)}</div>
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn-suave" style="font-size:11px;padding:4px 9px;" onclick="assignWeakChapterToToday('${item.subjectId}', ${item.chapterNum})">Set Today</button>
+                  <button class="btn-suave" style="font-size:11px;padding:4px 9px;" onclick="openChapter('${item.subjectId}', ${item.chapterNum})">Open</button>
+                </div>
+              </div>
+            `).join('') : '<div style="font-size:13px;color:var(--text-tertiary);">No weak chapters flagged right now.</div>'}
+          </div>
+        </div>
+      </div>
+
+      <div class="parent-panel">
+        <div class="parent-panel-title"><span>Full Multi-Tab Command Shortcuts</span></div>
+        <div class="parent-quick-tabs">
+          <button class="btn-suave" onclick="switchTab('curriculum')">Subjects Matrix</button>
+          <button class="btn-suave" onclick="switchTab('papers')">Exam Paper Studio</button>
+          <button class="btn-suave" onclick="switchTab('exams')">Bloom 2026–27 Datesheets</button>
+          <button class="btn-suave" onclick="switchTab('quiz')">Chapter Quiz</button>
+          <button class="btn-suave" onclick="switchTab('concepts')">Spaced Repetition Hub</button>
+          <button class="btn-suave" onclick="switchTab('formulas')">Formulas &amp; Grammar</button>
+          <button class="btn-suave" onclick="switchTab('deep')">Deep Learning Lab</button>
+          <button class="btn-suave" onclick="switchTab('focus')">Focus Mode</button>
+        </div>
+      </div>
+    </div>
+  `;
+}

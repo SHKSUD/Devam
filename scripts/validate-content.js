@@ -203,14 +203,15 @@ function validateAndBuildReport() {
   // -------------------------------------------------------------------------
   // Gate 2: Frontier Deep Learning Lab (verticals, NCERT anchors & simulators)
   // -------------------------------------------------------------------------
-  const appSrc = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const deepLabSrc = fs.readFileSync(path.join(ROOT, 'js', 'deep-lab.js'), 'utf8');
+  const paperStudioSrc = fs.readFileSync(path.join(ROOT, 'js', 'paper-studio.js'), 'utf8');
   const dl = data.deepLearning || { verticals: [], missions: [] };
   const dlVerticalIds = new Set((dl.verticals || []).map(v => v.id));
   if ((dl.verticals || []).length < 4) errors.push(`Expected >= 4 Deep Learning verticals, got ${(dl.verticals || []).length}`);
   if ((dl.missions || []).length < 9) errors.push(`Expected >= 9 Deep Learning missions, got ${(dl.missions || []).length}`);
 
   vm.runInContext('var CRYPTO_PRIMES = [13, 17, 19, 23, 29, 31, 37, 41, 43, 47];', sandbox);
-  vm.runInContext(extractJsFunction(appSrc, 'computeDeepSimOutput'), sandbox);
+  vm.runInContext(extractJsFunction(deepLabSrc, 'computeDeepSimOutput'), sandbox);
 
   let simChecksPassed = 0;
   for (const m of (dl.missions || [])) {
@@ -267,7 +268,7 @@ function validateAndBuildReport() {
   // -------------------------------------------------------------------------
   vm.runInContext("var annualPaperState = { termMode: 'ANNUAL', reproNumber: 1 }; var EXAM_BLUEPRINTS = (getActiveClass().data && getActiveClass().data.examBlueprints) || {};", sandbox);
   ['getAnnualBlueprint', 'pickShuffled', 'getActiveTermConfig', 'buildAnnualPaper'].forEach(fn => {
-    vm.runInContext(extractJsFunction(appSrc, fn), sandbox);
+    vm.runInContext(extractJsFunction(paperStudioSrc, fn), sandbox);
   });
 
   let paperCombosPassed = 0;

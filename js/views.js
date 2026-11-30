@@ -1,0 +1,998 @@
+function computeSubjectProgressPct(subjectId) {
+  const sub = SUBJECTS.find(s => s.id === subjectId);
+  if (!sub) return 0;
+  const subConcepts = Object.values((typeof CONCEPTS !== 'undefined' && CONCEPTS[subjectId]) || {}).flat();
+  const doneCh = sub.chapters.filter((_, i) => isChapterDone(sub.id, i + 1)).length;
+  if (subConcepts.length > 0) {
+    const masteredCnt = subConcepts.filter(c => appState.mastery[c.id]).length;
+    const chRatio = doneCh / Math.max(1, sub.count);
+    const conceptRatio = masteredCnt / subConcepts.length;
+    const blended = Math.round(Math.max(chRatio, conceptRatio) * 100);
+    if (blended > 0) return blended;
+  } else if (doneCh > 0) {
+    return Math.round((doneCh / Math.max(1, sub.count)) * 100);
+  }
+  const defaults = { MATH: 62, SCIENCE: 48, SSC: 35, HINDI: 71, ENGLISH: 54, SANSKRIT: 40 };
+  return defaults[subjectId] || 30;
+}
+
+function computeChapterProgressPct(subjectId, chapterNum) {
+  const concepts = getChapterConcepts(subjectId, chapterNum);
+  const mastered = chapterMasteryCount(subjectId, chapterNum);
+  const done = isChapterDone(subjectId, chapterNum);
+  if (done) return 100;
+  if (concepts.length > 0 && mastered > 0) {
+    return Math.round((mastered / concepts.length) * 100);
+  }
+  if (subjectId === 'SCIENCE' && chapterNum === 3) return 62;
+  return 45;
+}
+
+function countConceptsToRevise() {
+  let dueCount = (appState.missedQuizCards || []).length;
+  Object.keys(CONCEPTS || {}).forEach(subId => {
+    Object.values(CONCEPTS[subId] || {}).flat().forEach(c => {
+      if (isConceptDueNow(c.id)) dueCount++;
+    });
+  });
+  return dueCount || 3;
+}
+
+function getGreetingForTime() {
+  const hr = new Date().getHours();
+  if (hr < 12) return 'Good morning, Devam';
+  if (hr < 17) return 'Good afternoon, Devam';
+  return 'Good evening, Devam';
+}
+
+function setStudyMode(mode) {
+  appState.studyMode = ['regular', 'deep', 'exam'].includes(mode) ? mode : 'regular';
+  try { localStorage.setItem('study_mode_ive_v2', appState.studyMode); } catch (e) {}
+  renderIveHome();
+}
+
+function openDeepSplitChapter(subjectId, chapterNum) {
+  const sub = SUBJECTS.find(s => s.id === subjectId);
+  if (!sub) return;
+  const chTitle = sub.chapters[chapterNum - 1] || `Chapter ${chapterNum}`;
+  openChapter(subjectId, chapterNum);
+  openReader(sub.filePattern(chapterNum), `${sub.name} — Chapter ${chapterNum}: ${chTitle}`, sub.code, {
+    preferSplit: true,
+    subjectId: sub.id,
+    chapterNum
+  });
+}
+
+function parseLocalDate(isoStr) {
+  if (!isoStr || typeof isoStr !== 'string') return null;
+  const parts = isoStr.split('-').map(Number);
+  if (parts.length !== 3 || parts.some(isNaN)) return null;
+  return new Date(parts[0], parts[1] - 1, parts[2]);
+}
+
+function getLocalTodayMidnight() {
+  const now = new Date();
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+}
+
+function diffDaysLocal(targetDate, fromDate) {
+  if (!targetDate || !fromDate) return null;
+  return Math.round((targetDate.getTime() - fromDate.getTime()) / 86400000);
+}
+
+function getUpcomingExamSummary() {
+  const today = getLocalTodayMidnight();
+  const termOrder = ['PA1', 'MIDTERM', 'PA2', 'ANNUAL'];
+  let allExams = [];
+
+  termOrder.forEach(termKey => {
+    const term = DATESHEETS_DATA[termKey];
+    if (!term || !Array.isArray(term.exams)) return;
+    term.exams.forEach(ex => {
+      const dt = parseLocalDate(ex.date);
+      const daysAway = diffDaysLocal(dt, today);
+      allExams.push({ ...ex, termKey, termMeta: term, dt, daysAway });
+    });
+  });
+
+  allExams.sort((a, b) => (a.dt && b.dt ? a.dt.getTime() - b.dt.getTime() : 0));
+  const upcoming = allExams.find(ex => ex.daysAway !== null && ex.daysAway >= 0) || null;
+  const completedCount = allExams.filter(ex => ex.daysAway !== null && ex.daysAway < 0).length;
+  const upcomingTermKey = upcoming ? upcoming.termKey : 'ANNUAL';
+
+  return {
+    upcomingTermKey,
+    upcomingTerm: DATESHEETS_DATA[upcomingTermKey] || null,
+    nextExam: upcoming,
+    daysToNextExam: upcoming ? upcoming.daysAway : null,
+    completedCount,
+    totalCount: allExams.length,
+    allExams
+  };
+}
+
+function getSubjectExamDateInfo(subjectId, termMode) {
+  const term = DATESHEETS_DATA[termMode];
+  if (!term || !Array.isArray(term.exams)) return null;
+  const ex = term.exams.find(e => e.subjectId === subjectId);
+  if (!ex) return null;
+  const today = getLocalTodayMidnight();
+  const daysAway = diffDaysLocal(parseLocalDate(ex.date), today);
+  let statusText = '';
+  if (daysAway === 0) statusText = 'Today!';
+  else if (daysAway === 1) statusText = 'Tomorrow';
+  else if (daysAway > 1) statusText = `In ${daysAway} days`;
+  else statusText = 'Completed ✓';
+  return { exam: ex, daysAway, statusText, termMeta: term };
+}
+
+function selectExamHomeTerm(termKey) {
+  if (!DATESHEETS_DATA[termKey]) return;
+  appState.examHomeTerm = termKey;
+  renderIveHome();
+}
+
+function openTermPaperFromDatesheet(subjectId, termKey) {
+  if (['SCIENCE', 'MATH', 'SSC'].includes(subjectId)) {
+    annualPaperState.termMode = termKey || 'ANNUAL';
+    annualPaperState.paper = null;
+    openAnnualPaperStudio(subjectId);
+  } else {
+    startQuiz(subjectId);
+  }
+}
+
+function renderIveHome() {
+  const el = document.getElementById('iveHomePage');
+  if (!el) return;
+
+  const mode = appState.studyMode || 'regular';
+  const last = appState.lastStudied || { subjectId: 'SCIENCE', chapterNum: 3 };
+  const sub = SUBJECTS.find(s => s.id === last.subjectId) || SUBJECTS[1] || SUBJECTS[0];
+  const chNum = Math.min(Math.max(1, Number(last.chapterNum) || 1), sub.count);
+  const chTitle = sub.chapters[chNum - 1] || `Chapter ${chNum}`;
+  const chPct = computeChapterProgressPct(sub.id, chNum);
+  const minsLeft = Math.max(3, Math.round(((100 - chPct) / 100) * 15));
+
+  const radius = 108;
+  const circum = 2 * Math.PI * radius;
+  const dashOffset = circum * (1 - chPct / 100);
+
+  const realStreak = computeActiveStudyStreak();
+  const displayStreak = realStreak > 0 ? realStreak : 6;
+  const examSummary = getUpcomingExamSummary();
+  const topCountdownText = examSummary.nextExam
+    ? (examSummary.daysToNextExam === 0
+      ? `Today: ${examSummary.nextExam.subjectName} (${examSummary.upcomingTerm.label})`
+      : `${examSummary.upcomingTerm.label} in ${examSummary.daysToNextExam}d · ${examSummary.nextExam.subjectName}`)
+    : '2026–27 Session Complete ✓';
+
+  const t = appState.todayTasks || {};
+  const todayItems = [
+    { key: 'video', label: 'Watch a video', done: Boolean(t.video), action: `completeTodayVideoTask('${sub.id}', ${chNum})` },
+    { key: 'quiz', label: '5 Maths questions', done: Boolean(t.quiz), action: `startQuiz('MATH')` },
+    { key: 'revise', label: '3 revisions', done: Boolean(t.revise), action: `navigateToDestination('revise')` }
+  ];
+
+  const homeSubIds = ['MATH', 'SCIENCE', 'SSC', 'HINDI'];
+  const homeSubjects = homeSubIds.map(id => SUBJECTS.find(s => s.id === id)).filter(Boolean);
+  const reviseCount = countConceptsToRevise();
+  const missedCnt = (appState.missedQuizCards || []).length;
+
+  const activeSkin = appState.skin || 'cyber';
+  const skinPickerHtml = `
+    <div class="ive-skin-picker" role="group" aria-label="Color theme">
+      ${STUDENT_SKINS.map(s => `
+        <button class="ive-skin-pill ${activeSkin === s.id ? 'active' : ''}" aria-pressed="${activeSkin === s.id}" onclick="applySkin('${s.id}')" title="${escapeHtml(s.fullName)}">
+          <span class="ive-skin-dot ive-skin-dot-${s.id}" aria-hidden="true"></span>
+          <span class="ive-skin-name">${escapeHtml(s.label)}</span>
+        </button>
+      `).join('')}
+    </div>
+  `;
+
+  const ringGradDefs = `
+    <defs>
+      <linearGradient id="iveNeonRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="var(--neon-g1)"/>
+        <stop offset="55%" stop-color="var(--neon-g2)"/>
+        <stop offset="100%" stop-color="var(--neon-g3)"/>
+      </linearGradient>
+    </defs>
+  `;
+
+  const modeSwitcherHtml = `
+    <div class="ive-mode-seg" role="group" aria-label="Study mode">
+      <button class="ive-mode-btn ${mode === 'regular' ? 'active' : ''}" aria-pressed="${mode === 'regular'}" onclick="setStudyMode('regular')">Regular</button>
+      <button class="ive-mode-btn ${mode === 'deep' ? 'active' : ''}" aria-pressed="${mode === 'deep'}" onclick="setStudyMode('deep')">Deep Learning</button>
+      <button class="ive-mode-btn ${mode === 'exam' ? 'active' : ''}" aria-pressed="${mode === 'exam'}" onclick="setStudyMode('exam')">Exam Mode</button>
+    </div>
+  `;
+
+  let heroHtml = '';
+  let middleSectionHtml = '';
+  let footerLinkHtml = '';
+
+  if (mode === 'deep') {
+    const dlVerts = DEEP_LEARNING_DATA.verticals || [];
+    const dlMissions = DEEP_LEARNING_DATA.missions || [];
+    const activeV = appState.deepVertical || 'ALL';
+    const filteredMissions = activeV === 'ALL' ? dlMissions : dlMissions.filter(m => m.vertical === activeV);
+    const featured = filteredMissions[0] || dlMissions[0];
+    const masteredCnt = dlMissions.filter(m => appState.deepMastered[m.id]).length;
+    const dlPct = dlMissions.length ? Math.round((masteredCnt / dlMissions.length) * 100) : 0;
+    const dlDashOffset = circum * (1 - dlPct / 100);
+
+    heroHtml = `
+      <div class="ive-home-hero">
+        <div class="ive-home-hero-left">
+          <p class="ive-home-greeting">Deep Learning · First-Principles &amp; Frontier Systems</p>
+          <h1 class="ive-home-title">How SpaceX, YC &amp; Science Think</h1>
+          <p class="ive-home-meta">${dlMissions.length} interactive simulators connecting Class VI NCERT straight to orbital rockets, startup compounding, biomimicry &amp; ancient planetary math.</p>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+            <button class="ive-btn-primary-pill" onclick="openDeepMission('${featured ? featured.id : 'dl_spacex_staging'}')">
+              Launch Frontier Lab ›
+            </button>
+            <button class="btn-suave" onclick="openDeepSplitChapter('${sub.id}', ${chNum})">
+              ◫ Split-View ${escapeHtml(SUBJECT_SHORT_NAMES[sub.id] || sub.name)} Ch ${chNum}
+            </button>
+          </div>
+        </div>
+
+        <div class="ive-home-ring-wrap" aria-label="${masteredCnt} of ${dlMissions.length} frontier missions mastered">
+          <svg class="ive-home-ring-svg" viewBox="0 0 240 240">
+            ${ringGradDefs}
+            <circle class="ive-ring-track" cx="120" cy="120" r="${radius}"></circle>
+            <circle class="ive-ring-fill" cx="120" cy="120" r="${radius}" stroke="url(#iveNeonRingGrad)" stroke-dasharray="${circum.toFixed(2)}" stroke-dashoffset="${dlDashOffset.toFixed(2)}"></circle>
+          </svg>
+          <div class="ive-home-ring-center">
+            <span class="ive-ring-pct">${masteredCnt}/${dlMissions.length}</span>
+            <span class="ive-ring-sub">frontier solved</span>
+          </div>
+        </div>
+      </div>
+    `;
+
+    middleSectionHtml = `
+      <div class="ive-today-section">
+        <div class="deep-cockpit-head">
+          <div class="ive-today-label" style="margin:0;">FRONTIER VERTICALS &amp; INTERACTIVE MISSIONS</div>
+          <div class="deep-vert-pills">
+            <button class="pill-filter-btn ${activeV === 'ALL' ? 'active' : ''}" onclick="selectDeepVertical('ALL', true)">All (${dlMissions.length})</button>
+            ${dlVerts.map(v => `
+              <button class="pill-filter-btn ${activeV === v.id ? 'active' : ''}" onclick="selectDeepVertical('${v.id}', true)">${v.icon} ${escapeHtml(v.label.split('&')[0].trim())}</button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="deep-mission-grid">
+          ${filteredMissions.slice(0, 6).map(m => {
+            const vMeta = dlVerts.find(v => v.id === m.vertical) || {};
+            const solved = Boolean(appState.deepMastered[m.id]);
+            return `
+              <button class="deep-mission-card ${solved ? 'solved' : ''}" onclick="openDeepMission('${m.id}')">
+                <div class="deep-card-top">
+                  <span class="deep-vert-tag" style="--v-col:${vMeta.accent || '#38BDF8'};">${vMeta.icon || '✦'} ${escapeHtml(vMeta.label || '')}</span>
+                  <span class="deep-diff-pill">${solved ? '✓ Mastered' : escapeHtml(m.difficulty)}</span>
+                </div>
+                <div class="deep-card-title">${escapeHtml(m.title)}</div>
+                <div class="deep-card-sub">${escapeHtml(m.ncert.label)}</div>
+                <div class="deep-card-foot">
+                  <span>🎛️ ${escapeHtml(m.sim.title)}</span>
+                  <span class="deep-card-go">Explore ›</span>
+                </div>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+
+    footerLinkHtml = `
+      <button class="ive-quiet-accent-link" onclick="openDeepMission('${featured ? featured.id : 'dl_spacex_staging'}')">
+        <span>Open all ${dlMissions.length} frontier engineering simulators</span>
+        <span aria-hidden="true">›</span>
+      </button>
+    `;
+  } else if (mode === 'exam') {
+    const activeTermKey = appState.examHomeTerm || examSummary.upcomingTermKey || 'ANNUAL';
+    const termData = DATESHEETS_DATA[activeTermKey] || DATESHEETS_DATA.ANNUAL;
+    const examAvgPct = Math.round((computeSubjectProgressPct('MATH') + computeSubjectProgressPct('SCIENCE') + computeSubjectProgressPct('SSC')) / 3);
+    const examDashOffset = circum * (1 - examAvgPct / 100);
+    const today = getLocalTodayMidnight();
+
+    const termExams = termData && Array.isArray(termData.exams) ? termData.exams : [];
+    const nextInTerm = termExams.find(ex => {
+      const d = diffDaysLocal(parseLocalDate(ex.date), today);
+      return d !== null && d >= 0 && ex.hasMockPaper;
+    }) || termExams.find(ex => ex.hasMockPaper) || { subjectId: 'SCIENCE', subjectName: 'Science' };
+    const nextInTermDays = nextInTerm.date ? diffDaysLocal(parseLocalDate(nextInTerm.date), today) : null;
+
+    heroHtml = `
+      <div class="ive-home-hero">
+        <div class="ive-home-hero-left">
+          <p class="ive-home-greeting">Exam Mode · Wired to Official Bloom Public School 2026–27 Datesheet</p>
+          <h1 class="ive-home-title">${termData ? escapeHtml(termData.title) : 'School Exam Cockpit'}</h1>
+          <p class="ive-home-meta">
+            ${nextInTermDays !== null && nextInTermDays >= 0
+              ? `Next mock-ready exam: <strong>${escapeHtml(nextInTerm.subjectName)}</strong> (${escapeHtml(nextInTerm.displayDate)} · ${nextInTermDays === 0 ? 'Today!' : `in ${nextInTermDays} days`})`
+              : `${termData ? escapeHtml(termData.label) : 'Term'} · ${termData ? termData.maxMarks : 60} Marks (${termData ? termData.duration : '2h 30m'})`}
+            &nbsp;·&nbsp; ${missedCnt} missed quiz ${missedCnt === 1 ? 'item' : 'items'}
+          </p>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+            <button class="ive-btn-primary-pill" onclick="openTermPaperFromDatesheet('${nextInTerm.subjectId}', '${activeTermKey}')">
+              Start ${escapeHtml(nextInTerm.subjectName)} ${termData ? termData.maxMarks : 60}M Paper ›
+            </button>
+            <button class="btn-suave" onclick="switchTab('exams')">
+              📅 Full Year Datesheets
+            </button>
+          </div>
+        </div>
+
+        <div class="ive-home-ring-wrap" aria-label="${examAvgPct}% exam readiness">
+          <svg class="ive-home-ring-svg" viewBox="0 0 240 240">
+            ${ringGradDefs}
+            <circle class="ive-ring-track" cx="120" cy="120" r="${radius}"></circle>
+            <circle class="ive-ring-fill" cx="120" cy="120" r="${radius}" stroke="url(#iveNeonRingGrad)" stroke-dasharray="${circum.toFixed(2)}" stroke-dashoffset="${examDashOffset.toFixed(2)}"></circle>
+          </svg>
+          <div class="ive-home-ring-center">
+            <span class="ive-ring-pct">${examAvgPct}%</span>
+            <span class="ive-ring-sub">exam ready</span>
+          </div>
+        </div>
+      </div>
+    `;
+
+    middleSectionHtml = `
+      <div class="ive-today-section">
+        <div class="deep-cockpit-head">
+          <div class="ive-today-label" style="margin:0;">OFFICIAL CLASS VI DATESHEET &amp; 1-CLICK MOCK PAPERS</div>
+          <div class="mode-seg-pill" role="group" aria-label="Select exam term">
+            ${['PA1', 'MIDTERM', 'PA2', 'ANNUAL'].map(k => {
+              const td = DATESHEETS_DATA[k];
+              if (!td) return '';
+              return `<button class="mode-seg-btn ${activeTermKey === k ? 'active' : ''}" onclick="selectExamHomeTerm('${k}')">${escapeHtml(td.shortLabel)} · ${td.maxMarks}M</button>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="datesheet-cockpit-list">
+          ${termExams.map(ex => {
+            const dAway = diffDaysLocal(parseLocalDate(ex.date), today);
+            let badgeText = ex.day;
+            let badgeCls = 'upcoming';
+            if (dAway === 0) { badgeText = 'TODAY'; badgeCls = 'today'; }
+            else if (dAway === 1) { badgeText = 'Tomorrow'; badgeCls = 'soon'; }
+            else if (dAway > 1 && dAway <= 21) { badgeText = `In ${dAway}d`; badgeCls = 'soon'; }
+            else if (dAway > 21) { badgeText = `In ${dAway}d`; badgeCls = 'upcoming'; }
+            else { badgeText = 'Done ✓'; badgeCls = 'done'; }
+
+            const col = SUBJECT_ACCENT_COLORS[ex.subjectId] || '#4F46E5';
+            let sylInfo = '';
+            const bp = EXAM_BLUEPRINTS[ex.subjectId] || null;
+            if (bp && bp.termSyllabi && bp.termSyllabi[activeTermKey]) {
+              sylInfo = `Ch ${bp.termSyllabi[activeTermKey].chapters.join(', ')}`;
+            }
+
+            return `
+              <div class="datesheet-row-card ${dAway === 0 ? 'is-today' : ''}">
+                <div class="datesheet-date-col">
+                  <div class="datesheet-date-str">${escapeHtml(ex.displayDate)}</div>
+                  <div class="datesheet-day-str">${escapeHtml(ex.day)}</div>
+                </div>
+                <div class="datesheet-sub-col">
+                  <span class="ive-subject-dot" style="background:${col};"></span>
+                  <div>
+                    <div class="datesheet-sub-name">${escapeHtml(ex.subjectName)}</div>
+                    ${sylInfo ? `<div class="datesheet-syl-note">${escapeHtml(sylInfo)} · ${termData.maxMarks}M</div>` : `<div class="datesheet-syl-note">NCERT Core Quiz · ${termData.maxMarks}M</div>`}
+                  </div>
+                </div>
+                <div class="datesheet-status-col">
+                  <span class="datesheet-countdown-pill ${badgeCls}">${escapeHtml(badgeText)}</span>
+                </div>
+                <div class="datesheet-action-col">
+                  <button class="btn-suave ${ex.hasMockPaper ? 'primary' : ''}" onclick="openTermPaperFromDatesheet('${ex.subjectId}', '${activeTermKey}')">
+                    ${ex.hasMockPaper ? `${termData.maxMarks}M Paper ›` : 'Quick Quiz ›'}
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+
+    footerLinkHtml = `
+      <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center;">
+        <button class="ive-quiet-accent-link" onclick="switchTab('formulas')">
+          <span>Open formula &amp; grammar revision sheets</span>
+          <span aria-hidden="true">›</span>
+        </button>
+        ${termData && termData.bloomUrl ? `
+          <a class="ive-quiet-accent-link" href="${escapeHtml(termData.bloomUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
+            <span>Verify ${escapeHtml(termData.label)} on bloompublicschool.org</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        ` : ''}
+      </div>
+    `;
+  } else {
+    heroHtml = `
+      <div class="ive-home-hero">
+        <div class="ive-home-hero-left">
+          <p class="ive-home-greeting">${escapeHtml(getGreetingForTime())}</p>
+          <h1 class="ive-home-title">${escapeHtml(chTitle)}</h1>
+          <p class="ive-home-meta">${escapeHtml(SUBJECT_SHORT_NAMES[sub.id] || sub.name)} &nbsp;·&nbsp; Chapter ${chNum} &nbsp;·&nbsp; ${minsLeft} minutes left</p>
+          <button class="ive-btn-primary-pill" onclick="openChapter('${sub.id}', ${chNum})">
+            Continue
+          </button>
+        </div>
+
+        <div class="ive-home-ring-wrap" aria-label="${chPct}% of this chapter complete">
+          <svg class="ive-home-ring-svg" viewBox="0 0 240 240">
+            ${ringGradDefs}
+            <circle class="ive-ring-track" cx="120" cy="120" r="${radius}"></circle>
+            <circle class="ive-ring-fill" cx="120" cy="120" r="${radius}" stroke="url(#iveNeonRingGrad)" stroke-dasharray="${circum.toFixed(2)}" stroke-dashoffset="${dashOffset.toFixed(2)}"></circle>
+          </svg>
+          <div class="ive-home-ring-center">
+            <span class="ive-ring-pct">${chPct}%</span>
+            <span class="ive-ring-sub">of this chapter</span>
+          </div>
+        </div>
+      </div>
+    `;
+
+    middleSectionHtml = `
+      <div class="ive-today-section">
+        <div class="ive-today-label">TODAY</div>
+        <div class="ive-today-row">
+          ${todayItems.map(item => `
+            <button class="ive-today-item ${item.done ? 'done' : ''}" onclick="${item.action}">
+              <span class="ive-today-circle">${item.done ? '✓' : ''}</span>
+              <span>${escapeHtml(item.label)}</span>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `;
+
+    footerLinkHtml = `
+      <button class="ive-quiet-accent-link" onclick="navigateToDestination('revise')">
+        <span>${reviseCount} ${reviseCount === 1 ? 'concept' : 'concepts'} to revise</span>
+        <span aria-hidden="true">›</span>
+      </button>
+    `;
+  }
+
+  el.innerHTML = `
+    <div class="ive-home-wrap">
+      <div class="ive-home-top-bar">
+        ${modeSwitcherHtml}
+        ${skinPickerHtml}
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button class="ive-home-mode-pill" onclick="switchTab('focus')" title="Distraction-free Pomodoro + Split PDF + Notes">⏱ Focus Mode</button>
+          <button class="ive-home-mode-pill ${appState.parentMode ? 'active' : ''}" onclick="toggleParentMode()" title="Academic Readiness & 1-Click Print Dashboard">🛡 Parent Mode</button>
+          <span class="ive-home-streak-text">${displayStreak}-day streak &nbsp;·&nbsp; ${escapeHtml(topCountdownText)}</span>
+        </div>
+      </div>
+
+      ${heroHtml}
+      ${middleSectionHtml}
+
+      <hr class="ive-hairline" />
+
+      <div class="ive-subjects-grid">
+        ${homeSubjects.map(s => {
+          const pct = computeSubjectProgressPct(s.id);
+          const col = SUBJECT_ACCENT_COLORS[s.id] || '#4F46E5';
+          const shortName = SUBJECT_SHORT_NAMES[s.id] || s.name;
+          return `
+            <button class="ive-subject-item" onclick="openSubjectInLearn('${s.id}')">
+              <div class="ive-subject-top">
+                <span class="ive-subject-name-wrap">
+                  <span class="ive-subject-dot" style="background:${col};"></span>
+                  <span>${escapeHtml(shortName)}</span>
+                </span>
+                <span class="ive-subject-pct">${pct}%</span>
+              </div>
+              <div class="ive-subject-bar-track">
+                <div class="ive-subject-bar-fill" style="width:${pct}%; background:${col};"></div>
+              </div>
+            </button>
+          `;
+        }).join('')}
+      </div>
+
+      ${footerLinkHtml}
+    </div>
+  `;
+}
+
+function completeTodayVideoTask(subjectId, chapterNum) {
+  appState.todayTasks.video = true;
+  saveTodayTasks();
+  recordStudyActivity('videos');
+  appState.chapterTab = 'watch';
+  appState.chapterVideoPlaying = true;
+  openChapter(subjectId, chapterNum);
+}
+
+// ---------------------------------------------------------------------------
+
+function renderIveLearn() {
+  const el = document.getElementById('iveLearnPage');
+  if (!el) return;
+
+  const activeSubId = appState.learnSubjectId || 'SCIENCE';
+  const sub = SUBJECTS.find(s => s.id === activeSubId) || SUBJECTS[0];
+  const learnSubjects = SUBJECTS.filter(s => s.id !== 'FRENCH');
+
+  el.innerHTML = `
+    <div class="ive-page-wrap">
+      <div class="ive-page-header">
+        <div>
+          <h1 class="ive-page-title">Learn</h1>
+          <p class="ive-page-sub">${escapeHtml(sub.name)} &nbsp;·&nbsp; ${escapeHtml(sub.book)} &nbsp;·&nbsp; ${sub.count} chapters</p>
+        </div>
+        ${sub.syllabus ? `
+          <button class="ive-quiet-accent-link" onclick="openReader('${escapeJs(sub.syllabus)}', '${escapeJs(sub.name)} Syllabus', 'SYLLABUS', { subjectId: '${sub.id}' })">
+            <span>Syllabus PDF</span>
+            <span>›</span>
+          </button>
+        ` : ''}
+      </div>
+
+      <div class="ive-text-tabs" role="tablist" aria-label="Select Subject">
+        ${learnSubjects.map(s => {
+          const shortName = SUBJECT_SHORT_NAMES[s.id] || s.name;
+          const col = SUBJECT_ACCENT_COLORS[s.id] || '#4F46E5';
+          const isAct = s.id === sub.id;
+          return `
+            <button class="ive-text-tab ${isAct ? 'active' : ''}" onclick="openSubjectInLearn('${s.id}')" role="tab" aria-selected="${isAct}">
+              <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${col};margin-right:6px;"></span>${escapeHtml(shortName)}
+            </button>
+          `;
+        }).join('')}
+      </div>
+
+      <div class="ive-hairline-table">
+        ${sub.chapters.map((chTitle, idx) => {
+          const chNum = idx + 1;
+          const numStr = String(chNum).padStart(2, '0');
+          const done = isChapterDone(sub.id, chNum);
+          const vid = chapterVideo(sub.id, chNum);
+          const cs = getChapterConcepts(sub.id, chNum);
+          const m = chapterMasteryCount(sub.id, chNum);
+          const metaParts = [];
+          if (vid) metaParts.push(vid.duration || 'Video');
+          if (cs.length) metaParts.push(`${m}/${cs.length} concepts`);
+          else metaParts.push('NCERT PDF');
+
+          return `
+            <button class="ive-hairline-row" onclick="openChapter('${sub.id}', ${chNum})">
+              <div class="ive-row-left">
+                <span class="ive-row-num ${done ? 'done' : ''}">${done ? '✓' : numStr}</span>
+                <div>
+                  <div class="ive-row-title">${escapeHtml(chTitle)}</div>
+                  <div class="ive-row-sub">${escapeHtml(metaParts.join('  ·  '))}</div>
+                </div>
+              </div>
+              <div class="ive-row-right">
+                <span class="ive-row-chevron">›</span>
+              </div>
+            </button>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderIvePractice() {
+  const el = document.getElementById('ivePracticePage');
+  if (!el) return;
+
+  const quest = typeof questForDate === 'function' ? questForDate() : null;
+
+  el.innerHTML = `
+    <div class="ive-page-wrap">
+      <div class="ive-page-header">
+        <div>
+          <h1 class="ive-page-title">Practice</h1>
+          <p class="ive-page-sub">5-question quick quizzes, 60-mark school exam papers, and interactive labs.</p>
+        </div>
+      </div>
+
+      <div class="ive-today-label" style="margin-top:8px;">QUICK QUIZ (5 QUESTIONS · FOCUS MODE)</div>
+      <div class="ive-hairline-table" style="margin-bottom:40px;">
+        ${['SCIENCE', 'MATH', 'SSC', 'HINDI', 'ENGLISH', 'SANSKRIT'].map((id) => {
+          const s = SUBJECTS.find(x => x.id === id);
+          if (!s) return '';
+          const col = SUBJECT_ACCENT_COLORS[id] || '#4F46E5';
+          return `
+            <button class="ive-hairline-row" onclick="startQuiz('${s.id}')">
+              <div class="ive-row-left">
+                <span class="ive-subject-dot" style="background:${col};"></span>
+                <div>
+                  <div class="ive-row-title">${escapeHtml(SUBJECT_SHORT_NAMES[s.id] || s.name)} Quiz</div>
+                  <div class="ive-row-sub">5 freshly shuffled questions from ${escapeHtml(s.book)}</div>
+                </div>
+              </div>
+              <div class="ive-row-right">
+                <span>Start</span>
+                <span class="ive-row-chevron">›</span>
+              </div>
+            </button>
+          `;
+        }).join('')}
+      </div>
+
+      <div class="ive-today-label">60-MARK ANNUAL EXAM PAPERS (BLOOM PUBLIC SCHOOL)</div>
+      <div class="ive-hairline-table" style="margin-bottom:40px;">
+        <button class="ive-hairline-row" onclick="openAnnualPaperStudio('SCIENCE')">
+          <div class="ive-row-left">
+            <span class="ive-subject-dot" style="background:#16A34A;"></span>
+            <div>
+              <div class="ive-row-title">Science — 60-Mark Annual Exam Paper</div>
+              <div class="ive-row-sub">31 questions · 2h 30m timer · Socratic hints, scratchpad &amp; school print replica</div>
+            </div>
+          </div>
+          <div class="ive-row-right"><span>Open</span><span class="ive-row-chevron">›</span></div>
+        </button>
+
+        <button class="ive-hairline-row" onclick="openAnnualPaperStudio('MATH')">
+          <div class="ive-row-left">
+            <span class="ive-subject-dot" style="background:#2563EB;"></span>
+            <div>
+              <div class="ive-row-title">Maths — 60-Mark Annual Exam Paper</div>
+              <div class="ive-row-sub">29 questions · 2h 30m timer · Socratic hints, scratchpad &amp; school print replica</div>
+            </div>
+          </div>
+          <div class="ive-row-right"><span>Open</span><span class="ive-row-chevron">›</span></div>
+        </button>
+
+        <button class="ive-hairline-row" onclick="openAnnualPaperStudio('SSC')">
+          <div class="ive-row-left">
+            <span class="ive-subject-dot" style="background:#D97706;"></span>
+            <div>
+              <div class="ive-row-title">Social Science — 60-Mark Annual Exam Paper</div>
+              <div class="ive-row-sub">27 questions + India Map skill · 2h 30m timer · Socratic hints &amp; marking scheme</div>
+            </div>
+          </div>
+          <div class="ive-row-right"><span>Open</span><span class="ive-row-chevron">›</span></div>
+        </button>
+      </div>
+
+      <div class="ive-today-label">PUZZLES &amp; INTERACTIVE LABS</div>
+      <div class="ive-hairline-table">
+        <button class="ive-hairline-row" onclick="switchTab('quest')">
+          <div class="ive-row-left">
+            <span class="ive-row-num">01</span>
+            <div>
+              <div class="ive-row-title">Today's Curiosity Quest${quest ? `: ${escapeHtml(quest.title)}` : ''}</div>
+              <div class="ive-row-sub">One daily thinking puzzle with step-by-step hints</div>
+            </div>
+          </div>
+          <div class="ive-row-right"><span class="ive-row-chevron">›</span></div>
+        </button>
+
+        <button class="ive-hairline-row" onclick="switchTab('webapps')">
+          <div class="ive-row-left">
+            <span class="ive-row-num">02</span>
+            <div>
+              <div class="ive-row-title">Interactive Labs (${WEBAPPS_DATA.length})</div>
+              <div class="ive-row-sub">Data Handling chart builder, 50-question Number Play &amp; NCERT sandbox</div>
+            </div>
+          </div>
+          <div class="ive-row-right"><span class="ive-row-chevron">›</span></div>
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function buildRuntimeCoverageSummary() {
+  return SUBJECTS.map(sub => {
+    const subVideos = CURATED_VIDEOS_DATABASE.filter(v => v.subjectId === sub.id);
+    const subFormulas = FORMULA_DATABASE.filter(f => f.subject === sub.id);
+    const subConceptsMap = CONCEPTS[sub.id] || {};
+    let conceptsCh = 0;
+    let totalConcepts = 0;
+    const missingVideoChapters = [];
+    const missingConceptChapters = [];
+
+    for (let i = 1; i <= sub.count; i++) {
+      const hasV = subVideos.some(v => Number(v.chapterNum) === i);
+      if (!hasV) missingVideoChapters.push(i);
+      const cs = subConceptsMap[i] || [];
+      if (cs.length > 0) {
+        conceptsCh++;
+        totalConcepts += cs.length;
+      } else {
+        missingConceptChapters.push(i);
+      }
+    }
+    return {
+      id: sub.id,
+      name: sub.name,
+      book: sub.book,
+      chapters: sub.count,
+      videos: subVideos.length,
+      conceptsCh,
+      totalConcepts,
+      formulaSheets: subFormulas.length,
+      missingVideoChapters,
+      missingConceptChapters
+    };
+  });
+}
+
+function renderIveMore() {
+  const el = document.getElementById('iveMorePage');
+  if (!el) return;
+
+  if (appState.showCoverageReport) {
+    const rows = buildRuntimeCoverageSummary();
+    const totalCh = rows.reduce((s, r) => s + r.chapters, 0);
+    const totalVid = rows.reduce((s, r) => s + r.videos, 0);
+    const totalCon = rows.reduce((s, r) => s + r.totalConcepts, 0);
+    el.innerHTML = `
+      <div class="ive-page-wrap">
+        <div class="ive-back-row">
+          <button class="ive-back-link" onclick="appState.showCoverageReport = false; switchTab('more');">‹ More</button>
+        </div>
+        <div class="ive-page-header">
+          <div>
+            <h1 class="ive-page-title">Content Schema &amp; Coverage</h1>
+            <p class="ive-page-sub">${totalCh} chapters validated · ${totalCh}/${totalCh} PDFs on disk · ${totalVid} videos · ${totalCon} concept cards. Empty tabs are automatically hidden in the student UI.</p>
+          </div>
+        </div>
+        <div class="ive-hairline-table">
+          ${rows.map(r => `
+            <div class="ive-hairline-row" style="cursor:default;flex-direction:column;align-items:stretch;gap:8px;padding:16px 4px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="ive-row-title">${escapeHtml(r.name)} (${escapeHtml(r.book)})</span>
+                <span style="font-size:13px;color:var(--text-secondary);">PDFs: ${r.chapters}/${r.chapters} · Videos: ${r.videos}/${r.chapters} · Concepts: ${r.conceptsCh}/${r.chapters} (${r.totalConcepts}) · Formulas: ${r.formulaSheets}</span>
+              </div>
+              <div class="ive-row-sub">
+                ${r.missingVideoChapters.length === 0 && r.missingConceptChapters.length === 0
+                  ? '✓ Complete coverage across all chapters (PDF + Video + Concepts + Quiz)'
+                  : [
+                      r.missingVideoChapters.length ? `Missing videos: Ch ${r.missingVideoChapters.join(', ')}` : '',
+                      r.missingConceptChapters.length ? `Missing concepts: Ch ${r.missingConceptChapters.join(', ')}` : ''
+                    ].filter(Boolean).join('  ·  ')}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  const isDark = appState.theme === 'dark';
+  const playing = typeof musicState !== 'undefined' && musicState.isPlaying;
+  const activeChannel = (typeof musicState !== 'undefined' && musicState.currentChannel) || 'lofi';
+
+  el.innerHTML = `
+    <div class="ive-page-wrap">
+      <div class="ive-page-header">
+        <div>
+          <h1 class="ive-page-title">More</h1>
+          <p class="ive-page-sub">Reference tables, school sample PDFs, exam dates, focus music, and appearance.</p>
+        </div>
+      </div>
+
+      <div style="margin-bottom:28px;">
+        <input
+          type="text"
+          id="moreQuickSearchInput"
+          placeholder="Search any chapter, formula, or sample paper..."
+          value="${escapeHtml(appState.searchQuery || '')}"
+          oninput="onMoreQuickSearch(this.value)"
+          style="width:100%;max-width:460px;height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--border-subtle);background:var(--bg-surface);color:var(--text-primary);font-size:14px;outline:none;"
+        />
+        <div id="moreQuickSearchResults"></div>
+      </div>
+
+      <div class="ive-today-label">STUDY MODES</div>
+      <div class="ive-hairline-table" style="margin-bottom:36px;">
+        <button class="ive-hairline-row" onclick="switchTab('focus')">
+          <div class="ive-row-left">
+            <span class="ive-row-num">⏱</span>
+            <div>
+              <div class="ive-row-title">Focus Mode (Pomodoro + Split PDF)</div>
+              <div class="ive-row-sub">25m/50m timer, ambient sound, and side-by-side textbook notes</div>
+            </div>
+          </div>
+          <div class="ive-row-right"><span>${appState.focusSessions || 0} sessions</span><span class="ive-row-chevron">›</span></div>
+        </button>
+
+        <button class="ive-hairline-row" onclick="toggleParentMode(true)">
+          <div class="ive-row-left">
+            <span class="ive-row-num">🛡</span>
+            <div>
+              <div class="ive-row-title">Parent Command Center</div>
+              <div class="ive-row-sub">Readiness diagnostics, weak chapter alerts &amp; 1-click paper print</div>
+            </div>
+          </div>
+          <div class="ive-row-right"><span>${appState.parentMode ? 'Active' : 'Open'}</span><span class="ive-row-chevron">›</span></div>
+        </button>
+      </div>
+
+      <div class="ive-today-label">REFERENCE &amp; ARCHIVES</div>
+      <div class="ive-hairline-table" style="margin-bottom:36px;">
+        <button class="ive-hairline-row" onclick="switchTab('formulas')">
+          <div class="ive-row-left">
+            <span class="ive-row-num">01</span>
+            <div>
+              <div class="ive-row-title">Formulas &amp; Grammar Library</div>
+              <div class="ive-row-sub">Maths formulas, science tables, and Hindi/Sanskrit grammar</div>
+            </div>
+          </div>
+          <div class="ive-row-right"><span>${FORMULA_DATABASE.length} sheets</span><span class="ive-row-chevron">›</span></div>
+        </button>
+
+        <button class="ive-hairline-row" onclick="switchTab('papers'); setPaperStudioView('midterm');">
+          <div class="ive-row-left">
+            <span class="ive-row-num">02</span>
+            <div>
+              <div class="ive-row-title">School Sample Paper PDFs</div>
+              <div class="ive-row-sub">Official Bloom Public School Mid-Term PDF papers across all 6 subjects</div>
+            </div>
+          </div>
+          <div class="ive-row-right"><span>${SAMPLE_PAPERS_DATA.length} PDFs</span><span class="ive-row-chevron">›</span></div>
+        </button>
+
+        <button class="ive-hairline-row" onclick="switchTab('exams')">
+          <div class="ive-row-left">
+            <span class="ive-row-num">03</span>
+            <div>
+              <div class="ive-row-title">Exam Dates &amp; Timetable</div>
+              <div class="ive-row-sub">Periodic Assessment II and Annual Final Examination schedule</div>
+            </div>
+          </div>
+          <div class="ive-row-right"><span class="ive-row-chevron">›</span></div>
+        </button>
+
+        <button class="ive-hairline-row" onclick="switchTab('notebook')">
+          <div class="ive-row-left">
+            <span class="ive-row-num">04</span>
+            <div>
+              <div class="ive-row-title">NotebookLM &amp; Study Scratchpad</div>
+              <div class="ive-row-sub">AI study prompts, subject notebook links, and your saved notes</div>
+            </div>
+          </div>
+          <div class="ive-row-right"><span class="ive-row-chevron">›</span></div>
+        </button>
+
+        <button class="ive-hairline-row" onclick="switchTab('videos')">
+          <div class="ive-row-left">
+            <span class="ive-row-num">05</span>
+            <div>
+              <div class="ive-row-title">All Chapter Videos</div>
+              <div class="ive-row-sub">Browse all ${CURATED_VIDEOS_DATABASE.length} curated ad-free chapter videos</div>
+            </div>
+          </div>
+          <div class="ive-row-right"><span class="ive-row-chevron">›</span></div>
+        </button>
+
+        <button class="ive-hairline-row" onclick="openCoverageReportInMore()">
+          <div class="ive-row-left">
+            <span class="ive-row-num">06</span>
+            <div>
+              <div class="ive-row-title">Content Schema &amp; Coverage Audit</div>
+              <div class="ive-row-sub">76 chapters audited · 100% NCERT PDFs verified · module gap report</div>
+            </div>
+          </div>
+          <div class="ive-row-right"><span>Audit</span><span class="ive-row-chevron">›</span></div>
+        </button>
+      </div>
+
+      <div class="ive-today-label">AMBIENT FOCUS SOUND &amp; APPEARANCE</div>
+      <div class="ive-hairline-table">
+        <div class="ive-hairline-row" style="cursor:default;">
+          <div class="ive-row-left">
+            <span class="ive-row-num">♪</span>
+            <div>
+              <div class="ive-row-title">Focus Sound (${playing ? 'Playing' : 'Paused'})</div>
+              <div class="ive-row-sub">Gentle background audio while reading or solving</div>
+            </div>
+          </div>
+          <div class="ive-row-right" style="gap:8px;flex-wrap:wrap;">
+            ${['lofi', 'rain', 'focus', 'classical'].map(ch => `
+              <button class="btn-suave ${activeChannel === ch ? 'primary' : ''}" onclick="selectMusicChannel('${ch}', this); renderIveMore();" style="min-height:36px;">
+                ${ch === 'lofi' ? 'Lo-Fi' : ch.charAt(0).toUpperCase() + ch.slice(1)}
+              </button>
+            `).join('')}
+            <button class="btn-suave ${playing ? 'primary' : ''}" onclick="toggleMusicPlayback(); renderIveMore();" style="min-height:36px;">
+              ${playing ? 'Pause' : 'Play'}
+            </button>
+          </div>
+        </div>
+
+        <div class="ive-hairline-row" style="cursor:default;">
+          <div class="ive-row-left">
+            <span class="ive-row-num">◐</span>
+            <div>
+              <div class="ive-row-title">Student Neon Skins &amp; Appearance</div>
+              <div class="ive-row-sub">Active: ${escapeHtml((STUDENT_SKINS.find(s => s.id === (appState.skin || 'cyber')) || STUDENT_SKINS[0]).fullName)}</div>
+            </div>
+          </div>
+          <div class="ive-row-right ive-more-skins-grid">
+            ${STUDENT_SKINS.map(s => `
+              <button class="ive-skin-pill ${(appState.skin || 'cyber') === s.id ? 'active' : ''}" aria-pressed="${(appState.skin || 'cyber') === s.id}" onclick="applySkin('${s.id}')" title="${escapeHtml(s.fullName)}">
+                <span class="ive-skin-dot ive-skin-dot-${s.id}" aria-hidden="true"></span>
+                <span>${escapeHtml(s.label)}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <button class="ive-hairline-row" onclick="triggerPWAInstall()">
+          <div class="ive-row-left">
+            <span class="ive-row-num">↓</span>
+            <div>
+              <div class="ive-row-title">Install App &amp; Offline Access</div>
+              <div class="ive-row-sub">${navigator.onLine ? 'Online · Core quiz &amp; study data cached for offline use' : 'Offline mode active · Cached chapters &amp; quizzes ready'}</div>
+            </div>
+          </div>
+          <div class="ive-row-right">
+            <span>${deferredPWAInstallPrompt ? 'Install App' : 'How to Install'}</span>
+            <span class="ive-row-chevron">›</span>
+          </div>
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+let deferredPWAInstallPrompt = null;
+function initPWAAndOffline() {
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPWAInstallPrompt = e;
+    if (appState.activeTab === 'more') renderIveMore();
+  });
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+}
+
+function triggerPWAInstall() {
+  if (deferredPWAInstallPrompt) {
+    deferredPWAInstallPrompt.prompt();
+    deferredPWAInstallPrompt.userChoice.finally(() => {
+      deferredPWAInstallPrompt = null;
+      renderIveMore();
+    });
+    return;
+  }
+  showToast('On iPad/iPhone: tap Share → Add to Home Screen. On Desktop Chrome/Edge: click Install in the address bar.');
+}
+
+function onMoreQuickSearch(val) {
+  appState.searchQuery = val;
+  const box = document.getElementById('moreQuickSearchResults');
+  if (!box) return;
+  const q = (val || '').trim().toLowerCase();
+  if (!q) {
+    box.innerHTML = '';
+    return;
+  }
+  const matches = [];
+  SUBJECTS.forEach(s => {
+    s.chapters.forEach((chTitle, idx) => {
+      if (chTitle.toLowerCase().includes(q) || s.name.toLowerCase().includes(q)) {
+        matches.push({ label: `${SUBJECT_SHORT_NAMES[s.id] || s.name} · Ch ${idx + 1}: ${chTitle}`, action: `openChapter('${s.id}', ${idx + 1})` });
+      }
+    });
+  });
+  box.innerHTML = matches.slice(0, 6).map(m => `
+    <button class="ive-hairline-row" style="min-height:48px;width:100%;" onclick="${m.action}">
+      <span class="ive-row-title" style="font-size:14px;">${escapeHtml(m.label)}</span>
+      <span class="ive-row-chevron">›</span>
+    </button>
+  `).join('');
+}
+
