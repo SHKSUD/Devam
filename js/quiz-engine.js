@@ -285,10 +285,12 @@ function buildDynamicQuizPool(subjectId, chapterNum = null) {
   }
 
   // 4. Legacy QUIZ_DATA Questions (Shuffled Options)
+  const isTermFilter = Boolean(getTermChapters(subjectId, chapterNum));
   const baseList = (typeof QUIZ_DATA !== 'undefined' && QUIZ_DATA[subjectId]) ? QUIZ_DATA[subjectId] : [];
   baseList.forEach(qItem => {
     const chMatch = (qItem.chapter || '').match(/Chapter\s*(\d+)/i);
     const parsedCh = chMatch ? Number(chMatch[1]) : null;
+    if (isTermFilter && !parsedCh) return;
     if (parsedCh && !matchChapterFilter(subjectId, parsedCh, chapterNum)) return;
     const shuffled = shuffleWithCorrect(qItem.options, qItem.correct);
     pushUnique({
@@ -301,11 +303,40 @@ function buildDynamicQuizPool(subjectId, chapterNum = null) {
     });
   });
 
-  // Shuffle the combined pool and pick 5 questions per round (Ive v2 5-segment Focus Mode Quiz)
-  for (let i = pool.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [pool[i], pool[j]] = [pool[j], pool[i]];
+  // Shuffle helper
+  const shuffleArr = (arr) => {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  };
+
+  // Stratified round-robin chapter sampling for multi-chapter Term quizzes (PA1/MIDTERM/PA2/ANNUAL)
+  const termChs = getTermChapters(subjectId, chapterNum);
+  if (termChs && termChs.length > 1 && pool.length > 5) {
+    const byChapter = new Map();
+    pool.forEach(item => {
+      const k = item.chapterNum || 0;
+      if (!byChapter.has(k)) byChapter.set(k, []);
+      byChapter.get(k).push(item);
+    });
+    const buckets = shuffleArr([...byChapter.values()].map(b => shuffleArr(b)));
+    const picked = [];
+    while (picked.length < 5) {
+      let added = false;
+      for (const b of buckets) {
+        if (b.length && picked.length < 5) {
+          picked.push(b.pop());
+          added = true;
+        }
+      }
+      if (!added) break;
+    }
+    return picked;
   }
+
+  shuffleArr(pool);
   return pool.slice(0, 5);
 }
 
@@ -320,14 +351,20 @@ function populateQuizSelectors(subjectId, chapterNum) {
   if (chSel) {
     const sub = SUBJECTS.find(s => s.id === subjectId);
     const chapters = sub ? sub.chapters : [];
+    const annChs = getTermChapters(subjectId, 'ANNUAL');
     const pa2Chs = getTermChapters(subjectId, 'PA2');
     const pa1Chs = getTermChapters(subjectId, 'PA1');
     const midChs = getTermChapters(subjectId, 'MIDTERM');
-    const isPa2 = String(chapterNum).toUpperCase() === 'PA2';
-    const isPa1 = String(chapterNum).toUpperCase() === 'PA1';
-    const isMid = String(chapterNum).toUpperCase() === 'MIDTERM';
+    const normKey = String(chapterNum || '').toUpperCase();
+    const isAnn = normKey === 'ANNUAL';
+    const isPa2 = normKey === 'PA2';
+    const isPa1 = normKey === 'PA1';
+    const isMid = normKey === 'MIDTERM';
 
     let optionsHtml = `<option value="">All Chapters (Mixed)</option>`;
+    if (annChs && annChs.length) {
+      optionsHtml += `<option value="ANNUAL" ${isAnn ? 'selected' : ''}>⚡ Annual Exam Syllabus (${annChs.length} Chs · Feb 2027)</option>`;
+    }
     if (pa2Chs && pa2Chs.length) {
       optionsHtml += `<option value="PA2" ${isPa2 ? 'selected' : ''}>⚡ PA-2 Syllabus (Ch ${pa2Chs.join(', ')})</option>`;
     }
@@ -461,6 +498,10 @@ function renderQuizCard() {
   const idx = activeQuiz.index;
   const q = activeQuiz.questions[idx];
 
+  const termLabels = { ANNUAL: 'Annual Exam', PA2: 'PA-2', PA1: 'PA-1', MIDTERM: 'Mid-Term' };
+  const activeTermTag = termLabels[String(activeQuiz.chapterNum || '').toUpperCase()] || '';
+  const counterPrefix = activeTermTag ? `${activeTermTag} · ` : '';
+
   const topbarHtml = `
     <div class="ive-focus-topbar">
       <button class="ive-focus-close" onclick="exitFocusView()" title="Exit Quiz" aria-label="Exit Quiz">✕</button>
@@ -470,7 +511,7 @@ function renderQuizCard() {
             <span class="ive-quiz-seg ${sIdx <= idx ? 'filled' : ''}"></span>
           `).join('')}
         </div>
-        ${q ? `<span class="ive-quiz-counter">Question ${idx + 1} of ${total}</span>` : `<span class="ive-quiz-counter">Complete</span>`}
+        ${q ? `<span class="ive-quiz-counter">${counterPrefix}Question ${idx + 1} of ${total}</span>` : `<span class="ive-quiz-counter">${counterPrefix}Complete</span>`}
       </div>
       <span style="width:44px;"></span>
     </div>

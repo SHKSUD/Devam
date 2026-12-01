@@ -613,26 +613,27 @@ function renderIvePractice() {
         </div>
       </div>
 
-      <div class="ive-today-label" style="margin-top:8px;">QUICK QUIZ (5 QUESTIONS · FOCUS MODE)</div>
+      <div class="ive-today-label" style="margin-top:8px;">QUICK QUIZ (5 QUESTIONS · ANNUAL &amp; PA-2 SYLLABUS READY)</div>
       <div class="ive-hairline-table" style="margin-bottom:40px;">
         ${['SCIENCE', 'MATH', 'SSC', 'HINDI', 'ENGLISH', 'SANSKRIT'].map((id) => {
           const s = SUBJECTS.find(x => x.id === id);
           if (!s) return '';
           const col = SUBJECT_ACCENT_COLORS[id] || '#4F46E5';
+          const annChs = typeof getTermChapters === 'function' ? getTermChapters(s.id, 'ANNUAL') : null;
           return `
-            <button class="ive-hairline-row" onclick="startQuiz('${s.id}')">
+            <div class="ive-hairline-row" style="cursor:pointer;" onclick="startQuiz('${s.id}', 'ANNUAL')">
               <div class="ive-row-left">
                 <span class="ive-subject-dot" style="background:${col};"></span>
                 <div>
                   <div class="ive-row-title">${escapeHtml(SUBJECT_SHORT_NAMES[s.id] || s.name)} Quiz</div>
-                  <div class="ive-row-sub">5 freshly shuffled questions from ${escapeHtml(s.book)}</div>
+                  <div class="ive-row-sub">5 chapter-stratified Annual Exam questions from ${escapeHtml(s.book)}${annChs ? ` (${annChs.length} Chs)` : ''}</div>
                 </div>
               </div>
-              <div class="ive-row-right">
-                <span>Start</span>
-                <span class="ive-row-chevron">›</span>
+              <div class="ive-row-right" style="gap:8px;">
+                <button class="btn-suave" style="font-size:11px;padding:4px 9px;" onclick="event.stopPropagation(); startQuiz('${s.id}', 'PA2')">PA-2</button>
+                <button class="btn-suave primary" style="font-size:11px;padding:4px 9px;" onclick="event.stopPropagation(); startQuiz('${s.id}', 'ANNUAL')">Annual ›</button>
               </div>
-            </button>
+            </div>
           `;
         }).join('')}
       </div>

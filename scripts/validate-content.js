@@ -371,6 +371,57 @@ function validateAndBuildReport() {
     }
   }
 
+  // -------------------------------------------------------------------------
+  // Gate 7: Quiz Term & Annual Syllabus Coverage (6 Subjects × 4 Terms = 24)
+  // -------------------------------------------------------------------------
+  const quizEngineSrc = fs.readFileSync(path.join(ROOT, 'js', 'quiz-engine.js'), 'utf8');
+  vm.runInContext(
+    'var SUBJECTS = (getActiveClass().data && getActiveClass().data.subjects) || [];' +
+    'var CONCEPTS = (getActiveClass().data && getActiveClass().data.concepts) || {};' +
+    'var QUIZ_DATA = (getActiveClass().data && getActiveClass().data.quiz) || {};',
+    sandbox
+  );
+  ['randInt', 'shuffleWithCorrect', 'getTermChapters', 'matchChapterFilter', 'generateParametricQuestions', 'buildDynamicQuizPool'].forEach(fn => {
+    vm.runInContext(extractJsFunction(quizEngineSrc, fn), sandbox);
+  });
+
+  let quizTermCombosPassed = 0;
+  for (const subId of ['SCIENCE', 'MATH', 'SSC', 'ENGLISH', 'HINDI', 'SANSKRIT']) {
+    for (const tk of termKeys) {
+      const termChs = sandbox.getTermChapters(subId, tk);
+      if (!Array.isArray(termChs) || termChs.length === 0) {
+        errors.push(`[Quiz ${subId}/${tk}] Missing termSyllabi chapters`);
+        continue;
+      }
+      const allowed = new Set(termChs);
+      const pool = sandbox.buildDynamicQuizPool(subId, tk);
+      const minExpected = (tk === 'ANNUAL' || tk === 'PA2') ? 5 : 1;
+      if (pool.length < minExpected) {
+        errors.push(`[Quiz ${subId}/${tk}] Expected >= ${minExpected} questions, got ${pool.length}`);
+        continue;
+      }
+      let comboOk = true;
+      for (const q of pool) {
+        if (q.chapterNum && !allowed.has(Number(q.chapterNum))) {
+          errors.push(`[Quiz ${subId}/${tk}] Out-of-syllabus chapter ${q.chapterNum} leaked into ${tk} quiz`);
+          comboOk = false;
+        }
+        if (!q.question || !Array.isArray(q.options) || q.options.length < 2 || q.correct < 0 || q.correct >= q.options.length) {
+          errors.push(`[Quiz ${subId}/${tk}] Malformed question: ${q.question}`);
+          comboOk = false;
+        }
+      }
+      if (tk === 'ANNUAL' && termChs.length >= 5) {
+        const distinctChs = new Set(pool.map(q => q.chapterNum).filter(Boolean));
+        if (distinctChs.size < 5) {
+          errors.push(`[Quiz ${subId}/ANNUAL] Stratified sampling expected 5 distinct chapters, got ${distinctChs.size}`);
+          comboOk = false;
+        }
+      }
+      if (comboOk) quizTermCombosPassed++;
+    }
+  }
+
   // Generate COVERAGE_REPORT.md
   const lines = [
     '# Class VI (NCERT) Content Schema & Coverage Report',
@@ -391,6 +442,7 @@ function validateAndBuildReport() {
     `- **Chapters with Structured Key Concepts & Self-Checks:** ${chaptersWithConcepts} / ${totalChapters} (${Math.round((chaptersWithConcepts / totalChapters) * 100)}%)`,
     `- **Chapters with Reference Formula/Grammar Sheets:** ${chaptersWithFormulas} / ${totalChapters}`,
     `- **Term-Specific Paper Permutations Verified:** ${paperCombosPassed} / 36 (\`SCIENCE\`, \`MATH\`, \`SSC\` × \`PA1\`, \`MIDTERM\`, \`PA2\`, \`ANNUAL\` × \`Set A\`, \`Set B\`, \`RANDOM\`)`,
+    `- **Subject × Term Quiz Pools Verified:** ${quizTermCombosPassed} / 24 (\`SCIENCE\`, \`MATH\`, \`SSC\`, \`ENGLISH\`, \`HINDI\`, \`SANSKRIT\` × \`PA1\`, \`MIDTERM\`, \`PA2\`, \`ANNUAL\`)`,
     `- **Bloom Public School 2026–27 Datesheets Verified:** ${termKeys.length} terms (${totalDatesheetRows} Class VI exam dates)`,
     `- **Frontier Deep Learning Lab Simulators Verified:** ${simChecksPassed} / 9 across \`min\`, \`default\`, and \`max\` bounds`,
     `- **PWA \`CORE_ASSETS\` & Manifest Icon Parity:** ${pwaAssetsChecked} index.html assets & ${(manifestObj.icons || []).length} manifest icons verified`,
@@ -422,7 +474,7 @@ function validateAndBuildReport() {
   fs.writeFileSync(path.join(ROOT, 'COVERAGE_REPORT.md'), lines.join('\n'), 'utf8');
   console.log(
     `Validation complete: ${totalChapters} chapters (${chaptersWithPdf}/${totalChapters} PDFs), ` +
-    `${paperCombosPassed}/36 term papers, ${totalDatesheetRows} datesheet rows, ` +
+    `${paperCombosPassed}/36 term papers, ${quizTermCombosPassed}/24 term quizzes, ${totalDatesheetRows} datesheet rows, ` +
     `${simChecksPassed} Deep Learning simulators, ${pwaAssetsChecked} PWA assets checked — ${errors.length} errors.`
   );
   if (unmappedDiskPdfs.length) {

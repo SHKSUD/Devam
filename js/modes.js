@@ -421,7 +421,10 @@ function renderParentMode() {
               <div class="parent-sub-row">
                 <div class="parent-sub-head">
                   <span>${escapeHtml(sub.name)} <span style="color:var(--text-tertiary);font-weight:500;">(${done}/${sub.count} ch)</span></span>
-                  <span>${pct}%${mc.total ? ` · ${mc.mastered}/${mc.total} concepts` : ''}</span>
+                  <span style="display:inline-flex;align-items:center;gap:8px;">
+                    <span>${pct}%${mc.total ? ` · ${mc.mastered}/${mc.total} concepts` : ''}</span>
+                    ${sub.id !== 'FRENCH' ? `<button class="btn-suave" style="font-size:11px;padding:2px 8px;" onclick="startQuiz('${sub.id}', 'ANNUAL')">Annual Quiz ›</button>` : ''}
+                  </span>
                 </div>
                 <div class="parent-bar-track">
                   <div class="parent-bar-fill" style="width:${pct}%"></div>

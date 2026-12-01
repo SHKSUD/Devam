@@ -138,6 +138,30 @@
         options: ["and", "yet", "because", "so"],
         correct: 1,
         explanation: "'Yet' (or 'but') connects two contrasting statements."
+      },
+      {
+        id: "e7",
+        chapter: "Chapter 1 - A Bottle of Dew (Annual Grammar)",
+        question: "Identify the type of sentence: 'Please submit your science project on Monday.'",
+        options: ["Declarative", "Interrogative", "Imperative", "Exclamatory"],
+        correct: 2,
+        explanation: "A sentence giving a polite request or command is an Imperative sentence."
+      },
+      {
+        id: "e8",
+        chapter: "Chapter 5 - Unit 5: Ila Sachani & National War Memorial",
+        question: "In Poorvi Unit 5, Ila Sachani from Gujarat became famous for mastering Kathiawar embroidery using her:",
+        options: ["Feet", "Left hand only", "Loom machine", "Paintbrush"],
+        correct: 0,
+        explanation: "Born without usable hands, Ila Sachani learned to thread needles and create intricate Kathiawar embroidery with her feet."
+      },
+      {
+        id: "e9",
+        chapter: "Chapter 6 - Unit 5: The Kites & Clauses",
+        question: "In 'When the wind blows, the colourful kites soar high', the underlined group 'When the wind blows' is a:",
+        options: ["Dependent (Subordinate) Clause", "Preposition", "Interjection", "Proper Noun"],
+        correct: 0,
+        explanation: "It has a subject ('wind') and verb ('blows') but cannot stand alone as a complete sentence."
       }
     ],
     HINDI: [

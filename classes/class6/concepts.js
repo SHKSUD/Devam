@@ -424,7 +424,20 @@
           explain: 'There is no "Year 0". To find how many years passed between a BCE date and a CE date, add the two numbers and subtract 1. Archaeologists, inscriptions (epigraphy), coins (numismatics) and manuscripts are key sources of history.',
           example: 'From 500 BCE to 2000 CE is 500 + 2000 − 1 = 2,499 years.',
           check: [
-            { q: 'Which happened earlier in history?', options: ['300 BCE', '150 BCE', '100 CE', '500 CE'], correct: 0, why: 'In BCE, larger numbers are further back in time.' }
+            { q: 'Which happened earlier in history?', options: ['300 BCE', '150 BCE', '100 CE', '500 CE'], correct: 0, why: 'In BCE, larger numbers are further back in time.' },
+            { q: 'What is the study of ancient inscriptions carved on stone or metal called?', options: ['Numismatics', 'Epigraphy', 'Cartography', 'Botany'], correct: 1, why: 'Epigraphy studies inscriptions, while numismatics studies coins.' }
+          ]
+        }
+      ],
+      5: [
+        {
+          id: 'ssc5-bharat', section: '5.1–5.3', title: 'India, That is Bharat — Names & Heritage',
+          idea: 'Our country has been known as Bhāratavarṣha, Jambudvīpa, Sapta Sindhava, and India across ancient texts.',
+          explain: 'The Rig Veda refers to the northwest region as Sapta Sindhava (land of seven rivers). The Mahābhārata and Purāṇas use Bhāratavarṣha and Jambudvīpa, while ancient Greeks and Persians derived "India" and "Hindustan" from the river Sindhu (Indus).',
+          example: 'Article 1 of the Indian Constitution states: "India, that is Bharat, shall be a Union of States."',
+          check: [
+            { q: 'Which ancient river gave rise to the names "Hind", "Hindustan", and "India"?', options: ['Ganga', 'Sindhu (Indus)', 'Kaveri', 'Narmada'], correct: 1, why: 'Ancient Persians pronounced Sindhu as Hindhu, and Greeks called it Indos / India.' },
+            { q: 'What does "Sapta Sindhava" in the Rig Veda mean?', options: ['Seven mountains', 'Land of the seven rivers', 'Seven oceans', 'Seven cities'], correct: 1, why: 'Sapta means seven and Sindhava refers to the Indus and its tributaries.' }
           ]
         }
       ],
@@ -435,7 +448,8 @@
           explain: 'Cities like Harappa, Mohenjo-daro, Dholavira, Lothal and Rakhigarhi featured an upper Citadel and lower town, standardized baked bricks, household bathrooms connected to street drains, and dockyards for maritime trade with Mesopotamia.',
           example: 'Dholavira in Gujarat had giant rock-cut water reservoirs to harvest rainwater.',
           check: [
-            { q: 'Which Harappan site in Gujarat is famous for its tidal dockyard?', options: ['Kalibangan', 'Lothal', 'Banawali', 'Ropar'], correct: 1, why: 'Lothal had a huge brick basin used as a dockyard for trade ships.' }
+            { q: 'Which Harappan site in Gujarat is famous for its tidal dockyard?', options: ['Kalibangan', 'Lothal', 'Banawali', 'Ropar'], correct: 1, why: 'Lothal had a huge brick basin used as a dockyard for trade ships.' },
+            { q: 'Which Harappan city in Rann of Kutch is renowned for its advanced rock-cut rainwater reservoirs?', options: ['Dholavira', 'Mohenjo-daro', 'Harappa', 'Alamgirpur'], correct: 0, why: 'Dholavira engineered interconnected stone reservoirs to store monsoon water.' }
           ]
         }
       ],
@@ -465,6 +479,28 @@
           ]
         }
       ],
+      8: [
+        {
+          id: 'ssc8-unity', section: '8.1–8.3', title: 'Unity in Diversity — Food, Textiles & Epics',
+          idea: 'India’s vast diversity of food, dress, festivals, and epics is woven together by shared cultural threads.',
+          explain: 'Staple grains like rice, wheat, millets, and spices such as turmeric and ginger unite Indian kitchens. The sari is draped in dozens of regional styles, and epics like the Rāmāyaṇa and Mahābhārata are retold across hundreds of Indian languages and folk traditions.',
+          example: 'Harvest festivals like Makar Sankranti, Pongal, Lohri, and Magh Bihu celebrate the same seasonal transition across India.',
+          check: [
+            { q: 'Which harvest festivals across India celebrate the Sun’s northward journey in mid-January?', options: ['Diwali and Holi', 'Pongal, Makar Sankranti, Lohri, and Magh Bihu', 'Onam and Christmas', 'Eid and Baisakhi'], correct: 1, why: 'Different regions celebrate the January harvest under local names with shared joy.' }
+          ]
+        }
+      ],
+      9: [
+        {
+          id: 'ssc9-family', section: '9.1–9.3', title: 'Family and Community — Cooperation & Dharma',
+          idea: 'Families (joint and nuclear) and local communities support each other through shared responsibilities and cooperation.',
+          explain: 'A joint family includes grandparents, parents, uncles, aunts, and cousins living together, while a nuclear family consists of parents and children. Communities collaborate for water conservation, festivals, and crisis relief (such as Resident Welfare Associations and village Halma traditions).',
+          example: 'The Bhil community’s "Halma" tradition brings villagers together to plant trees and harvest rainwater.',
+          check: [
+            { q: 'What is the traditional Bhil community practice of coming together to help one another and conserve water called?', options: ['Halma', 'Sarpanch', 'Panchayat', 'Guild'], correct: 0, why: 'Halma is a voluntary community service tradition rooted in mutual care.' }
+          ]
+        }
+      ],
       10: [
         {
           id: 'ssc10-democracy', section: '10.1–10.3', title: 'Three organs of government and grassroots democracy',
@@ -472,7 +508,22 @@
           explain: 'The Legislature makes laws, the Executive implements them, and the Judiciary settles disputes and protects laws. India has Union (central), State and Local (Panchayati Raj / Municipal) levels of government.',
           example: 'In a village Gram Sabha, adult residents directly discuss and decide local priorities.',
           check: [
-            { q: 'Which organ of government is responsible for making laws?', options: ['Judiciary', 'Executive', 'Legislature', 'Police'], correct: 2, why: 'The Legislature (Parliament / State Assembly) debates and passes laws.' }
+            { q: 'Which organ of government is responsible for making laws?', options: ['Judiciary', 'Executive', 'Legislature', 'Police'], correct: 2, why: 'The Legislature (Parliament / State Assembly) debates and passes laws.' },
+            { q: 'Which organ of government interprets laws and ensures justice when disputes arise?', options: ['Legislature', 'Executive', 'Judiciary', 'Municipality'], correct: 2, why: 'The Judiciary (Supreme Court, High Courts, District Courts) protects rights and settles disputes.' },
+            { q: 'What does "separation of powers" among the three organs prevent?', options: ['Elections', 'Misuse of unchecked power by any single organ', 'Making laws', 'Collecting taxes'], correct: 1, why: 'Checks and balances keep each organ accountable to the Constitution.' }
+          ]
+        }
+      ],
+      11: [
+        {
+          id: 'ssc11-rural', section: '11.1–11.3', title: 'Panchayati Raj — Three-Tier Rural Local Government',
+          idea: 'Rural India governs itself through a three-tier Panchayati Raj system: Gram Panchayat, Panchayat Samiti, and Zila Parishad.',
+          explain: 'At the village level, all adult voters form the Gram Sabha, which elects the Gram Panchayat headed by the Sarpanch. At the block level sits the Panchayat Samiti, and at the district level sits the Zila Parishad. One-third of seats are reserved for women, and Child-Friendly Panchayats include Bal Sabhas.',
+          example: 'Hiware Bazar in Maharashtra transformed from drought-prone to prosperous through Gram Sabha watershed management.',
+          check: [
+            { q: 'What are the three tiers of the Panchayati Raj system from village to district?', options: ['Gram Panchayat → Panchayat Samiti → Zila Parishad', 'Ward → Municipal Council → High Court', 'Village → State → Parliament', 'Gram Sabha → Police → Governor'], correct: 0, why: 'Village (Gram Panchayat), Block (Panchayat Samiti), and District (Zila Parishad).' },
+            { q: 'Who is the elected head of a village Gram Panchayat?', options: ['Mayor', 'Sarpanch (Pradhan)', 'District Collector', 'Chief Minister'], correct: 1, why: 'The Sarpanch leads the Gram Panchayat and chairs meetings.' },
+            { q: 'What minimum fraction of seats in Panchayati Raj institutions is reserved for women?', options: ['One-tenth', 'One-third', 'One-fifth', 'None'], correct: 1, why: 'At least one-third (33%) of seats are reserved for women to ensure inclusive governance.' }
           ]
         }
       ],
@@ -488,6 +539,30 @@
             { q: 'Which of these is a primary source of revenue for Urban Local Bodies?', options: ['Property tax and water charges', 'International tariffs', 'Income tax', 'Passport fees'], correct: 0, why: 'Municipalities collect property tax, water charges, and local trade license fees.' }
           ]
         }
+      ],
+      13: [
+        {
+          id: 'ssc13-work', section: '13.1–13.3', title: 'The Value of Work — Economic & Non-Economic Activities',
+          idea: 'Economic activities earn money or livelihood, while non-economic activities create care, love, and community well-being without payment.',
+          explain: 'A doctor treating patients in a clinic or a carpenter selling furniture performs economic activities. Parents cooking for family, volunteers serving langar at a gurdwara, or students planting trees in a cleanliness drive perform non-economic activities that hold immense social value.',
+          example: 'Payment in kind (like giving grain or meals for work) is also an economic compensation.',
+          check: [
+            { q: 'Which of the following is a non-economic activity?', options: ['A shopkeeper selling groceries', 'A mother teaching her child at home out of love', 'A software engineer earning a salary', 'A farmer selling wheat in the mandi'], correct: 1, why: 'Non-economic activities are done out of care, gratitude, or service rather than for money.' }
+          ]
+        }
+      ],
+      14: [
+        {
+          id: 'ssc14-sectors', section: '14.1–14.4', title: 'Primary, Secondary & Tertiary Economic Sectors',
+          idea: 'Economic activities fall into three interdependent sectors: Primary (nature), Secondary (manufacturing), and Tertiary (services).',
+          explain: 'Primary sector extracts natural resources (farming, fishing, mining, dairy). Secondary sector processes raw materials into finished goods (textile mills, dairy factories turning milk into butter, construction). Tertiary sector provides services (transport, banking, retail shops, healthcare, education).',
+          example: 'AMUL Dairy Cooperative links Primary (village farmers milking cows), Secondary (pasteurizing & making butter/cheese), and Tertiary (cold-chain trucks & retail stores).',
+          check: [
+            { q: 'Which economic sector includes agriculture, forestry, fishing, and mining?', options: ['Primary sector', 'Secondary sector', 'Tertiary sector', 'Digital sector'], correct: 0, why: 'Primary activities directly depend on and extract natural resources.' },
+            { q: 'Turning cotton yarn into cloth in a textile mill belongs to which sector?', options: ['Primary sector', 'Secondary sector', 'Tertiary sector', 'Non-economic sector'], correct: 1, why: 'Manufacturing and processing raw materials into goods is the Secondary sector.' },
+            { q: 'Transporting AMUL milk in refrigerated trucks and selling it in retail shops is part of which sector?', options: ['Primary sector', 'Secondary sector', 'Tertiary sector', 'Mining sector'], correct: 2, why: 'Transport, distribution, banking, and retail are service (Tertiary) activities.' }
+          ]
+        }
       ]
     },
 
@@ -499,7 +574,8 @@
           explain: 'Rama Natha searches for a magic potion to turn things into gold. The sage Mahipati makes him plant and tend banana trees for six years to collect dew. Meanwhile, his wife Madhumati sells the bananas — showing that his own honest labour created the gold coins.',
           example: 'Theme: Wisdom lies in realizing that diligence is the real "magic potion".',
           check: [
-            { q: 'How did Rama Natha actually earn the stack of gold coins?', options: ['The sage\'s spell turned copper to gold', 'By six years of hard work growing bananas that Madhumati sold', 'He found buried treasure', 'He bought a magic bottle'], correct: 1, why: 'The sage tricked him into working hard on his plantation for six years.' }
+            { q: 'How did Rama Natha actually earn the stack of gold coins?', options: ['The sage\'s spell turned copper to gold', 'By six years of hard work growing bananas that Madhumati sold', 'He found buried treasure', 'He bought a magic bottle'], correct: 1, why: 'The sage tricked him into working hard on his plantation for six years.' },
+            { q: 'Who sold the bananas in the market while Rama Natha collected morning dew?', options: ['Sage Mahipati', 'His wife Madhumati', 'A village merchant', 'The king'], correct: 1, why: 'Madhumati harvested and sold the bananas, saving the gold coins.' }
           ]
         }
       ],
@@ -510,7 +586,22 @@
           explain: 'Reynard the Fox praises the Raven\'s feathers and begs to hear his "sweet voice". Swelling with pride, the Raven opens his beak to sing, drops his morsel of food, and the Fox laughs and takes it.',
           example: 'Poetic device: Alliteration and rhyme highlight the sly tone of the Fox.',
           check: [
-            { q: 'What lesson does the Fox teach the Raven at the end?', options: ['Always sing loudly', 'Ignore sweet words that make you glow with pride', 'Never sit on trees', 'Share food with foxes'], correct: 1, why: 'Flattery is often a trap used by the cunning.' }
+            { q: 'What lesson does the Fox teach the Raven at the end?', options: ['Always sing loudly', 'Ignore sweet words that make you glow with pride', 'Never sit on trees', 'Share food with foxes'], correct: 1, why: 'Flattery is often a trap used by the cunning.' },
+            { q: 'Why did the Raven drop the morsel from his beak?', options: ['He sneezed', 'He opened his beak to sing after being flattered by the Fox', 'The branch broke', 'He wanted to share it'], correct: 1, why: 'Pride made him forget he was holding the food in his beak.' },
+            { q: 'Choose the correct Subject-Verb Agreement: "Neither the fox nor the crows ___ hungry now."', options: ['is', 'are', 'was', 'has'], correct: 1, why: 'With "neither...nor", the verb agrees with the nearer plural subject ("crows" → "are").' }
+          ]
+        }
+      ],
+      3: [
+        {
+          id: 'e3-rama', section: 'Unit 1 / Annual', title: 'Rama to the Rescue & Unit 3 (Neem Baba, Tenses)',
+          idea: 'Quick wit and calm presence of mind can outsmart danger without panic.',
+          explain: 'A husband and wife notice a thief breaking into their house and cleverly pretend to debate naming their future son "Rama" loudly—calling out to the village kotwal (watchman) Rama, who rushes in and catches the thief. In Unit 3 ("Neem Baba" & "What a Bird Thought"), we learn about medicinal trees and how a little bird’s view of the world expands from shell to nest to sky.',
+          example: 'Direct to Indirect Speech: She said, "I am happy." → She said that she was happy.',
+          check: [
+            { q: 'How did the couple in "Rama to the Rescue" alert the village watchman?', options: ['They rang a temple bell', 'They loudly called out "Rama!" while pretending to choose a baby name', 'They sent a letter', 'They lit a fire'], correct: 1, why: 'The watchman’s name was Rama, so their loud conversation summoned him immediately.' },
+            { q: 'In "Neem Baba" (Unit 3), why is the neem tree called a "magic tree"?', options: ['It grows gold coins', 'Its leaves, bark, twigs, and oil have natural medicinal and insect-repelling properties', 'It walks at night', 'It only grows in snow'], correct: 1, why: 'Neem is widely used in traditional Indian medicine, farming, and hygiene.' },
+            { q: 'Convert to Indirect Speech: He said, "I play chess."', options: ['He said that he plays chess.', 'He said that he played chess.', 'He says that I played chess.', 'He asked if he played chess.'], correct: 1, why: 'Simple present ("play") shifts to simple past ("played") after a past reporting verb ("said").' }
           ]
         }
       ],
@@ -560,7 +651,77 @@
           explain: 'हिमालय भारत के मुकुट के समान है और हिंद महासागर इसके चरण पखारता है। गंगा-यमुना की त्रिवेणी, अमराइयों में कोयल की कूक और गौतम बुद्ध, राम-कृष्ण की जन्मभूमि के रूप में मातृभूमि का वंदन किया गया है।',
           example: 'भावार्थ: "वह जन्मभूमि मेरी, वह मातृभूमि मेरी" — अपनी मिट्टी के प्रति अनन्य प्रेम।',
           check: [
-            { q: 'कविता में भारत के चरण कौन पखारता है?', options: ['हिमालय', 'हिंद महासागर (सिंधु)', 'झरने', 'बादल'], correct: 1, why: 'दक्षिण में स्थित सिंधु (हिंद महासागर) भारत के चरणों को धोता है।' }
+            { q: 'कविता में भारत के चरण कौन पखारता है?', options: ['हिमालय', 'हिंद महासागर (सिंधु)', 'झरने', 'बादल'], correct: 1, why: 'दक्षिण में स्थित सिंधु (हिंद महासागर) भारत के चरणों को धोता है।' },
+            { q: '"मातृभूमि" कविता के रचयिता कौन हैं?', options: ['सोहनलाल द्विवेदी', 'कबीरदास', 'प्रेमचंद', 'रहीम'], correct: 0, why: 'सोहनलाल द्विवेदी ने "मातृभूमि" देशभक्ति कविता लिखी है।' }
+          ]
+        }
+      ],
+      2: [
+        {
+          id: 'h2-gol', section: 'पाठ 2', title: 'गोल (मेजर ध्यानचंद) — खेल भावना और लगन',
+          idea: 'मेजर ध्यानचंद का संस्मरण सिखाता है कि खेल में सच्ची जीत अनुशासन, टीम-भावना और संयम से मिलती है।',
+          explain: 'हॉकी के जादूगर मेजर ध्यानचंद ने बताया कि विपक्षी खिलाड़ी के आक्रामक व्यवहार का उत्तर गुस्से से नहीं, बल्कि और बेहतर खेलकर गोल दागने से देना चाहिए।',
+          example: 'मेजर ध्यानचंद के जन्मदिवस 29 अगस्त को भारत में "राष्ट्रीय खेल दिवस" मनाया जाता है।',
+          check: [
+            { q: '"गोल" संस्मरण किस महान भारतीय खिलाड़ी से जुड़ा है?', options: ['सचिन तेंदुलकर', 'मेजर ध्यानचंद', 'मिल्खा सिंह', 'विश्वनाथन आनंद'], correct: 1, why: 'मेजर ध्यानचंद को "हॉकी का जादूगर" कहा जाता है।' },
+            { q: 'मेजर ध्यानचंद का जन्मदिवस भारत में किस रूप में मनाया जाता है?', options: ['शिक्षक दिवस', 'राष्ट्रीय खेल दिवस', 'बाल दिवस', 'विज्ञान दिवस'], correct: 1, why: '29 अगस्त को राष्ट्रीय खेल दिवस के रूप में मनाया जाता है।' }
+          ]
+        }
+      ],
+      3: [
+        {
+          id: 'h3-pahli-boond', section: 'पाठ 3', title: 'पहली बूँद (गोपालकृष्ण कौल) — वर्षा का आगमन',
+          idea: 'ग्रीष्म की तपन के बाद धरती पर गिरने वाली पहली वर्षा की बूँद नवजीवन, हरियाली और आनंद का संचार करती है।',
+          explain: 'सूखी धरती के अधरों पर पहली बूँद अमृत के समान गिरती है; अंकुर फूट पड़ते हैं और मोर-पपीहे प्रसन्न हो उठते हैं।',
+          example: 'पर्यायवाची: "मेघ" के पर्यायवाची बादल, जलद, घन हैं।',
+          check: [
+            { q: '"पहली बूँद" कविता में वर्षा की पहली बूँद धरती के लिए किसके समान है?', options: ['अमृत के समान', 'धूल के समान', 'आग के समान', 'पत्थर के समान'], correct: 0, why: 'तपती धरती को तृप्त करने वाली पहली बूँद नवजीवन देने वाले अमृत के समान है।' }
+          ]
+        }
+      ],
+      4: [
+        {
+          id: 'h4-haar-ki-jeet', section: 'पाठ 4', title: 'हार की जीत (सुदर्शन) — करुणा से हृदय परिवर्तन',
+          idea: 'बाबा भारती की निस्वार्थ करुणा ने डाकू खड़गसिंह का हृदय बदल दिया — यही हार में भी सच्ची जीत है।',
+          explain: 'खड़गसिंह अपाहिज बनकर बाबा भारती का प्रिय घोड़ा "सुलतान" छल से ले जाता है। बाबा भारती केवल इतना कहते हैं कि इस घटना को किसी से न बताना, वरना लोग दीन-दुखियों पर विश्वास करना छोड़ देंगे। यह सुनकर खड़गसिंह सुलतान को लौटा देता है।',
+          example: 'संदेश: प्रेम और नैतिकता कठोर से कठोर हृदय को भी पिघला सकती है।',
+          check: [
+            { q: '"हार की जीत" कहानी में बाबा भारती के प्रिय घोड़े का क्या नाम था?', options: ['चेतक', 'सुलतान', 'बादल', 'पवन'], correct: 1, why: 'बाबा भारती अपने सुंदर और बलवान घोड़े "सुलतान" से बहुत स्नेह करते थे।' },
+            { q: 'डाकू खड़गसिंह ने अंत में सुलतान को बाबा भारती के अस्तबल में क्यों लौटा दिया?', options: ['पुलिस के डर से', 'बाबा भारती के ऊँचे विचारों और करुणा से प्रभावित होकर', 'घोड़ा बीमार था', 'पैसे खत्म हो गए थे'], correct: 1, why: 'बाबा भारती की दीन-दुखियों के प्रति चिंता ने खड़गसिंह का हृदय परिवर्तन कर दिया।' }
+          ]
+        }
+      ],
+      5: [
+        {
+          id: 'h5-rahim', section: 'पाठ 5', title: 'रहीम के दोहे — नीति, विनम्रता और सच्ची मित्रता',
+          idea: 'रहीमदास जी के दोहे सिखाते हैं कि सच्चा मित्र विपत्ति में परखा जाता है और हर छोटी-बड़ी वस्तु का अपना महत्व होता है।',
+          explain: '"रहिमन देखि बड़ेन को, लघु न दीजिये डारि — जहाँ काम आवै सुई, कहा करै तरवारि" बताता है कि सुई का काम तलवार नहीं कर सकती।',
+          example: 'दोहा: "तरुवर फल नहिं खात है, सरवर पियहि न पान" — सज्जन परोपकार के लिए संपत्ति संचित करते हैं।',
+          check: [
+            { q: 'रहीम के अनुसार जहाँ सुई काम आती है, वहाँ क्या काम नहीं आ सकती?', options: ['धागा', 'तलवार', 'कागज़', 'कलम'], correct: 1, why: 'हर छोटी वस्तु की अपनी अनूठी उपयोगिता होती है।' },
+            { q: 'रहीम के दोहे के अनुसार सच्चे मित्र की पहचान कब होती है?', options: ['सुख के समय', 'विपत्ति (संकट) के समय', 'मेले में', 'उत्सव में'], correct: 1, why: '"विपति कसौटी जे कसे, तेई साँचे मीत" — संकट में साथ देने वाला ही सच्चा मित्र है।' }
+          ]
+        }
+      ],
+      6: [
+        {
+          id: 'h6-meri-maa', section: 'पाठ 6', title: 'मेरी माँ (रामप्रसाद बिस्मिल) — मातृभक्ति और स्वतंत्रता संग्राम',
+          idea: 'क्रांतिकारी रामप्रसाद बिस्मिल ने अपनी आत्मकथा में अपनी माता के त्याग, साहस और संस्कारों को अपनी सबसे बड़ी शक्ति बताया है।',
+          explain: 'बिस्मिल जी लिखते हैं कि उनकी माँ ने उन्हें शिक्षित करने और देशसेवा के मार्ग पर अडिग रहने का अटूट साहस दिया।',
+          example: 'संदेश: माँ के संस्कार व्यक्ति के चरित्र की आधारशिला होते हैं।',
+          check: [
+            { q: '"मेरी माँ" पाठ के लेखक कौन हैं?', options: ['रामप्रसाद बिस्मिल', 'प्रेमचंद', 'महादेवी वर्मा', 'सुदर्शन'], correct: 0, why: 'महान क्रांतिकारी रामप्रसाद बिस्मिल ने जेल में अपनी आत्मकथा का यह अंश लिखा था।' }
+          ]
+        }
+      ],
+      7: [
+        {
+          id: 'h7-boond-samudra', section: 'पाठ 7', title: 'बूँद और समुद्र — जलचक्र और एकता का संदेश',
+          idea: 'छोटी-छोटी बूँदों के मिलने से ही विशाल समुद्र बनता है, और जलचक्र से प्रकृति का संतुलन चलता है।',
+          explain: 'सूर्य की गर्मी से समुद्र का जल भाप बनकर बादल बनता है और वर्षा के रूप में फिर धरती पर लौट आता है।',
+          example: 'एकता में बल है — एक-एक बूँद मिलकर सागर बनाती है।',
+          check: [
+            { q: 'विशाल समुद्र का निर्माण कैसे होता है?', options: ['असंख्य छोटी-छोटी जल की बूँदों के मिलने से', 'केवल रेत से', 'पत्थरों से', 'हवा से'], correct: 0, why: 'बूँद-बूँद के मिलने से ही विशाल सागर बनता है।' }
           ]
         }
       ],
@@ -599,6 +760,42 @@
           ]
         }
       ],
+      11: [
+        {
+          id: 'h11-prakriti', section: 'पाठ 11 (Annual)', title: 'प्रकृति की सीख (सोहनलाल द्विवेदी)',
+          idea: 'प्रकृति का हर तत्व—पर्वत, सागर, पृथ्वी, नभ और तरंग—मनुष्य को ऊँचा उठने, धैर्य रखने और विशाल हृदय बनने की प्रेरणा देता है।',
+          explain: 'पर्वत कहता है शीश उठाकर ऊँचे बनो, सागर कहता है मन में गहराई लाओ, पृथ्वी कहती है धैर्य न छोड़ो, और नभ कहता है सारा संसार ढक लो।',
+          example: 'पर्वत → ऊँचाई; सागर → गहराई; पृथ्वी → धैर्य; नभ → विस्तार।',
+          check: [
+            { q: '"प्रकृति की सीख" कविता में "धैर्य न छोड़ने" की सीख कौन देता है?', options: ['पर्वत', 'पृथ्वी', 'नभ', 'तरंग'], correct: 1, why: 'पृथ्वी कहती है — "धैर्य न छोड़ो, कितना ही हो सिर पर भार।"' },
+            { q: 'पर्वत हमें क्या बनने की प्रेरणा देता है?', options: ['शीश उठाकर ऊँचे बनने की', 'डरकर छिपने की', 'आलस्य करने की', 'क्रोध करने की'], correct: 0, why: '"पर्वत कहता शीश उठाकर, तुम भी ऊँचे बन जाओ।"' }
+          ]
+        }
+      ],
+      12: [
+        {
+          id: 'h12-neelu', section: 'पाठ 12 (Annual)', title: 'नीलू (महादेवी वर्मा) — पशु-प्रेम और स्वामीभक्ति',
+          idea: 'महादेवी वर्मा का रेखाचित्र "नीलू" एक स्वाभिमानी, संवेदनशील और कर्तव्यनिष्ठ कुत्ते की मर्मस्पर्शी कहानी है।',
+          explain: 'नीलू की माँ लूसी की मृत्यु के बाद लेखिका ने उसका पालन-पोषण किया। नीलू सभी पालतू जीवों (खरगोश, पक्षियों) की रक्षा करता था और कभी किसी से डरता नहीं था।',
+          example: 'संदेश: मूक प्राणियों में भी गहरा स्नेह, विवेक और कर्तव्यबोध होता है।',
+          check: [
+            { q: '"नीलू" रेखाचित्र की लेखिका कौन हैं?', options: ['महादेवी वर्मा', 'सुभद्रा कुमारी चौहान', 'मन्नू भंडारी', 'मीराबाई'], correct: 0, why: 'महादेवी वर्मा ने अपने पालतू जीवों पर अनेक प्रसिद्ध रेखाचित्र लिखे हैं।' },
+            { q: 'नीलू की माँ का नाम क्या था?', options: ['लूसी', 'गौरा', 'गिल्लू', 'सोना'], correct: 0, why: 'अल्सेशियन कुतिया लूसी नीलू की माँ थी।' }
+          ]
+        }
+      ],
+      13: [
+        {
+          id: 'h13-patra-diary', section: 'पाठ 13 (Annual)', title: 'पत्र और डायरी — लेखन कला',
+          idea: 'पत्र संवाद का सशक्त माध्यम है (औपचारिक और अनौपचारिक), जबकि डायरी अपने दैनिक अनुभवों और भावनाओं को ईमानदारी से लिखने की विधा है।',
+          explain: 'औपचारिक पत्र प्रधानाचार्य या अधिकारियों को लिखे जाते हैं और अनौपचारिक पत्र मित्रों व परिवार को। डायरी लेखन में तिथि, दिन, समय और प्रथम पुरुष ("मैंने...") का प्रयोग होता है।',
+          example: 'प्रधानाचार्य को अवकाश के लिए लिखा गया पत्र "औपचारिक पत्र" होता है।',
+          check: [
+            { q: 'अपने मित्र को जन्मदिन की बधाई देने के लिए लिखा गया पत्र किस प्रकार का पत्र है?', options: ['औपचारिक पत्र', 'अनौपचारिक पत्र', 'व्यापारिक पत्र', 'सरकारी आदेश'], correct: 1, why: 'परिवार और मित्रों को लिखे जाने वाले व्यक्तिगत पत्र "अनौपचारिक पत्र" कहलाते हैं।' },
+            { q: 'डायरी लेखन की शुरुआत में क्या लिखना आवश्यक होता है?', options: ['तिथि, दिन और समय', 'केवल हस्ताक्षर', 'कहानी का शीर्षक', 'नक्शा'], correct: 0, why: 'डायरी में प्रतिदिन की तिथि, दिन और समय दर्ज किया जाता है।' }
+          ]
+        }
+      ],
       14: [
         {
           id: 'h14-vyakaran', section: 'व्याकरण (PA-2)', title: 'विशेषण, क्रिया, काल और मुहावरे',
@@ -622,6 +819,72 @@
           example: 'सः गच्छति (वह जाता है), तौ गच्छतः (वे दोनों जाते हैं), ते गच्छन्ति (वे सब जाते हैं)।',
           check: [
             { q: '"बालकाः" के साथ कौन-सी क्रिया सही है?', options: ['पठति', 'पठतः', 'पठन्ति', 'पठसि'], correct: 2, why: '"बालकाः" प्रथम पुरुष बहुवचन है, इसलिए "पठन्ति" आएगा।' }
+          ]
+        }
+      ],
+      2: [
+        {
+          id: 'san2-sarvanama', section: 'पाठ 2', title: 'एषः / एषा / एतत् — समीपवर्ती सर्वनाम',
+          idea: 'पास की वस्तु या व्यक्ति के लिए पुंलिङ्ग में एषः, स्त्रीलिङ्ग में एषा और नपुंसकलिङ्ग में एतत् प्रयोग होता है।',
+          explain: 'पुंलिङ्ग: एषः छात्रः (यह छात्र)। स्त्रीलिङ्ग: एषा छात्रा (यह छात्रा)। नपुंसकलिङ्ग: एतत् पुष्पम् (यह फूल)।',
+          example: 'एतत् किम् अस्ति? एतत् पुस्तकम् अस्ति।',
+          check: [
+            { q: 'स्त्रीलिङ्ग एकवचन में "यह बालिका" का सही संस्कृत अनुवाद क्या है?', options: ['एषः बालिका', 'एषा बालिका', 'एतत् बालिका', 'सः बालिका'], correct: 1, why: 'स्त्रीलिङ्ग एकवचन के लिए "एषा" प्रयोग होता है।' }
+          ]
+        }
+      ],
+      3: [
+        {
+          id: 'san3-prashna', section: 'पाठ 3', title: 'प्रश्ननिर्माणम् — कः, का, किम्',
+          idea: 'संस्कृत में प्रश्न बनाने के लिए पुंलिङ्ग में कः, स्त्रीलिङ्ग में का और नपुंसकलिङ्ग में किम् का प्रयोग किया जाता है।',
+          explain: 'सः कः अस्ति? (वह कौन है?), सा का अस्ति? (वह कौन है?), तत् किम् अस्ति? (वह क्या है?)।',
+          example: 'छात्रः पठति → कः पठति?',
+          check: [
+            { q: 'नपुंसकलिङ्ग एकवचन के लिए प्रश्नवाचक शब्द कौन-सा है?', options: ['कः', 'का', 'किम्', 'के'], correct: 2, why: '"तत् किम् अस्ति?" — नपुंसकलिङ्ग एकवचन में "किम्" प्रयुक्त होता है।' }
+          ]
+        }
+      ],
+      4: [
+        {
+          id: 'san4-vachana', section: 'पाठ 4', title: 'अहम्, आवाम्, वयम् (उत्तम पुरुष सर्वनाम)',
+          idea: 'उत्तम पुरुष में "मैं" = अहम्, "हम दोनों" = आवाम्, और "हम सब" = वयम् होता है।',
+          explain: 'क्रिया रूप: अहम् पठामि, आवाम् पठावः, वयम् पठामः।',
+          example: 'वयम् विद्यालयं गच्छामः। (हम सब विद्यालय जाते हैं।)',
+          check: [
+            { q: '"वयम्" (हम सब) के साथ "लिख्" धातु का सही रूप क्या होगा?', options: ['लिखामि', 'लिखावः', 'लिखामः', 'लिखन्ति'], correct: 2, why: '"वयम्" उत्तम पुरुष बहुवचन है, इसलिए "लिखामः" आएगा।' }
+          ]
+        }
+      ],
+      5: [
+        {
+          id: 'san5-madhyama', section: 'पाठ 5', title: 'त्वम्, युवाम्, यूयम् (मध्यम पुरुष सर्वनाम)',
+          idea: 'मध्यम पुरुष में "तुम" = त्वम्, "तुम दोनों" = युवाम्, और "तुम सब" = यूयम् होता है।',
+          explain: 'क्रिया रूप: त्वम् लिखसि, युवाम् लिखथः, यूयम् लिखथ।',
+          example: 'त्वम् कुत्र गच्छसि? (तुम कहाँ जा रहे हो?)',
+          check: [
+            { q: '"युवाम्" (तुम दोनों) के साथ कौन-सी क्रिया शुद्ध है?', options: ['गच्छसि', 'गच्छथः', 'गच्छथ', 'गच्छतः'], correct: 1, why: 'मध्यम पुरुष द्विवचन में "-थः" प्रत्यय लगता है ("गच्छथः")।' }
+          ]
+        }
+      ],
+      6: [
+        {
+          id: 'san6-karaka-1', section: 'पाठ 6', title: 'कर्ता, कर्म और करण कारक (प्रथमा–तृतीया विभक्ति)',
+          idea: 'कर्ता में प्रथमा, कर्म में द्वितीया और साधन (करण) में तृतीया विभक्ति लगती है।',
+          explain: 'बालकः कलमेन पत्रं लिखति — यहाँ "बालकः" कर्ता (प्रथमा), "पत्रम्" कर्म (द्वितीया) और "कलमेन" करण (तृतीया) है।',
+          example: 'सः हस्तेन खादति। (वह हाथ से खाता है।)',
+          check: [
+            { q: '"बालकः कलमेन लिखति" में "कलमेन" किस कारक/विभक्ति का उदाहरण है?', options: ['कर्ता (प्रथमा)', 'कर्म (द्वितीया)', 'करण (तृतीया)', 'अपादान (पञ्चमी)'], correct: 2, why: 'लिखने का साधन कलम है, अतः तृतीया विभक्ति (करण कारक) लगी है।' }
+          ]
+        }
+      ],
+      7: [
+        {
+          id: 'san7-karaka-2', section: 'पाठ 7', title: 'सम्प्रदान, अपादान और अधिकरण कारक (चतुर्थी–सप्तमी)',
+          idea: 'देने के योग में चतुर्थी, अलग होने में पञ्चमी, सम्बन्ध में षष्ठी और स्थान (में/पर) के लिए सप्तमी विभक्ति लगती है।',
+          explain: 'वृक्षात् पत्राणि पतन्ति (पञ्चमी — अलग होना); वने सिंहाः वसन्ति (सप्तमी — स्थान)।',
+          example: 'नद्याम् जलं अस्ति। (नदी में जल है।)',
+          check: [
+            { q: '"वृक्षात् पत्रं पतति" में "वृक्षात्" में कौन-सी विभक्ति है?', options: ['तृतीया', 'चतुर्थी', 'पञ्चमी (अपादान)', 'सप्तमी'], correct: 2, why: 'पत्ता वृक्ष से अलग हो रहा है, इसलिए अपादान कारक (पञ्चमी विभक्ति) है।' }
           ]
         }
       ],
@@ -669,6 +932,72 @@
           example: 'सप्ताहे सप्त दिवसाः भवन्ति। (सप्ताह में सात दिन होते हैं।)',
           check: [
             { q: 'संस्कृत में "दस" (10) को क्या कहते हैं?', options: ['नव', 'दश', 'एकादश', 'विंशतिः'], correct: 1, why: '9 = नव, 10 = दश, 11 = एकादश, 20 = विंशतिः।' }
+          ]
+        }
+      ],
+      12: [
+        {
+          id: 'san12-lang', section: 'पाठ 12 (Annual)', title: 'लङ् लकारः (भूतकाल — Past Tense)',
+          idea: 'बीते हुए समय (भूतकाल) को बताने के लिए धातु से पहले "अ" लगाकर लङ् लकार का प्रयोग करते हैं।',
+          explain: 'पठ् (लङ् लकार): अपठत्, अपठताम्, अपठन्। जैसे — छात्रः पाठम् अपठत् (छात्र ने पाठ पढ़ा)।',
+          example: 'सः ह्यः विद्यालयम् अगच्छत्। (वह कल विद्यालय गया।)',
+          check: [
+            { q: '"पठ्" धातु का लङ् लकार (भूतकाल) प्रथम पुरुष एकवचन रूप क्या है?', options: ['पठति', 'पठिष्यति', 'अपठत्', 'पठतु'], correct: 2, why: 'लङ् लकार में धातु से पूर्व "अ" जुड़ता है — अपठत्।' }
+          ]
+        }
+      ],
+      13: [
+        {
+          id: 'san13-lot', section: 'पाठ 13 (Annual)', title: 'लोट् लकारः (आज्ञार्थक — Imperative)',
+          idea: 'आज्ञा, अनुरोध या आशीर्वाद देने के लिए लोट् लकार का प्रयोग होता है।',
+          explain: 'पठ् (लोट् लकार): पठतु, पठताम्, पठन्तु; मध्यम पुरुष: पठ, पठतम्, पठत। जैसे — सत्यं वद, धर्मं चर।',
+          example: 'सर्वे भवन्तु सुखिनः। (सभी सुखी हों — "भवन्तु" लोट् लकार बहुवचन है)।',
+          check: [
+            { q: '"सत्यं वद" (सत्य बोलो) में "वद" किस लकार का रूप है?', options: ['लट् लकारः', 'लृट् लकारः', 'लोट् लकारः (आज्ञार्थक)', 'लङ् लकारः'], correct: 2, why: 'आज्ञा या उपदेश के लिए लोट् लकार मध्यम पुरुष एकवचन ("वद") का प्रयोग होता है।' }
+          ]
+        }
+      ],
+      14: [
+        {
+          id: 'san14-subhashitani', section: 'पाठ 14 (Annual)', title: 'सुभाषितानि — विद्या और परिश्रम का महत्व',
+          idea: 'सुभाषित (सुंदर वचन) हमें विद्या, विनम्रता, उद्यम (परिश्रम) और मैत्री की प्रेरणा देते हैं।',
+          explain: '"उद्यमेन हि सिध्यन्ति कार्याणि न मनोरथैः" — कार्य परिश्रम से सिद्ध होते हैं, केवल मन में सोचने से नहीं। "विद्या ददाति विनयम्" — विद्या विनम्रता देती है।',
+          example: 'सुप्तस्य सिंहस्य मुखे मृगाः न प्रविशन्ति।',
+          check: [
+            { q: '"उद्यमेन हि सिध्यन्ति कार्याणि न मनोरथैः" — कार्य किससे सिद्ध होते हैं?', options: ['केवल सोचने से', 'उद्यम (परिश्रम) से', 'सोने से', 'क्रोध से'], correct: 1, why: 'परिश्रम (उद्यम) से ही लक्ष्य प्राप्त होते हैं।' }
+          ]
+        }
+      ],
+      15: [
+        {
+          id: 'san15-samaya', section: 'पाठ 15 (Annual)', title: 'समय-लेखनम् (संस्कृत में समय बताना)',
+          idea: 'संस्कृत में पूरे घंटे को "वादनम्", सवा को "सपाद", साढ़े को "सार्ध" और पौने को "पादोन" कहते हैं।',
+          explain: '5:00 = पञ्चवादनम्; 5:15 = सपाद-पञ्चवादनम्; 5:30 = सार्ध-पञ्चवादनम्; 5:45 = पादोन-षड्वादनम्।',
+          example: 'अहम् प्रातः षड्वादने उत्तिष्ठामि। (मैं सुबह 6 बजे उठता हूँ।)',
+          check: [
+            { q: 'संस्कृत में "7:30" (साढ़े सात बजे) को क्या लिखेंगे?', options: ['सपाद-सप्तवादनम्', 'सार्ध-सप्तवादनम्', 'पादोन-सप्तवादनम्', 'अष्टवादनम्'], correct: 1, why: '"सार्ध" का अर्थ आधा (30 मिनट) अधिक होता है — सार्ध-सप्तवादनम्।' }
+          ]
+        }
+      ],
+      16: [
+        {
+          id: 'san16-pratyaya', section: 'पाठ 16 (Annual)', title: 'क्त्वा एवं तुमुन् प्रत्यय परिचयः',
+          idea: '"करके" अर्थ में क्त्वा प्रत्यय (पठित्वा) और "के लिए" अर्थ में तुमुन् प्रत्यय (पठितुम्) जुड़ता है।',
+          explain: 'पठ् + क्त्वा = पठित्वा (पढ़कर); गम् + क्त्वा = गत्वा (जाकर); पठ् + तुमुन् = पठितुम् (पढ़ने के लिए)।',
+          example: 'सः भोजनं खादित्वा विद्यालयं गच्छति। (वह भोजन खाकर विद्यालय जाता है।)',
+          check: [
+            { q: '"पठ् + क्त्वा" से कौन-सा शब्द बनता है?', options: ['पठितुम्', 'पठित्वा', 'पठति', 'अपठत्'], correct: 1, why: 'क्त्वा प्रत्यय जुड़ने पर "पठित्वा" (पढ़कर) बनता है।' }
+          ]
+        }
+      ],
+      17: [
+        {
+          id: 'san17-varnaparichaya', section: 'पाठ 17 (Annual)', title: 'विलोमपदानि, पर्यायपदानि एवं वाक्य-रचना',
+          idea: 'शब्दकोश और विलोम/पर्याय शब्दों के अभ्यास से शुद्ध संस्कृत वाक्य-रचना सरल हो जाती है।',
+          explain: 'विलोम: सुखम् × दुःखम्, मित्रम् × शत्रुः, दिवसः × रात्रिः, सत्यम् × असत्यम्। पर्याय: जलम् = वारि/नीरम्, सूर्यः = रविः/भानुः।',
+          example: 'सत्यमेव जयते। (सत्य की ही विजय होती है।)',
+          check: [
+            { q: 'संस्कृत में "मित्रम्" शब्द का सही विलोम पद क्या है?', options: ['सखा', 'शत्रुः', 'बन्धुः', 'गुरुः'], correct: 1, why: '"मित्रम्" का विपरीतार्थक पद "शत्रुः" (दुश्मन) होता है।' }
           ]
         }
       ]
