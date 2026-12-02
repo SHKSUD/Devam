@@ -398,3 +398,121 @@ body.focus-zen-active .ive-main-stage {
   color: var(--text-primary);
   background: var(--accent-subtle);
 }
+
+/* v3 Navigation & Student/Parent Role UX Polish */
+.ive-rail-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (max-width: 767px) {
+  .ive-rail-footer {
+    display: none;
+  }
+}
+
+.ive-rail-role-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-tertiary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.ive-rail-role-btn:hover,
+.ive-rail-role-btn.active {
+  color: var(--accent-primary);
+  border-color: var(--accent-primary);
+  background: var(--accent-subtle);
+}
+
+.parent-context-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 18px;
+  margin: 0 auto 16px;
+  max-width: 1080px;
+  border-radius: 14px;
+  background: var(--accent-subtle);
+  border: 1px solid var(--accent-primary);
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
+.parent-context-banner[hidden] {
+  display: none !important;
+}
+
+.parent-context-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.parent-context-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-primary);
+}
+
+.parent-context-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ive-parent-pick-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--accent-subtle);
+  border: 1px solid var(--accent-primary);
+  color: var(--text-primary);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.ive-quiz-filter-strip {
+  max-width: 720px;
+  margin: 0 auto 14px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ive-quiz-pill-select {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  max-width: 320px;
+  outline: none;
+  transition: border-color var(--transition-fast);
+}
+
+.ive-quiz-pill-select:hover,
+.ive-quiz-pill-select:focus {
+  border-color: var(--accent-primary);
+}

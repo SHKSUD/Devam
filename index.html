@@ -68,9 +68,14 @@
       </button>
     </nav>
 
-    <button class="ive-rail-avatar" onclick="navigateToDestination('more')" title="Devam · Settings &amp; More" aria-label="Account and Settings">
-      D
-    </button>
+    <div class="ive-rail-footer">
+      <button class="ive-rail-role-btn" id="railParentToggleBtn" onclick="toggleParentMode()" title="Switch between Student &amp; Parent Command Center" aria-label="Parent Command Center">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </button>
+      <button class="ive-rail-avatar" onclick="navigateToDestination('more')" title="Devam · Settings &amp; More" aria-label="Account and Settings">
+        D
+      </button>
+    </div>
   </aside>
 
   <!-- Legacy header hidden in Ive v2 shell, kept in DOM so search/theme/class bindings remain intact -->
@@ -122,6 +127,17 @@
 
   <!-- Main Container -->
   <main class="main-wrapper ive-main-stage">
+    <!-- Persistent Parent Context Bar (visible when Parent Mode is active on sub-views) -->
+    <div id="parentContextBanner" class="parent-context-banner" hidden>
+      <div class="parent-context-left">
+        <span class="parent-context-dot"></span>
+        <span><strong>Parent View Active</strong> · Inspecting student workspace</span>
+      </div>
+      <div class="parent-context-actions">
+        <button class="btn-suave" style="padding:4px 10px;font-size:12px;" onclick="switchTab('parent')">← Command Center</button>
+        <button class="btn-suave primary" style="padding:4px 10px;font-size:12px;" onclick="toggleParentMode(false)">Exit to Student</button>
+      </div>
+    </div>
 
     <!-- DESTINATION 1: HOME (Jony Ive v2 Hero + Ring + Today + Subject Hairlines) -->
     <section id="view-home" class="view-section active">
@@ -158,8 +174,11 @@
       <div id="iveParentPage"></div>
     </section>
 
-    <!-- LEGACY CURRICULUM VIEW (Kept accessible via More / fallback) -->
+    <!-- LEGACY CURRICULUM VIEW (Kept accessible via More / Parent Matrix) -->
     <section id="view-curriculum" class="view-section">
+      <div class="ive-back-row">
+        <button class="ive-back-link" data-back-default="Learn" onclick="goBackSmart('learn')">‹ Learn</button>
+      </div>
       <div class="ive-stage-toolbar">
         <div id="questBanner"></div>
         <div class="mode-seg-pill" id="subjectViewModeToggle" role="group" aria-label="Subject view layout">
@@ -203,7 +222,7 @@
     <!-- VIEW 3: CURATED VIDEOS IN GEMINI NAVY GRADIENT BLUE (POINT 6) -->
     <section id="view-videos" class="view-section">
       <div class="ive-back-row">
-        <button class="ive-back-link" onclick="navigateToDestination('learn')">‹ Learn</button>
+        <button class="ive-back-link" data-back-default="Learn" onclick="goBackSmart('learn')">‹ Learn</button>
       </div>
       <div class="section-header" style="border-bottom: none; margin-bottom: 1rem;">
         <div class="section-title-wrap">
@@ -224,7 +243,7 @@
     <!-- VIEW 4: FORMULAS & GRAMMAR REFERENCE -->
     <section id="view-formulas" class="view-section">
       <div class="ive-back-row">
-        <button class="ive-back-link" onclick="navigateToDestination('more')">‹ More</button>
+        <button class="ive-back-link" data-back-default="More" onclick="goBackSmart('more')">‹ More</button>
       </div>
       <div class="section-header">
         <div class="section-title-wrap">
@@ -278,7 +297,7 @@
     <!-- VIEW 6: GOOGLE NOTEBOOKLM & NOTES -->
     <section id="view-notebook" class="view-section">
       <div class="ive-back-row">
-        <button class="ive-back-link" onclick="navigateToDestination('more')">‹ More</button>
+        <button class="ive-back-link" data-back-default="More" onclick="goBackSmart('more')">‹ More</button>
       </div>
       <div class="section-header">
         <div class="section-title-wrap">
@@ -335,7 +354,7 @@
     <!-- VIEW 7: INTERACTIVE LABS -->
     <section id="view-webapps" class="view-section">
       <div class="ive-back-row">
-        <button class="ive-back-link" onclick="navigateToDestination('practice')">‹ Practice</button>
+        <button class="ive-back-link" data-back-default="Practice" onclick="goBackSmart('practice')">‹ Practice</button>
       </div>
       <div class="section-header">
         <div class="section-title-wrap">
@@ -349,7 +368,7 @@
     <!-- VIEW 8: EXAM DATES -->
     <section id="view-exams" class="view-section">
       <div class="ive-back-row">
-        <button class="ive-back-link" onclick="navigateToDestination('more')">‹ More</button>
+        <button class="ive-back-link" data-back-default="More" onclick="goBackSmart('more')">‹ More</button>
       </div>
       <div class="section-header">
         <div class="section-title-wrap">
@@ -362,11 +381,10 @@
 
     <!-- VIEW 9: FOCUS MODE QUIZ (Matches devam-study-ipad-ive-quiz.png) -->
     <section id="view-quiz" class="view-section">
-      <!-- Hidden legacy selectors kept in DOM for JS compatibility -->
-      <div hidden>
-        <span id="quizHeaderSub"></span>
-        <select id="quizSubjectSelect" onchange="onQuizSubjectChange(this.value)"></select>
-        <select id="quizChapterSelect" onchange="onQuizChapterChange(this.value)"></select>
+      <div class="ive-quiz-filter-strip" aria-label="Quiz Subject and Syllabus Filter">
+        <span id="quizHeaderSub" hidden></span>
+        <select id="quizSubjectSelect" class="ive-quiz-pill-select" aria-label="Quiz Subject" onchange="onQuizSubjectChange(this.value)"></select>
+        <select id="quizChapterSelect" class="ive-quiz-pill-select" aria-label="Quiz Syllabus or Chapter" onchange="onQuizChapterChange(this.value)"></select>
       </div>
       <div class="ive-quiz-focus-stage" id="quizCardContainer"></div>
     </section>

@@ -39,6 +39,7 @@ let appState = {
   activeTab: 'home',
   activeDest: 'home',
   previousDest: 'home',
+  previousTab: 'home',
   theme: localStorage.getItem('study_theme_ive_v2') || 'dark',
   skin: localStorage.getItem('study_skin_ive_v2') || 'cyber',
   studyMode: localStorage.getItem('study_mode_ive_v2') || 'regular',
@@ -72,6 +73,7 @@ let appState = {
   deepHintOpen: {},
   examHomeTerm: null,
   parentMode: localStorage.getItem('study_parent_mode') === 'true',
+  parentAssigned: JSON.parse(localStorage.getItem(classStorageKey('parent_assigned', ACTIVE_CLASS.id)) || 'null'),
   focusSessions: Number(localStorage.getItem(classStorageKey('focus_sessions', ACTIVE_CLASS.id)) || 0)
 };
 
@@ -164,6 +166,7 @@ async function hydrateFromIndexedDB() {
     ['last_studied', 'lastStudied'],
     ['deep_mastered', 'deepMastered'],
     ['focus_sessions', 'focusSessions'],
+    ['parent_assigned', 'parentAssigned'],
     ['today_tasks_' + todayIsoKey(), 'todayTasks']
   ];
 
@@ -433,6 +436,12 @@ function toggleTheme() {
   } else {
     applySkin('daylight');
   }
+}
+
+function cycleSkin() {
+  const idx = STUDENT_SKINS.findIndex(s => s.id === (appState.skin || 'cyber'));
+  const next = STUDENT_SKINS[(idx + 1) % STUDENT_SKINS.length] || STUDENT_SKINS[0];
+  applySkin(next.id);
 }
 
 // ---------------------------------------------------------------------------

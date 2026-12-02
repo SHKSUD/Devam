@@ -174,21 +174,18 @@ function renderIveHome() {
     { key: 'revise', label: '3 revisions', done: Boolean(t.revise), action: `navigateToDestination('revise')` }
   ];
 
-  const homeSubIds = ['MATH', 'SCIENCE', 'SSC', 'HINDI'];
+  const homeSubIds = ['MATH', 'SCIENCE', 'SSC', 'ENGLISH', 'HINDI', 'SANSKRIT'];
   const homeSubjects = homeSubIds.map(id => SUBJECTS.find(s => s.id === id)).filter(Boolean);
   const reviseCount = countConceptsToRevise();
   const missedCnt = (appState.missedQuizCards || []).length;
 
   const activeSkin = appState.skin || 'cyber';
-  const skinPickerHtml = `
-    <div class="ive-skin-picker" role="group" aria-label="Color theme">
-      ${STUDENT_SKINS.map(s => `
-        <button class="ive-skin-pill ${activeSkin === s.id ? 'active' : ''}" aria-pressed="${activeSkin === s.id}" onclick="applySkin('${s.id}')" title="${escapeHtml(s.fullName)}">
-          <span class="ive-skin-dot ive-skin-dot-${s.id}" aria-hidden="true"></span>
-          <span class="ive-skin-name">${escapeHtml(s.label)}</span>
-        </button>
-      `).join('')}
-    </div>
+  const activeSkinMeta = STUDENT_SKINS.find(s => s.id === activeSkin) || STUDENT_SKINS[0];
+  const compactSkinChipHtml = `
+    <button class="ive-home-mode-pill" onclick="cycleSkin()" title="Switch skin (${escapeHtml(activeSkinMeta.fullName)}) — tap to cycle">
+      <span class="ive-skin-dot ive-skin-dot-${activeSkinMeta.id}" aria-hidden="true"></span>
+      <span>${escapeHtml(activeSkinMeta.label)}</span>
+    </button>
   `;
 
   const ringGradDefs = `
@@ -427,15 +424,27 @@ function renderIveHome() {
       </div>
     `;
   } else {
+    const isParentPick = Boolean(
+      appState.parentAssigned &&
+      appState.parentAssigned.subjectId === sub.id &&
+      Number(appState.parentAssigned.chapterNum) === Number(chNum) &&
+      appState.parentAssigned.date === todayIsoKey()
+    );
+
     heroHtml = `
       <div class="ive-home-hero">
         <div class="ive-home-hero-left">
-          <p class="ive-home-greeting">${escapeHtml(getGreetingForTime())}</p>
+          <p class="ive-home-greeting">${escapeHtml(getGreetingForTime())}${isParentPick ? ` &nbsp;·&nbsp; <span class="ive-parent-pick-badge">📌 Parent's Pick for Today</span>` : ''}</p>
           <h1 class="ive-home-title">${escapeHtml(chTitle)}</h1>
           <p class="ive-home-meta">${escapeHtml(SUBJECT_SHORT_NAMES[sub.id] || sub.name)} &nbsp;·&nbsp; Chapter ${chNum} &nbsp;·&nbsp; ${minsLeft} minutes left</p>
-          <button class="ive-btn-primary-pill" onclick="openChapter('${sub.id}', ${chNum})">
-            Continue
-          </button>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <button class="ive-btn-primary-pill" onclick="openChapter('${sub.id}', ${chNum})">
+              Continue
+            </button>
+            <button class="btn-suave" onclick="focusState.subjectId='${sub.id}'; focusState.chapterNum=${chNum}; switchTab('focus');">
+              ⏱ 25m Focus Session
+            </button>
+          </div>
         </div>
 
         <div class="ive-home-ring-wrap" aria-label="${chPct}% of this chapter complete">
@@ -478,10 +487,9 @@ function renderIveHome() {
     <div class="ive-home-wrap">
       <div class="ive-home-top-bar">
         ${modeSwitcherHtml}
-        ${skinPickerHtml}
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <button class="ive-home-mode-pill" onclick="switchTab('focus')" title="Distraction-free Pomodoro + Split PDF + Notes">⏱ Focus Mode</button>
-          <button class="ive-home-mode-pill ${appState.parentMode ? 'active' : ''}" onclick="toggleParentMode()" title="Academic Readiness & 1-Click Print Dashboard">🛡 Parent Mode</button>
+          <button class="ive-home-mode-pill" onclick="switchTab('focus')" title="Distraction-free Pomodoro + Split PDF + Notes">⏱ Focus</button>
+          ${compactSkinChipHtml}
           <span class="ive-home-streak-text">${displayStreak}-day streak &nbsp;·&nbsp; ${escapeHtml(topCountdownText)}</span>
         </div>
       </div>

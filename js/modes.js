@@ -290,12 +290,28 @@ function assignWeakChapterToToday(subjectId, chapterNum) {
   const sub = SUBJECTS.find(s => s.id === subjectId);
   if (!sub) return;
   saveLastStudied(subjectId, chapterNum);
-  showToast(`Assigned ${SUBJECT_SHORT_NAMES[subjectId] || sub.name} Ch ${chapterNum} as today's focus!`);
+  const assignedObj = { subjectId, chapterNum: Number(chapterNum), date: todayIsoKey() };
+  appState.parentAssigned = assignedObj;
+  try {
+    localStorage.setItem(classStorageKey('parent_assigned', ACTIVE_CLASS.id), JSON.stringify(assignedObj));
+  } catch (e) {}
+  if (typeof idbPutProgress === 'function') idbPutProgress('parent_assigned', assignedObj);
+  renderParentMode();
+  showToast(`Pinned ${SUBJECT_SHORT_NAMES[subjectId] || sub.name} Ch ${chapterNum} as Parent's Pick on Home!`);
 }
 
 function parentLaunchPaper(printNow = false) {
   const subId = parentPaperState.subjectId || 'SCIENCE';
   const term = parentPaperState.termMode || 'ANNUAL';
+  if (!['SCIENCE', 'MATH', 'SSC'].includes(subId)) {
+    const sub = SUBJECTS.find(s => s.id === subId);
+    if (sub && sub.samplePaper) {
+      openReader(sub.samplePaper, `${sub.name} — Official School Sample Paper`, 'SAMPLE PAPER', { subjectId: sub.id });
+    } else {
+      startQuiz(subId, term);
+    }
+    return;
+  }
   annualPaperState.subjectId = subId;
   annualPaperState.termMode = term;
   annualPaperState.replicaMode = true;
@@ -440,15 +456,20 @@ function renderParentMode() {
               <span>1-Click School Paper &amp; Print</span>
             </div>
             <div style="font-size:12px;color:var(--text-secondary);">
-              Generate and print an official Bloom Public School replica paper (white paper, term-specific syllabus).
+              ${['SCIENCE', 'MATH', 'SSC'].includes(parentPaperState.subjectId)
+                ? 'Generate and print an official Bloom Public School replica paper (white paper, term-specific syllabus).'
+                : 'Open the official Bloom Public School sample paper PDF, syllabus PDF, or launch a 5-question term quiz.'}
             </div>
             <div class="focus-study-selectors">
-              <select class="focus-select" aria-label="Paper Subject" onchange="parentPaperState.subjectId = this.value">
+              <select class="focus-select" aria-label="Paper Subject" onchange="parentPaperState.subjectId = this.value; renderParentMode();">
                 <option value="SCIENCE" ${parentPaperState.subjectId === 'SCIENCE' ? 'selected' : ''}>Science</option>
                 <option value="MATH" ${parentPaperState.subjectId === 'MATH' ? 'selected' : ''}>Mathematics</option>
                 <option value="SSC" ${parentPaperState.subjectId === 'SSC' ? 'selected' : ''}>Social Science</option>
+                <option value="ENGLISH" ${parentPaperState.subjectId === 'ENGLISH' ? 'selected' : ''}>English</option>
+                <option value="HINDI" ${parentPaperState.subjectId === 'HINDI' ? 'selected' : ''}>Hindi</option>
+                <option value="SANSKRIT" ${parentPaperState.subjectId === 'SANSKRIT' ? 'selected' : ''}>Sanskrit</option>
               </select>
-              <select class="focus-select" aria-label="Paper Term" onchange="parentPaperState.termMode = this.value">
+              <select class="focus-select" aria-label="Paper Term" onchange="parentPaperState.termMode = this.value; renderParentMode();">
                 <option value="PA1" ${parentPaperState.termMode === 'PA1' ? 'selected' : ''}>PA-1 (25M · 1h)</option>
                 <option value="MIDTERM" ${parentPaperState.termMode === 'MIDTERM' ? 'selected' : ''}>Mid-Term (60M · 2.5h)</option>
                 <option value="PA2" ${parentPaperState.termMode === 'PA2' ? 'selected' : ''}>PA-2 (25M · 1h)</option>
@@ -456,10 +477,19 @@ function renderParentMode() {
               </select>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button class="ive-btn-primary-pill" style="padding:9px 18px;font-size:13px;" onclick="parentLaunchPaper(true)">
-                🖨 1-Click Print Replica
-              </button>
-              <button class="btn-suave" onclick="parentLaunchPaper(false)">Preview Paper</button>
+              ${['SCIENCE', 'MATH', 'SSC'].includes(parentPaperState.subjectId) ? `
+                <button class="ive-btn-primary-pill" style="padding:9px 18px;font-size:13px;" onclick="parentLaunchPaper(true)">
+                  🖨 1-Click Print Replica
+                </button>
+                <button class="btn-suave" onclick="parentLaunchPaper(false)">Preview Paper</button>
+              ` : `
+                <button class="ive-btn-primary-pill" style="padding:9px 18px;font-size:13px;" onclick="parentLaunchPaper(false)">
+                  📄 Open School Sample PDF
+                </button>
+                <button class="btn-suave" onclick="startQuiz('${parentPaperState.subjectId}', '${parentPaperState.termMode}')">
+                  ⚡ ${parentPaperState.termMode} Quiz ›
+                </button>
+              `}
             </div>
           </div>
 
@@ -467,18 +497,26 @@ function renderParentMode() {
             <div class="parent-panel-title">
               <span>Priority Weaknesses &amp; Next Actions</span>
             </div>
-            ${priorityChapters.length ? priorityChapters.map(item => `
+            ${priorityChapters.length ? priorityChapters.map(item => {
+              const isPinned = Boolean(
+                appState.parentAssigned &&
+                appState.parentAssigned.subjectId === item.subjectId &&
+                Number(appState.parentAssigned.chapterNum) === Number(item.chapterNum) &&
+                appState.parentAssigned.date === todayIsoKey()
+              );
+              return `
               <div class="parent-weak-item">
                 <div>
                   <div style="font-size:13px;font-weight:600;color:var(--text-primary);">${escapeHtml(item.subjectName)} · Ch ${item.chapterNum}: ${escapeHtml(item.title)}</div>
                   <div style="font-size:11px;color:var(--text-tertiary);">${escapeHtml(item.reason)}</div>
                 </div>
                 <div style="display:flex;gap:6px;">
-                  <button class="btn-suave" style="font-size:11px;padding:4px 9px;" onclick="assignWeakChapterToToday('${item.subjectId}', ${item.chapterNum})">Set Today</button>
+                  <button class="btn-suave ${isPinned ? 'primary' : ''}" style="font-size:11px;padding:4px 9px;" onclick="assignWeakChapterToToday('${item.subjectId}', ${item.chapterNum})">${isPinned ? '✓ Pinned Today' : 'Pin for Today'}</button>
                   <button class="btn-suave" style="font-size:11px;padding:4px 9px;" onclick="openChapter('${item.subjectId}', ${item.chapterNum})">Open</button>
                 </div>
               </div>
-            `).join('') : '<div style="font-size:13px;color:var(--text-tertiary);">No weak chapters flagged right now.</div>'}
+              `;
+            }).join('') : '<div style="font-size:13px;color:var(--text-tertiary);">No weak chapters flagged right now.</div>'}
           </div>
         </div>
       </div>

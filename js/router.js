@@ -73,9 +73,57 @@ function navigateToDestination(dest) {
   switchTab(targetTab);
 }
 
+function syncParentAndBackUI(tabId) {
+  const banner = document.getElementById('parentContextBanner');
+  if (banner) {
+    banner.hidden = !(appState.parentMode && tabId !== 'parent' && !FOCUS_MODE_TABS.has(tabId));
+  }
+  const railRoleBtn = document.getElementById('railParentToggleBtn');
+  if (railRoleBtn) {
+    railRoleBtn.classList.toggle('active', Boolean(appState.parentMode));
+  }
+  document.querySelectorAll('.ive-back-link[data-back-default]').forEach(btn => {
+    if (appState.previousTab === 'parent') {
+      btn.textContent = '‹ Command Center';
+    } else if (appState.previousTab === 'home') {
+      btn.textContent = '‹ Home';
+    } else {
+      btn.textContent = `‹ ${btn.dataset.backDefault}`;
+    }
+  });
+}
+
+function goBackSmart(fallbackDest) {
+  if (appState.previousTab === 'parent') {
+    switchTab('parent');
+    return;
+  }
+  if (appState.previousTab === 'home') {
+    switchTab('home');
+    return;
+  }
+  if (appState.previousTab === 'chapter' && appState.currentChapter) {
+    switchTab('chapter');
+    return;
+  }
+  navigateToDestination(fallbackDest || 'home');
+}
+
 function exitFocusView(fallbackDest) {
+  if (appState.previousTab === 'parent') {
+    switchTab('parent');
+    return;
+  }
+  if (appState.previousTab === 'home') {
+    switchTab('home');
+    return;
+  }
+  if (appState.previousTab === 'focus') {
+    switchTab('focus');
+    return;
+  }
   const dest = fallbackDest || appState.previousDest || 'home';
-  if (appState.activeTab === 'chapter' || (dest === 'learn' && appState.currentChapter)) {
+  if (appState.previousTab === 'chapter' || appState.activeTab === 'chapter' || (dest === 'learn' && appState.currentChapter)) {
     switchTab('chapter');
     return;
   }
@@ -158,6 +206,12 @@ function handleHashRoute() {
       switchTab('focus', true);
     } else if (head === 'parent') {
       switchTab('parent', true);
+    } else if (head === 'curriculum') {
+      switchTab('curriculum', true);
+    } else if (head === 'videos') {
+      switchTab('videos', true);
+    } else if (head === 'notebook') {
+      switchTab('notebook', true);
     }
   } finally {
     isHandlingRoutePop = false;
@@ -177,7 +231,13 @@ function buildRouteHashForState(tabId) {
   }
   if (tabId === 'quiz') {
     const s = (activeQuiz.subjectId || 'science').toLowerCase();
-    return activeQuiz.chapterNum ? `#/quiz/${s}/ch${activeQuiz.chapterNum}` : `#/quiz/${s}`;
+    const chVal = activeQuiz.chapterNum;
+    if (!chVal) return `#/quiz/${s}`;
+    const upper = String(chVal).toUpperCase();
+    if (['PA1', 'PA2', 'MIDTERM', 'ANNUAL'].includes(upper)) {
+      return `#/quiz/${s}/${upper.toLowerCase()}`;
+    }
+    return `#/quiz/${s}/ch${chVal}`;
   }
   if (tabId === 'papers') {
     return `#/exam/${(annualPaperState.subjectId || 'science').toLowerCase()}`;
@@ -189,19 +249,32 @@ function buildRouteHashForState(tabId) {
   if (tabId === 'quest') return '#/quest';
   if (tabId === 'webapps') return '#/labs';
   if (tabId === 'exams') return '#/exams';
+  if (tabId === 'focus') return '#/focus';
+  if (tabId === 'parent') return '#/parent';
+  if (tabId === 'curriculum') return '#/curriculum';
+  if (tabId === 'videos') return '#/videos';
+  if (tabId === 'notebook') return '#/notebook';
   return `#/${dest}`;
 }
 
 function switchTab(tabId, skipHashUpdate = false) {
-  if (!FOCUS_MODE_TABS.has(appState.activeTab)) {
+  if (appState.activeTab && appState.activeTab !== tabId && !FOCUS_MODE_TABS.has(appState.activeTab)) {
+    appState.previousTab = appState.activeTab;
     appState.previousDest = TAB_TO_DEST[appState.activeTab] || 'home';
   }
   appState.activeTab = tabId;
   const dest = TAB_TO_DEST[tabId] || 'home';
   appState.activeDest = dest;
 
+  // Auto-clear Zen fullscreen whenever leaving Focus Mode so navigation rail never gets stuck hidden
+  if (tabId !== 'focus') {
+    document.body.classList.remove('focus-zen-active');
+    if (typeof focusState !== 'undefined') focusState.zenMode = false;
+  }
+
   // Toggle Focus Mode (hides left rail / bottom bar during Quiz & Exam Paper sessions)
   document.body.classList.toggle('ive-focus-mode', FOCUS_MODE_TABS.has(tabId));
+  syncParentAndBackUI(tabId);
 
   // Highlight active destination in 5-item rail
   document.querySelectorAll('.ive-rail-item').forEach(btn => {
