@@ -303,7 +303,7 @@ function assignWeakChapterToToday(subjectId, chapterNum) {
 function parentLaunchPaper(printNow = false) {
   const subId = parentPaperState.subjectId || 'SCIENCE';
   const term = parentPaperState.termMode || 'ANNUAL';
-  if (!['SCIENCE', 'MATH', 'SSC'].includes(subId)) {
+  if (!EXAM_BLUEPRINTS[subId]) {
     const sub = SUBJECTS.find(s => s.id === subId);
     if (sub && sub.samplePaper) {
       openReader(sub.samplePaper, `${sub.name} — Official School Sample Paper`, 'SAMPLE PAPER', { subjectId: sub.id });
@@ -361,7 +361,7 @@ function renderParentMode() {
     }
   });
 
-  ['SCIENCE', 'MATH', 'SSC'].forEach(sid => {
+  ['SCIENCE', 'MATH', 'SSC', 'ENGLISH'].forEach(sid => {
     const sub = SUBJECTS.find(s => s.id === sid);
     if (!sub) return;
     for (let i = 1; i <= sub.count && priorityChapters.length < 6; i++) {
@@ -456,7 +456,7 @@ function renderParentMode() {
               <span>1-Click School Paper &amp; Print</span>
             </div>
             <div style="font-size:12px;color:var(--text-secondary);">
-              ${['SCIENCE', 'MATH', 'SSC'].includes(parentPaperState.subjectId)
+              ${EXAM_BLUEPRINTS[parentPaperState.subjectId]
                 ? 'Generate and print an official Bloom Public School replica paper (white paper, term-specific syllabus).'
                 : 'Open the official Bloom Public School sample paper PDF, syllabus PDF, or launch a 5-question term quiz.'}
             </div>
@@ -477,7 +477,7 @@ function renderParentMode() {
               </select>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              ${['SCIENCE', 'MATH', 'SSC'].includes(parentPaperState.subjectId) ? `
+              ${EXAM_BLUEPRINTS[parentPaperState.subjectId] ? `
                 <button class="ive-btn-primary-pill" style="padding:9px 18px;font-size:13px;" onclick="parentLaunchPaper(true)">
                   🖨 1-Click Print Replica
                 </button>

@@ -25,3 +25,9 @@
 - Always run `node --check` on every modified `.js` file AND run **`node scripts/validate-content.js`** before every commit to verify schema, datesheets, 36 term-paper combinations, Deep Learning simulator bounds, and `CORE_ASSETS` parity (PowerShell 5.1: chain commands with `;`, not `&&`).
 - Use the browser verifier to confirm **zero console errors**, **zero failed network requests**, clean Service Worker activation, resolved PNG icons, responsive iPad/desktop layout, and working interactive controls.
 - Keep `COVERAGE_REPORT.md` updated via `node scripts/validate-content.js`.
+
+## Context & Token Hygiene
+- **Never Dump `app.js` or `styles.css` Whole:** `app.js` is 6,843 lines. Always use `grep` or targeted line-range reads (`read_file` with start/end lines) instead of loading entire files into context.
+- **Model Routing:** Use Gemini 4 Hydrogen for CSS/HTML tweaks, icon/manifest updates, and running `node scripts/validate-content.js`; Gemini 4 Neon for `sw.js`, `IndexedDB`/`localStorage` sync, `WEBAPPS/` `postMessage` wiring, and `/browser` QA; reserve Gemini 4 Carbon / Claude Sonnet 5.5 strictly for `/plan` architectural audits and splitting `app.js`.
+- **Concise Diffs:** Output only modified functions/blocks and bullet-point summaries—never reprint unchanged code.
+- **Session Hygiene:** Remind the user to run `/compact` after completing each phase (Step 1, Step 2, Step 3).

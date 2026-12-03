@@ -272,7 +272,7 @@
       exams: [
         { date: '2026-07-03', displayDate: '03/07/2026', day: 'Friday', subjectId: 'SANSKRIT', subjectName: 'Sanskrit', hasMockPaper: false },
         { date: '2026-07-06', displayDate: '06/07/2026', day: 'Monday', subjectId: 'SCIENCE', subjectName: 'Science', hasMockPaper: true },
-        { date: '2026-07-07', displayDate: '07/07/2026', day: 'Tuesday', subjectId: 'ENGLISH', subjectName: 'English', hasMockPaper: false },
+        { date: '2026-07-07', displayDate: '07/07/2026', day: 'Tuesday', subjectId: 'ENGLISH', subjectName: 'English', hasMockPaper: true },
         { date: '2026-07-08', displayDate: '08/07/2026', day: 'Wednesday', subjectId: 'SSC', subjectName: 'Social Science', hasMockPaper: true },
         { date: '2026-07-09', displayDate: '09/07/2026', day: 'Thursday', subjectId: 'HINDI', subjectName: 'Hindi', hasMockPaper: false },
         { date: '2026-07-10', displayDate: '10/07/2026', day: 'Friday', subjectId: 'MATH', subjectName: 'Mathematics', hasMockPaper: true }
@@ -294,7 +294,7 @@
         { date: '2026-09-22', displayDate: '22/09/2026', day: 'Tuesday', subjectId: 'HINDI', subjectName: 'Hindi', hasMockPaper: false },
         { date: '2026-09-25', displayDate: '25/09/2026', day: 'Friday', subjectId: 'SANSKRIT', subjectName: 'Sanskrit', hasMockPaper: false },
         { date: '2026-09-28', displayDate: '28/09/2026', day: 'Monday', subjectId: 'MATH', subjectName: 'Mathematics', hasMockPaper: true },
-        { date: '2026-09-30', displayDate: '30/09/2026', day: 'Wednesday', subjectId: 'ENGLISH', subjectName: 'English', hasMockPaper: false }
+        { date: '2026-09-30', displayDate: '30/09/2026', day: 'Wednesday', subjectId: 'ENGLISH', subjectName: 'English', hasMockPaper: true }
       ]
     },
     PA2: {
@@ -310,7 +310,7 @@
       exams: [
         { date: '2026-12-07', displayDate: '07/12/2026', day: 'Monday', subjectId: 'SANSKRIT', subjectName: 'Sanskrit', hasMockPaper: false },
         { date: '2026-12-08', displayDate: '08/12/2026', day: 'Tuesday', subjectId: 'SCIENCE', subjectName: 'Science', hasMockPaper: true },
-        { date: '2026-12-09', displayDate: '09/12/2026', day: 'Wednesday', subjectId: 'ENGLISH', subjectName: 'English', hasMockPaper: false },
+        { date: '2026-12-09', displayDate: '09/12/2026', day: 'Wednesday', subjectId: 'ENGLISH', subjectName: 'English', hasMockPaper: true },
         { date: '2026-12-10', displayDate: '10/12/2026', day: 'Thursday', subjectId: 'MATH', subjectName: 'Mathematics', hasMockPaper: true },
         { date: '2026-12-11', displayDate: '11/12/2026', day: 'Friday', subjectId: 'HINDI', subjectName: 'Hindi', hasMockPaper: false },
         { date: '2026-12-14', displayDate: '14/12/2026', day: 'Monday', subjectId: 'SSC', subjectName: 'Social Science', hasMockPaper: true }
@@ -331,7 +331,7 @@
         { date: '2027-02-17', displayDate: '17/02/2027', day: 'Wednesday', subjectId: 'SANSKRIT', subjectName: 'Sanskrit', hasMockPaper: false },
         { date: '2027-02-19', displayDate: '19/02/2027', day: 'Friday', subjectId: 'SCIENCE', subjectName: 'Science', hasMockPaper: true },
         { date: '2027-02-22', displayDate: '22/02/2027', day: 'Monday', subjectId: 'SSC', subjectName: 'Social Science', hasMockPaper: true },
-        { date: '2027-02-25', displayDate: '25/02/2027', day: 'Thursday', subjectId: 'ENGLISH', subjectName: 'English', hasMockPaper: false },
+        { date: '2027-02-25', displayDate: '25/02/2027', day: 'Thursday', subjectId: 'ENGLISH', subjectName: 'English', hasMockPaper: true },
         { date: '2027-02-27', displayDate: '27/02/2027', day: 'Saturday', subjectId: 'HINDI', subjectName: 'Hindi', hasMockPaper: false }
       ]
     }

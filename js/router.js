@@ -178,7 +178,7 @@ function handleHashRoute() {
         switchTab('quiz', true);
       }
     } else if (head === 'exam') {
-      const eSub = (arg1 && ['SCIENCE', 'MATH', 'SSC'].includes(arg1)) ? arg1 : 'SCIENCE';
+      const eSub = (arg1 && EXAM_BLUEPRINTS[arg1]) ? arg1 : 'SCIENCE';
       openAnnualPaperStudio(eSub);
     } else if (head === 'revise') {
       if (arg1 && (arg1 === 'ALL' || SUBJECTS.some(s => s.id === arg1))) {

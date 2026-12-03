@@ -255,8 +255,7 @@ function submitExamSimulation(autoExpired = false) {
 
 function openAnnualPaperStudio(subjectId = 'SCIENCE') {
   let targetSub = 'SCIENCE';
-  if (subjectId === 'MATH' && EXAM_BLUEPRINTS.MATH) targetSub = 'MATH';
-  else if (subjectId === 'SSC' && EXAM_BLUEPRINTS.SSC) targetSub = 'SSC';
+  if (subjectId && EXAM_BLUEPRINTS[subjectId]) targetSub = subjectId;
 
   const changedSub = annualPaperState.subjectId !== targetSub;
   annualPaperState.subjectId = targetSub;
@@ -284,6 +283,7 @@ function setPaperStudioView(viewMode) {
   const btnSci = document.getElementById('paperTabBtnScience');
   const btnMath = document.getElementById('paperTabBtnMath');
   const btnSsc = document.getElementById('paperTabBtnSsc');
+  const btnEng = document.getElementById('paperTabBtnEnglish');
   const btnMidterm = document.getElementById('paperTabBtnMidterm');
   const annualWrap = document.getElementById('annualPaperStudioWrap');
   const midtermWrap = document.getElementById('samplePapersContainer');
@@ -291,6 +291,7 @@ function setPaperStudioView(viewMode) {
   if (btnSci) btnSci.classList.toggle('active', annualPaperState.view === 'annual' && annualPaperState.subjectId === 'SCIENCE');
   if (btnMath) btnMath.classList.toggle('active', annualPaperState.view === 'annual' && annualPaperState.subjectId === 'MATH');
   if (btnSsc) btnSsc.classList.toggle('active', annualPaperState.view === 'annual' && annualPaperState.subjectId === 'SSC');
+  if (btnEng) btnEng.classList.toggle('active', annualPaperState.view === 'annual' && annualPaperState.subjectId === 'ENGLISH');
   if (btnMidterm) btnMidterm.classList.toggle('active', annualPaperState.view === 'midterm');
   if (annualWrap) annualWrap.style.display = annualPaperState.view === 'annual' ? 'block' : 'none';
   if (midtermWrap) midtermWrap.style.display = annualPaperState.view === 'midterm' ? 'grid' : 'none';
@@ -322,15 +323,16 @@ function buildAnnualPaper(subjectId = 'SCIENCE', setMode = 'A', termMode = annua
   const allowed = new Set(termCfg.chapters || []);
   const inTerm = (pool) => {
     if (!pool) return [];
-    return allowed.size ? pool.filter(x => allowed.has(x.ch)) : pool;
+    return pool.filter(x => (!allowed.size || allowed.has(x.ch)) && (!x.terms || x.terms.includes(termMode)));
   };
 
   const isMath = subjectId === 'MATH';
   const isSsc = subjectId === 'SSC';
+  const isEnglish = subjectId === 'ENGLISH';
   const isPeriodic = termCfg.maxMarks === 25;
 
-  const mcqCount = isPeriodic ? 5 : (isMath ? 8 : (isSsc ? 10 : 15));
-  const arCount = isPeriodic ? 1 : 2;
+  const mcqCount = isPeriodic ? (isEnglish ? 6 : 5) : (isMath ? 8 : (isSsc ? 10 : (isEnglish ? 17 : 15)));
+  const arCount = (isEnglish) ? 0 : (isPeriodic ? 1 : 2);
   const fillCount = isPeriodic ? 0 : (isMath ? 6 : 0);
   const secBCount = isPeriodic ? 2 : (isMath ? 4 : 5);
   const secCCount = isPeriodic ? 2 : (isMath ? 3 : (isSsc ? 4 : 5));
@@ -365,7 +367,7 @@ function buildAnnualPaper(subjectId = 'SCIENCE', setMode = 'A', termMode = annua
   }
 
   // RANDOM REPRODUCED SET
-  if (isPeriodic || isMath || isSsc) {
+  if (isPeriodic || isMath || isSsc || isEnglish) {
     return {
       termMode,
       termLabel: termCfg.label,
@@ -1161,9 +1163,10 @@ function renderAnnualPaperStudio() {
         }).join('')}
 
         <!-- Assertion-Reason -->
+        ${p.secAAr && p.secAAr.length ? `
         <div class="exam-ar-notice">
-          <strong>Direction for Q${arStart} &amp; Q${arStart + 1} (Assertion–Reason):</strong> In the following two questions, a statement of Assertion (A) is followed by a statement of Reason (R). Choose the correct option below.
-        </div>
+          <strong>Direction for Q${arStart}${p.secAAr.length > 1 ? ` &amp; Q${arStart + 1}` : ''} (Assertion–Reason):</strong> In the following ${p.secAAr.length > 1 ? 'two questions' : 'question'}, a statement of Assertion (A) is followed by a statement of Reason (R). Choose the correct option below.
+        </div>` : ''}
 
         ${p.secAAr.map((item, idx) => {
           const qNum = arStart + idx;

@@ -133,7 +133,7 @@ function selectExamHomeTerm(termKey) {
 }
 
 function openTermPaperFromDatesheet(subjectId, termKey) {
-  if (['SCIENCE', 'MATH', 'SSC'].includes(subjectId)) {
+  if (EXAM_BLUEPRINTS[subjectId]) {
     annualPaperState.termMode = termKey || 'ANNUAL';
     annualPaperState.paper = null;
     openAnnualPaperStudio(subjectId);
@@ -676,6 +676,17 @@ function renderIvePractice() {
             <div>
               <div class="ive-row-title">Social Science — 60-Mark Annual Exam Paper</div>
               <div class="ive-row-sub">27 questions + India Map skill · 2h 30m timer · Socratic hints &amp; marking scheme</div>
+            </div>
+          </div>
+          <div class="ive-row-right"><span>Open</span><span class="ive-row-chevron">›</span></div>
+        </button>
+
+        <button class="ive-hairline-row" onclick="openAnnualPaperStudio('ENGLISH')">
+          <div class="ive-row-left">
+            <span class="ive-subject-dot" style="background:#DB2777;"></span>
+            <div>
+              <div class="ive-row-title">English (Poorvi) — 25M PA-2 &amp; 60M Exam Paper</div>
+              <div class="ive-row-sub">Reading Comprehension, Grammar, Creative Writing &amp; Literature · Timed &amp; printable</div>
             </div>
           </div>
           <div class="ive-row-right"><span>Open</span><span class="ive-row-chevron">›</span></div>

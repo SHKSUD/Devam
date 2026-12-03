@@ -52,7 +52,8 @@ function loadClass6Bundle() {
     'classes/class6/deep-learning.js',
     'classes/class6/annual-paper-science.js',
     'classes/class6/annual-paper-math.js',
-    'classes/class6/annual-paper-ssc.js'
+    'classes/class6/annual-paper-ssc.js',
+    'classes/class6/annual-paper-english.js'
   ];
 
   for (const rel of files) {
@@ -272,7 +273,7 @@ function validateAndBuildReport() {
   });
 
   let paperCombosPassed = 0;
-  for (const subId of ['SCIENCE', 'MATH', 'SSC']) {
+  for (const subId of ['SCIENCE', 'MATH', 'SSC', 'ENGLISH']) {
     const bp = sandbox.getAnnualBlueprint(subId);
     if (!bp) {
       errors.push(`[Papers] Missing blueprint for ${subId}`);
@@ -441,7 +442,7 @@ function validateAndBuildReport() {
     `- **Chapters with Curated Ad-Free Videos:** ${chaptersWithVideo} / ${totalChapters} (${Math.round((chaptersWithVideo / totalChapters) * 100)}%)`,
     `- **Chapters with Structured Key Concepts & Self-Checks:** ${chaptersWithConcepts} / ${totalChapters} (${Math.round((chaptersWithConcepts / totalChapters) * 100)}%)`,
     `- **Chapters with Reference Formula/Grammar Sheets:** ${chaptersWithFormulas} / ${totalChapters}`,
-    `- **Term-Specific Paper Permutations Verified:** ${paperCombosPassed} / 36 (\`SCIENCE\`, \`MATH\`, \`SSC\` × \`PA1\`, \`MIDTERM\`, \`PA2\`, \`ANNUAL\` × \`Set A\`, \`Set B\`, \`RANDOM\`)`,
+    `- **Term-Specific Paper Permutations Verified:** ${paperCombosPassed} / 48 (\`SCIENCE\`, \`MATH\`, \`SSC\`, \`ENGLISH\` × \`PA1\`, \`MIDTERM\`, \`PA2\`, \`ANNUAL\` × \`Set A\`, \`Set B\`, \`RANDOM\`)`,
     `- **Subject × Term Quiz Pools Verified:** ${quizTermCombosPassed} / 24 (\`SCIENCE\`, \`MATH\`, \`SSC\`, \`ENGLISH\`, \`HINDI\`, \`SANSKRIT\` × \`PA1\`, \`MIDTERM\`, \`PA2\`, \`ANNUAL\`)`,
     `- **Bloom Public School 2026–27 Datesheets Verified:** ${termKeys.length} terms (${totalDatesheetRows} Class VI exam dates)`,
     `- **Frontier Deep Learning Lab Simulators Verified:** ${simChecksPassed} / 9 across \`min\`, \`default\`, and \`max\` bounds`,
@@ -474,7 +475,7 @@ function validateAndBuildReport() {
   fs.writeFileSync(path.join(ROOT, 'COVERAGE_REPORT.md'), lines.join('\n'), 'utf8');
   console.log(
     `Validation complete: ${totalChapters} chapters (${chaptersWithPdf}/${totalChapters} PDFs), ` +
-    `${paperCombosPassed}/36 term papers, ${quizTermCombosPassed}/24 term quizzes, ${totalDatesheetRows} datesheet rows, ` +
+    `${paperCombosPassed}/48 term papers, ${quizTermCombosPassed}/24 term quizzes, ${totalDatesheetRows} datesheet rows, ` +
     `${simChecksPassed} Deep Learning simulators, ${pwaAssetsChecked} PWA assets checked — ${errors.length} errors.`
   );
   if (unmappedDiskPdfs.length) {

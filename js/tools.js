@@ -203,14 +203,14 @@ function renderCurriculum() {
                   <!-- 2. Connected Sample Papers & Reproducible Annual Exam Card -->
                   <div class="connected-module-card accent-border">
                     <div class="module-card-kicker">📝 Examination &amp; Sample Papers</div>
-                    <div class="module-card-title">${(sub.id === 'SCIENCE' || sub.id === 'MATH' || sub.id === 'SSC') ? '60M Annual Exam Paper Studio + Mid-Term PDF' : `${escapeHtml(sub.name)} Sample & Exam Papers`}</div>
+                    <div class="module-card-title">${EXAM_BLUEPRINTS[sub.id] ? '60M Annual Exam Paper Studio + Mid-Term PDF' : `${escapeHtml(sub.name)} Sample & Exam Papers`}</div>
                     <p class="module-card-desc">
-                      ${(sub.id === 'SCIENCE' || sub.id === 'MATH' || sub.id === 'SSC')
+                      ${EXAM_BLUEPRINTS[sub.id]
                         ? 'Reproduce full 60-mark Bloom Public School Annual Exam papers (Set A, Set B, or Randomized) with Timed Exam Mode, Socratic hints, Solve Pad & Marking Scheme.'
                         : 'Practice with official school examination sample papers and model assessments.'}
                     </p>
                     <div class="module-card-actions">
-                      ${(sub.id === 'SCIENCE' || sub.id === 'MATH' || sub.id === 'SSC') ? `
+                      ${EXAM_BLUEPRINTS[sub.id] ? `
                         <button class="btn-card gemini-highlight" onclick="openAnnualPaperStudio('${sub.id}')">
                           ✦ Annual Paper Studio (60M)
                         </button>
@@ -316,7 +316,7 @@ function renderCurriculum() {
               Syllabus
             </button>
           ` : ''}
-          ${(sub.id === 'SCIENCE' || sub.id === 'MATH' || sub.id === 'SSC') ? `
+          ${EXAM_BLUEPRINTS[sub.id] ? `
             <button class="btn-card gemini-highlight" onclick="openAnnualPaperStudio('${sub.id}')">
               Annual Paper (60M)
             </button>
