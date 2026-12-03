@@ -839,6 +839,11 @@ function stepConceptSwipe(delta) {
   renderConceptHub(cat);
 }
 
+function findSandboxForConcept(subjectId, chapterNum) {
+  if (!Array.isArray(WEBAPPS_DATA)) return null;
+  return WEBAPPS_DATA.find(w => w.subjectId === subjectId && Number(w.chapterNum) === Number(chapterNum)) || null;
+}
+
 function renderConceptHub(category = 'ALL') {
   const grid = document.getElementById('conceptCardsGrid');
   if (!grid) return;
@@ -924,6 +929,7 @@ function renderConceptHub(category = 'ALL') {
     const mastered = Boolean(appState.mastery[item.id]);
     const schedBadge = formatConceptScheduleBadge(item.id);
     const matchedVideo = CURATED_VIDEOS_DATABASE.find(v => v.subjectId === item.subjectId && v.chapterNum === item.chapterNum);
+    const matchedSandbox = findSandboxForConcept(item.subjectId, item.chapterNum);
     const answers = appState.conceptAnswers[item.id] || {};
 
     const questionsHtml = (item.check || []).map((qItem, qi) => {
@@ -979,6 +985,11 @@ function renderConceptHub(category = 'ALL') {
             <button class="btn-card highlight" onclick="openChapter('${item.subjectId}', ${item.chapterNum}, '${item.id}')">
               Open in Chapter ${item.chapterNum} →
             </button>
+            ${matchedSandbox ? `
+              <button class="btn-card gemini-highlight" onclick="openReader('${escapeJs(matchedSandbox.path)}', '${escapeJs(matchedSandbox.title)}', 'INTERACTIVE', { subjectId: '${item.subjectId}', chapterNum: ${item.chapterNum} })">
+                🧪 Launch Sandbox ›
+              </button>
+            ` : ''}
             ${matchedVideo ? `
               <button class="btn-card gemini-highlight" onclick="openGeminiVideoModal('${matchedVideo.id}', 0)">
                 ▶ Watch Video
@@ -1003,6 +1014,7 @@ function renderConceptHub(category = 'ALL') {
     const schedBadge = formatConceptScheduleBadge(item.id);
     const hasVideo = CURATED_VIDEOS_DATABASE.some(v => v.subjectId === item.subjectId && v.chapterNum === item.chapterNum);
     const hasFormulas = FORMULA_DATABASE.some(f => f.subject === item.subjectId);
+    const hasSandbox = Boolean(findSandboxForConcept(item.subjectId, item.chapterNum));
 
     return `
       <div class="concept-hub-card ${mastered ? 'mastered' : ''}" onclick="openChapter('${item.subjectId}', ${item.chapterNum}, '${item.id}')">
@@ -1020,6 +1032,7 @@ function renderConceptHub(category = 'ALL') {
         <div class="concept-hub-footer">
           <div class="concept-resource-tags">
             <span class="res-tag">PDF §${escapeHtml(item.section)}</span>
+            ${hasSandbox ? '<span class="res-tag gemini">🧪 Sandbox</span>' : ''}
             ${hasVideo ? '<span class="res-tag gemini">✦ Video</span>' : ''}
             ${hasFormulas ? '<span class="res-tag">Formulas</span>' : ''}
             <span class="res-tag">${(item.check || []).length} Check Qs</span>

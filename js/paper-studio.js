@@ -18,6 +18,9 @@ let annualPaperState = {
   diagnosticReport: null,
   revealedIds: {},
   hintIds: {},
+  stepCoachOpen: {},
+  stepCoachProgress: {},
+  stepCoachChecks: {},
   solveOpenIds: {},
   userDrafts: {},
   checkResults: {},
@@ -519,6 +522,38 @@ function toggleAnnualHint(qId) {
   renderAnnualPaperStudio();
 }
 
+function toggleStepCoach(qId) {
+  if (annualPaperState.examTimerActive) return;
+  annualPaperState.stepCoachOpen[qId] = !annualPaperState.stepCoachOpen[qId];
+  if (annualPaperState.stepCoachOpen[qId] && !annualPaperState.stepCoachProgress[qId]) {
+    annualPaperState.stepCoachProgress[qId] = 1;
+  }
+  renderAnnualPaperStudio();
+}
+
+function advanceStepCoach(qId, totalSteps) {
+  if (annualPaperState.examTimerActive) return;
+  const cur = annualPaperState.stepCoachProgress[qId] || 1;
+  annualPaperState.stepCoachProgress[qId] = Math.min(totalSteps, cur + 1);
+  renderAnnualPaperStudio();
+}
+
+function showAllStepCoach(qId, totalSteps) {
+  if (annualPaperState.examTimerActive) return;
+  annualPaperState.stepCoachProgress[qId] = totalSteps;
+  renderAnnualPaperStudio();
+}
+
+function checkStepCoachInput(qId, stepIdx, expectedAns) {
+  const inp = document.getElementById(`stepCheck_${qId}_${stepIdx}`);
+  if (!inp) return;
+  const val = inp.value.trim().toLowerCase().replace(/\s+/g, '');
+  const exp = String(expectedAns || '').trim().toLowerCase().replace(/\s+/g, '');
+  const ok = Boolean(val) && (val === exp || val.includes(exp));
+  annualPaperState.stepCoachChecks[`${qId}_${stepIdx}`] = { val: inp.value, ok };
+  renderAnnualPaperStudio();
+}
+
 function toggleAnnualSolvePad(qId) {
   annualPaperState.solveOpenIds[qId] = !annualPaperState.solveOpenIds[qId];
   renderAnnualPaperStudio();
@@ -866,6 +901,9 @@ function renderAnnualPaperStudio() {
   const renderCoachingBlock = (qKey, item, ansText, allowSolvePad = false) => {
     const ansOpen = !isExamActive && (annualPaperState.showAllAnswers || Boolean(annualPaperState.revealedIds[qKey]));
     const hintOpen = !isExamActive && Boolean(annualPaperState.hintIds[qKey]);
+    const coachData = item.stepCoach || (item.choiceA && item.choiceA.stepCoach) || null;
+    const coachOpen = !isExamActive && Boolean(coachData) && Boolean(annualPaperState.stepCoachOpen[qKey]);
+    const coachShownCount = coachData ? Math.min(coachData.steps.length, annualPaperState.stepCoachProgress[qKey] || 1) : 0;
     const solveOpen = isExamActive ? allowSolvePad : Boolean(annualPaperState.solveOpenIds[qKey]);
     const hintText = synthesizeHintForItem(item, subId, item.ch);
     const draftVal = annualPaperState.userDrafts[qKey] || '';
@@ -879,6 +917,11 @@ function renderAnnualPaperStudio() {
             <button class="btn-coaching-pill hint" onclick="toggleAnnualHint('${qKey}')">
               💡 ${hintOpen ? 'Hide Hint' : 'Hint'}
             </button>
+            ${coachData ? `
+              <button class="btn-coaching-pill coach ${coachOpen ? 'active' : ''}" onclick="toggleStepCoach('${qKey}')">
+                🧭 ${coachOpen ? 'Hide Step Coach' : 'Step-Wise Coach'}
+              </button>
+            ` : ''}
             ${allowSolvePad ? `
               <button class="btn-coaching-pill solve" onclick="toggleAnnualSolvePad('${qKey}')">
                 ✍️ ${solveOpen ? 'Hide Scratchpad' : 'Solve & Auto-Check'}
@@ -891,6 +934,54 @@ function renderAnnualPaperStudio() {
         `}
 
         ${hintOpen ? `<div class="paper-hint-box"><strong>💡 Socratic Hint:</strong> ${escapeHtml(hintText)}</div>` : ''}
+
+        ${coachOpen && coachData ? `
+          <div class="step-coach-drawer">
+            <div class="step-coach-layer1">
+              ${coachData.given ? `<div><strong>Given:</strong> ${escapeHtml(coachData.given)}</div>` : ''}
+              ${coachData.goal ? `<div><strong>To Find:</strong> ${escapeHtml(coachData.goal)}</div>` : ''}
+              ${coachData.formula ? `<div class="step-coach-formula"><strong>Key Formula / Rule:</strong> <code>${escapeHtml(coachData.formula)}</code></div>` : ''}
+            </div>
+            <div class="step-coach-steps">
+              ${coachData.steps.slice(0, coachShownCount).map((st, si) => {
+                const chkKey = `${qKey}_${si}`;
+                const chkRes = annualPaperState.stepCoachChecks[chkKey];
+                return `
+                  <div class="step-coach-row">
+                    <div class="step-coach-num">Step ${si + 1}</div>
+                    <div class="step-coach-body">
+                      <div class="step-coach-math">${escapeHtml(st.math)}</div>
+                      ${st.why ? `<div class="step-coach-why">Why: ${escapeHtml(st.why)}</div>` : ''}
+                      ${st.check ? `
+                        <div class="step-coach-check">
+                          <span>${escapeHtml(st.check.prompt)}</span>
+                          <input id="stepCheck_${qKey}_${si}" type="text" class="step-check-input" value="${escapeHtml(chkRes ? chkRes.val : '')}" placeholder="?" />
+                          <button class="btn-coaching-pill solve" onclick="checkStepCoachInput('${qKey}', ${si}, '${escapeJs(st.check.answer)}')">Check</button>
+                          ${chkRes ? `<span class="step-check-badge ${chkRes.ok ? 'ok' : 'warn'}">${chkRes.ok ? '✓ Right!' : `Try again (e.g. ${escapeHtml(st.check.answer)})`}</span>` : ''}
+                        </div>
+                      ` : ''}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+            <div class="step-coach-actions">
+              ${coachShownCount < coachData.steps.length ? `
+                <button class="btn-coaching-pill coach" onclick="advanceStepCoach('${qKey}', ${coachData.steps.length})">
+                  Next Step (${coachShownCount}/${coachData.steps.length}) ›
+                </button>
+                <button class="btn-coaching-pill scheme" onclick="showAllStepCoach('${qKey}', ${coachData.steps.length})">
+                  Show All Steps
+                </button>
+              ` : `
+                <span class="step-coach-done">✓ All ${coachData.steps.length} steps revealed</span>
+              `}
+            </div>
+            ${coachShownCount >= coachData.steps.length && coachData.trap ? `
+              <div class="step-coach-trap"><strong>⚠ Common Mistake to Avoid:</strong> ${escapeHtml(coachData.trap)}</div>
+            ` : ''}
+          </div>
+        ` : ''}
 
         ${solveOpen ? `
           <div class="paper-solve-box">

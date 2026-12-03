@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Fractions Visual Slicer & LCM Lab — Class 6 Maths Ch 7</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --border: rgba(148, 163, 184, 0.22);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent2: #a855f7;
+    --ok: #22c55e;
+    --warn: #f59e0b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 18px;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .kicker { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); font-weight: 700; }
+  h1 { margin: 2px 0 0; font-size: 20px; }
+  .pill {
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: var(--accent);
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
+  .frac-box {
+    background: rgba(15, 23, 42, 0.55);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+  }
+  .frac-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .frac-big { font-size: 24px; font-weight: 800; color: var(--accent); }
+  .frac-big.b { color: var(--accent2); }
+  .slider-row { display: flex; align-items: center; gap: 10px; font-size: 13px; margin: 6px 0; color: var(--muted); }
+  .slider-row input[type="range"] { flex: 1; accent-color: var(--accent); }
+  .bar-track {
+    display: flex;
+    height: 36px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.2);
+    margin-top: 10px;
+    background: rgba(15, 23, 42, 0.9);
+  }
+  .bar-seg {
+    flex: 1;
+    border-right: 1px solid rgba(15, 23, 42, 0.75);
+    transition: background 0.2s;
+  }
+  .bar-seg:last-child { border-right: none; }
+  .bar-seg.filled-a { background: linear-gradient(180deg, #38bdf8, #0284c7); }
+  .bar-seg.filled-b { background: linear-gradient(180deg, #c084fc, #9333ea); }
+  .lcm-banner {
+    background: rgba(34, 197, 94, 0.12);
+    border: 1px solid rgba(34, 197, 94, 0.35);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-top: 12px;
+    font-size: 14px;
+  }
+  .toggle-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+  .btn {
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text);
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn.active, .btn.primary {
+    background: var(--accent);
+    color: #082f49;
+    border-color: transparent;
+  }
+  .btn.ok { background: var(--ok); color: #052e16; border-color: transparent; }
+  .challenge-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .opt-btn {
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: rgba(15, 23, 42, 0.65);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+  }
+  .opt-btn.correct { border-color: var(--ok); background: rgba(34, 197, 94, 0.18); }
+  .opt-btn.wrong { border-color: #ef4444; background: rgba(239, 68, 68, 0.18); }
+  .feedback { margin-top: 10px; font-size: 13px; font-weight: 600; }
+  .numberline { position: relative; height: 54px; margin-top: 14px; padding: 10px 12px; background: rgba(15,23,42,0.7); border-radius: 10px; }
+  .nl-axis { position: relative; height: 4px; background: rgba(148,163,184,0.35); border-radius: 4px; margin-top: 14px; }
+  .nl-dot {
+    position: absolute; top: -6px; width: 16px; height: 16px; border-radius: 50%;
+    transform: translateX(-50%); border: 2px solid #fff;
+  }
+  .nl-dot.a { background: var(--accent); }
+  .nl-dot.b { background: var(--accent2); }
+  .nl-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div>
+      <div class="kicker">Ganita Prakash · Ch 7 · Fractions Sandbox</div>
+      <h1>Fractions Visual Slicer &amp; LCM Lab</h1>
+    </div>
+    <span class="pill" id="masteryPill">Mastery: 0 / 3 Challenges</span>
+  </div>
+
+  <div class="card">
+    <div class="grid-2">
+      <div class="frac-box">
+        <div class="frac-head">
+          <span>Fraction A</span>
+          <span class="frac-big" id="fracADisplay">1/3</span>
+        </div>
+        <div class="slider-row">
+          <span>Numerator</span>
+          <input type="range" id="numA" min="1" max="12" value="1" />
+          <strong id="numAVal">1</strong>
+        </div>
+        <div class="slider-row">
+          <span>Denominator</span>
+          <input type="range" id="denA" min="2" max="12" value="3" />
+          <strong id="denAVal">3</strong>
+        </div>
+        <div class="bar-track" id="barA"></div>
+      </div>
+
+      <div class="frac-box">
+        <div class="frac-head">
+          <span>Fraction B</span>
+          <span class="frac-big b" id="fracBDisplay">1/4</span>
+        </div>
+        <div class="slider-row">
+          <span>Numerator</span>
+          <input type="range" id="numB" min="1" max="12" value="1" />
+          <strong id="numBVal">1</strong>
+        </div>
+        <div class="slider-row">
+          <span>Denominator</span>
+          <input type="range" id="denB" min="2" max="12" value="4" />
+          <strong id="denBVal">4</strong>
+        </div>
+        <div class="bar-track" id="barB"></div>
+      </div>
+    </div>
+
+    <div class="toggle-row">
+      <button class="btn primary" id="lcmToggleBtn" onclick="toggleLcmMode()">⚡ Slice to Common Denominator (LCM)</button>
+      <span style="font-size:12px;color:var(--muted);" id="compareText"></span>
+    </div>
+
+    <div class="numberline">
+      <div class="nl-axis">
+        <div class="nl-dot a" id="dotA" title="Fraction A"></div>
+        <div class="nl-dot b" id="dotB" title="Fraction B"></div>
+      </div>
+      <div class="nl-labels"><span>0</span><span>1/2</span><span>1 (Whole)</span></div>
+    </div>
+
+    <div class="lcm-banner" id="lcmExplanation"></div>
+  </div>
+
+  <div class="card">
+    <div class="kicker">Mastery Check · Earns Study Streak</div>
+    <h3 style="margin:4px 0 8px;" id="challengeQ"></h3>
+    <div class="challenge-opts" id="challengeOpts"></div>
+    <div class="feedback" id="challengeFeedback"></div>
+  </div>
+</div>
+
+<script>
+  let lcmMode = false;
+  let challengeIdx = 0;
+  let solvedCount = 0;
+
+  const CHALLENGES = [
+    {
+      q: '1/3 + 1/4 = ? (Use the LCM Slicer above: slice 3 and 4 into 12 equal parts!)',
+      options: ['2/7', '7/12', '5/12', '1/12'],
+      correct: 1,
+      why: '1/3 = 4/12 and 1/4 = 3/12. Adding equal-sized twelfths gives 4/12 + 3/12 = 7/12.'
+    },
+    {
+      q: 'Which fraction is GREATER: 3/5 or 5/8?',
+      options: ['3/5 (equals 24/40)', '5/8 (equals 25/40)', 'Both are equal', 'Cannot compare'],
+      correct: 1,
+      why: 'With LCM 40: 3/5 = 24/40 and 5/8 = 25/40, so 5/8 is larger by 1/40.'
+    },
+    {
+      q: 'If you multiply both numerator and denominator of 2/3 by 4, you get:',
+      options: ['6/7', '8/12 (equivalent fraction)', '2/12', '8/3'],
+      correct: 1,
+      why: 'Multiplying top and bottom by the same non-zero number creates an equivalent fraction: 2/3 = 8/12.'
+    }
+  ];
+
+  function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
+  function lcm(a, b) { return (a * b) / gcd(a, b); }
+
+  function renderBars() {
+    const nAEl = document.getElementById('numA');
+    const dAEl = document.getElementById('denA');
+    const nBEl = document.getElementById('numB');
+    const dBEl = document.getElementById('denB');
+
+    let dA = Number(dAEl.value), nA = Math.min(Number(nAEl.value), dA);
+    let dB = Number(dBEl.value), nB = Math.min(Number(nBEl.value), dB);
+    nAEl.max = dA; nAEl.value = nA;
+    nBEl.max = dB; nBEl.value = nB;
+
+    document.getElementById('numAVal').textContent = nA;
+    document.getElementById('denAVal').textContent = dA;
+    document.getElementById('numBVal').textContent = nB;
+    document.getElementById('denBVal').textContent = dB;
+    document.getElementById('fracADisplay').textContent = `${nA}/${dA}`;
+    document.getElementById('fracBDisplay').textContent = `${nB}/${dB}`;
+
+    const common = lcm(dA, dB);
+    const eqA = nA * (common / dA);
+    const eqB = nB * (common / dB);
+
+    const segsA = lcmMode ? common : dA;
+    const fillA = lcmMode ? eqA : nA;
+    const segsB = lcmMode ? common : dB;
+    const fillB = lcmMode ? eqB : nB;
+
+    document.getElementById('barA').innerHTML = Array.from({ length: segsA }, (_, i) =>
+      `<div class="bar-seg ${i < fillA ? 'filled-a' : ''}"></div>`
+    ).join('');
+    document.getElementById('barB').innerHTML = Array.from({ length: segsB }, (_, i) =>
+      `<div class="bar-seg ${i < fillB ? 'filled-b' : ''}"></div>`
+    ).join('');
+
+    const valA = nA / dA, valB = nB / dB;
+    document.getElementById('dotA').style.left = `${(valA * 100).toFixed(1)}%`;
+    document.getElementById('dotB').style.left = `${(valB * 100).toFixed(1)}%`;
+    const cmp = Math.abs(valA - valB) < 1e-9 ? '=' : (valA > valB ? '>' : '<');
+    document.getElementById('compareText').textContent = `Comparison: ${nA}/${dA} ${cmp} ${nB}/${dB}`;
+
+    const sumNum = eqA + eqB;
+    const g = gcd(sumNum, common);
+    const simp = g > 1 ? ` = ${sumNum / g}/${common / g}` : '';
+    document.getElementById('lcmExplanation').innerHTML =
+      `<strong>LCM Common Denominator = ${common}:</strong> ` +
+      `<code>${nA}/${dA} = ${eqA}/${common}</code> and <code>${nB}/${dB} = ${eqB}/${common}</code> · ` +
+      `<strong>Sum:</strong> <code>${eqA}/${common} + ${eqB}/${common} = ${sumNum}/${common}${simp}</code>`;
+  }
+
+  function toggleLcmMode() {
+    lcmMode = !lcmMode;
+    document.getElementById('lcmToggleBtn').textContent = lcmMode
+      ? '✓ Showing Equal LCM Slices (Click for Original)'
+      : '⚡ Slice to Common Denominator (LCM)';
+    renderBars();
+  }
+
+  function renderChallenge() {
+    const ch = CHALLENGES[challengeIdx];
+    document.getElementById('challengeQ').textContent = `Challenge ${challengeIdx + 1}/3: ${ch.q}`;
+    document.getElementById('challengeFeedback').textContent = '';
+    document.getElementById('challengeOpts').innerHTML = ch.options.map((opt, idx) =>
+      `<button class="opt-btn" onclick="pickChallenge(${idx}, this)">${opt}</button>`
+    ).join('');
+  }
+
+  function pickChallenge(idx, btn) {
+    const ch = CHALLENGES[challengeIdx];
+    if (idx === ch.correct) {
+      btn.classList.add('correct');
+      solvedCount = Math.max(solvedCount, challengeIdx + 1);
+      document.getElementById('masteryPill').textContent = `Mastery: ${solvedCount} / 3 Challenges`;
+      document.getElementById('challengeFeedback').style.color = '#4ade80';
+      document.getElementById('challengeFeedback').textContent = `✓ Correct! ${ch.why}`;
+      if (challengeIdx < CHALLENGES.length - 1) {
+        setTimeout(() => { challengeIdx++; renderChallenge(); }, 1300);
+      } else {
+        document.getElementById('challengeFeedback').textContent = `🏆 All 3 Fraction Challenges Mastered! ${ch.why}`;
+        try {
+          window.parent.postMessage({
+            type: 'DEVAM_LAB_PROGRESS',
+            event: 'complete',
+            kind: 'quizzes',
+            subjectId: 'MATH',
+            labId: 'math_fractions',
+            score: 3,
+            total: 3
+          }, '*');
+        } catch (e) {}
+      }
+    } else {
+      btn.classList.add('wrong');
+      document.getElementById('challengeFeedback').style.color = '#fbbf24';
+      document.getElementById('challengeFeedback').textContent = 'Not quite — try toggling the LCM Slicer above to compare equal parts!';
+    }
+  }
+
+  ['numA', 'denA', 'numB', 'denB'].forEach(id => document.getElementById(id).addEventListener('input', renderBars));
+  renderBars();
+  renderChallenge();
+</script>
+</body>
+</html>

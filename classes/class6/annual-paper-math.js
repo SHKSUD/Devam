@@ -400,6 +400,17 @@
         q: 'Arrange the fractions 2/3, 5/6, 1/2, and 7/12 in ascending order (smallest to largest) by converting them to a common denominator.',
         keywords: ['12', '1/2', '7/12', '2/3', '5/6'],
         hint: 'The LCM of denominators 3, 6, 2, 12 is 12. Convert each fraction to /12.',
+        stepCoach: {
+          given: 'Four unlike fractions: 2/3, 5/6, 1/2, 7/12',
+          goal: 'Arrange from smallest to largest (ascending order)',
+          formula: 'Convert to equivalent fractions with Common Denominator = LCM(3, 6, 2, 12)',
+          steps: [
+            { math: 'Find LCM of denominators 3, 6, 2, 12 = 12', why: '12 is divisible by 3, 6, 2, and 12, so every fraction can be sliced into twelfths.', check: { prompt: 'LCM(3, 6, 2, 12) =', answer: '12' } },
+            { math: '2/3 = 8/12,  5/6 = 10/12,  1/2 = 6/12,  7/12 = 7/12', why: 'Multiply numerator & denominator of each fraction by the same factor to get denominator 12.' },
+            { math: 'Compare numerators: 6/12 < 7/12 < 8/12 < 10/12  ⇒  1/2 < 7/12 < 2/3 < 5/6', why: 'When denominators are equal, larger numerator means larger fraction.' }
+          ],
+          trap: 'Always write the FINAL answer using the original fractions (1/2, 7/12, 2/3, 5/6), not just the converted twelfths!'
+        },
         ans: 'LCM of 3, 6, 2, 12 = 12.\n2/3 = 8/12,  5/6 = 10/12,  1/2 = 6/12,  7/12 = 7/12 (1 mark).\nAscending order: 6/12 < 7/12 < 8/12 < 10/12  ⇒  1/2 < 7/12 < 2/3 < 5/6 (1 mark).'
       },
       {
@@ -408,6 +419,17 @@
           q: 'Find the cost of fencing a rectangular garden of length 35 m and breadth 25 m at the rate of ₹18 per metre.',
           keywords: ['120', '2160'],
           hint: 'First find Perimeter = 2 × (L + B) = 2 × (35 + 25), then multiply by ₹18.',
+          stepCoach: {
+            given: 'Length (l) = 35 m, Breadth (b) = 25 m, Rate = ₹18 per metre',
+            goal: 'Total cost of fencing the garden',
+            formula: 'Perimeter = 2 × (l + b)  |  Cost = Perimeter × Rate',
+            steps: [
+              { math: 'l + b = 35 + 25 = 60 m', why: 'Add length and breadth first before doubling.', check: { prompt: '35 + 25 =', answer: '60' } },
+              { math: 'Perimeter = 2 × 60 = 120 m', why: 'Fencing goes along the outer boundary (perimeter), not the inside area.' },
+              { math: 'Cost = 120 × ₹18 = ₹2,160', why: 'Multiply total metres of wire by the rate per metre.' }
+            ],
+            trap: 'Fencing = Perimeter (in m); Tiling/Grass = Area (in sq m). Never confuse the two!'
+          },
           ans: 'Perimeter of garden = 2 × (35 + 25) = 2 × 60 = 120 m (1 mark).\nTotal cost of fencing = 120 × ₹18 = ₹2,160 (1 mark).'
         },
         choiceB: {
@@ -429,6 +451,17 @@
         q: 'Evaluate the following integer expressions:\n(a) (−34) + (−16) + (+50)\n(b) (+28) − (−12) − (+15)',
         keywords: ['0', '25'],
         hint: 'In (a), (−34) + (−16) = −50. In (b), 28 − (−12) = 28 + 12 = 40.',
+        stepCoach: {
+          given: '(a) (−34) + (−16) + (+50)   (b) (+28) − (−12) − (+15)',
+          goal: 'Simplify both integer expressions carefully',
+          formula: '−(−a) = +a  |  Adding two negatives stays negative',
+          steps: [
+            { math: '(a) (−34) + (−16) = −50', why: 'Two moves down on the number line add up: 34 + 16 = 50 below zero.', check: { prompt: '−34 + (−16) =', answer: '-50' } },
+            { math: '(a) (−50) + (+50) = 0', why: 'Additive inverses cancel each other to 0.' },
+            { math: '(b) 28 − (−12) − 15 = 28 + 12 − 15 = 40 − 15 = 25', why: 'Subtracting a negative (−12) is the same as adding +12.' }
+          ],
+          trap: 'Watch out for double minus: 28 − (−12) is 28 + 12 = 40, NOT 28 − 12!'
+        },
         ans: '(a) (−34) + (−16) + 50 = (−50) + 50 = 0 (1 mark).\n(b) 28 − (−12) − 15 = 28 + 12 − 15 = 40 − 15 = 25 (1 mark).'
       },
       {
@@ -456,6 +489,17 @@
         q: 'Meera bought 3 1/2 kg of apples and 2 3/4 kg of oranges. She gave 1 5/8 kg of fruits to her neighbour.\n(i) Find the total weight of fruits Meera bought initially. (1.5)\n(ii) Find the weight of fruits left with her as a mixed fraction. (1.5)',
         keywords: ['25/4', '6 1/4', '37/8', '4 5/8'],
         hint: 'Convert to improper fractions: 3 1/2 = 7/2 = 14/4, and 2 3/4 = 11/4. Then subtract 1 5/8 = 13/8 using LCM 8.',
+        stepCoach: {
+          given: 'Apples = 3 1/2 kg, Oranges = 2 3/4 kg, Given away = 1 5/8 kg',
+          goal: '(i) Total bought   (ii) Weight left as a mixed fraction',
+          formula: 'Mixed → Improper: a b/c = (a×c + b)/c  |  Common Denominator = LCM',
+          steps: [
+            { math: 'Convert to improper: 3 1/2 = 7/2,  2 3/4 = 11/4,  1 5/8 = 13/8', why: 'Improper fractions make addition and subtraction error-free.', check: { prompt: '1 5/8 as improper =', answer: '13/8' } },
+            { math: '(i) Total = 7/2 + 11/4 = 14/4 + 11/4 = 25/4 kg = 6 1/4 kg', why: 'LCM(2, 4) = 4, so multiply 7/2 by 2/2 to get 14/4.' },
+            { math: '(ii) Left = 25/4 − 13/8 = 50/8 − 13/8 = 37/8 kg = 4 5/8 kg', why: 'LCM(4, 8) = 8, so 25/4 = 50/8; divide 37 ÷ 8 = 4 remainder 5.' }
+          ],
+          trap: 'Never add or subtract denominators! Always convert to a common denominator first.'
+        },
         ans: '(i) Total bought = 3 1/2 + 2 3/4 = 7/2 + 11/4 = (14 + 11)/4 = 25/4 kg = 6 1/4 kg (1.5 marks).\n(ii) Fruits left = 25/4 − 1 5/8 = 50/8 − 13/8 = 37/8 kg = 4 5/8 kg (1.5 marks).'
       },
       {
@@ -487,6 +531,17 @@
         q: 'A wire of total length 60 cm is first bent to form a regular pentagon, and then straightened and re-bent to form a rectangle of length 18 cm.\n(i) Find the side length of the regular pentagon. (1)\n(ii) Find the breadth and area of the rectangle. (2)',
         keywords: ['12', '216'],
         hint: 'A pentagon has 5 equal sides (60 ÷ 5). For the rectangle, 2(18 + B) = 60 → 18 + B = 30.',
+        stepCoach: {
+          given: 'Wire length (Perimeter) = 60 cm, Pentagon sides = 5, Rectangle length = 18 cm',
+          goal: '(i) Pentagon side   (ii) Rectangle breadth & area',
+          formula: 'Regular Pentagon P = 5 × side  |  Rectangle P = 2 × (l + b)  |  Area = l × b',
+          steps: [
+            { math: '(i) Side of regular pentagon = 60 ÷ 5 = 12 cm', why: 'The same 60 cm wire forms all 5 equal sides of the pentagon.', check: { prompt: '60 ÷ 5 =', answer: '12' } },
+            { math: '(ii) 2 × (18 + b) = 60  ⇒  18 + b = 30  ⇒  b = 12 cm', why: 'Divide perimeter by 2 to get (l + b), then subtract l = 18.' },
+            { math: 'Area of rectangle = 18 × 12 = 216 sq cm', why: 'Multiply length by the breadth you just found.' }
+          ],
+          trap: 'When a wire is re-bent, its PERIMETER stays 60 cm—its Area changes!'
+        },
         ans: '(i) Side of regular pentagon = 60 ÷ 5 = 12 cm (1 mark).\n(ii) For rectangle: 2 × (18 + Breadth) = 60 ⇒ 18 + Breadth = 30 ⇒ Breadth = 12 cm (1 mark).\nArea of rectangle = 18 cm × 12 cm = 216 sq cm (1 mark).'
       },
       {
@@ -495,6 +550,17 @@
           q: 'In Leh (Ladakh), the temperature at 2:00 PM was +5 °C. By midnight, it dropped by 9 °C, and by 6:00 AM the next morning it dropped by another 4 °C. At noon, it rose by 6 °C. Find the temperature at midnight, 6:00 AM, and noon.',
           keywords: ['-4', '-8', '-2'],
           hint: 'Start at +5: Midnight = 5 − 9; 6:00 AM = (−4) − 4; Noon = (−8) + 6.',
+          stepCoach: {
+            given: '2:00 PM = +5°C; drop 9°C → midnight; drop 4°C → 6 AM; rise 6°C → noon',
+            goal: 'Temperatures at midnight, 6:00 AM, and noon',
+            formula: 'Drop = Subtract (−)  |  Rise = Add (+)',
+            steps: [
+              { math: 'Midnight = (+5) − 9 = −4 °C', why: 'Dropping 9°C from +5°C crosses 0°C and goes 4°C below zero.', check: { prompt: '5 − 9 =', answer: '-4' } },
+              { math: '6:00 AM = (−4) − 4 = −8 °C', why: 'Dropping 4°C more goes further below zero.' },
+              { math: 'Noon = (−8) + 6 = −2 °C', why: 'Rising 6°C from −8°C moves up toward 0°C, stopping at −2°C.' }
+            ],
+            trap: 'Do not drop the minus sign! −8 + 6 is −2°C, not +2°C.'
+          },
           ans: '• Temperature at midnight = (+5) − 9 = −4 °C (1 mark).\n• Temperature at 6:00 AM = (−4) − 4 = −8 °C (1 mark).\n• Temperature at noon = (−8) + 6 = −2 °C (1 mark).'
         },
         choiceB: {
@@ -530,6 +596,17 @@
         q: 'An L-shaped community hall can be split into two rectangles: Rectangle A of dimensions 12 m × 4 m and Rectangle B of dimensions 8 m × 5 m.\n(i) Calculate the area of Rectangle A and Rectangle B separately, and find the total floor area of the hall. (2)\n(ii) What will be the total cost of polishing the floor at ₹45 per sq m? (1.5)\n(iii) Give an example of two different rectangles that have the same area of 36 sq m but different perimeters. (1.5)',
         keywords: ['48', '40', '88', '3960', '36'],
         hint: 'Area A = 12×4 = 48 sq m; Area B = 8×5 = 40 sq m; Total = 88 sq m. Multiply 88 by ₹45.',
+        stepCoach: {
+          given: 'Rect A: 12 m × 4 m; Rect B: 8 m × 5 m; Polishing rate = ₹45 / sq m',
+          goal: '(i) Total area   (ii) Polishing cost   (iii) Two 36 sq m rectangles with different perimeters',
+          formula: 'Area = l × b  |  Cost = Area × Rate',
+          steps: [
+            { math: 'Area A = 12 × 4 = 48 sq m;  Area B = 8 × 5 = 40 sq m;  Total = 48 + 40 = 88 sq m', why: 'Split L-shape into non-overlapping rectangles and add their areas.', check: { prompt: 'Total Area (sq m) =', answer: '88' } },
+            { math: 'Polishing Cost = 88 × ₹45 = ₹3,960', why: 'Polishing covers the surface area, so multiply total sq m by ₹45.' },
+            { math: 'Rect 1 (9 m × 4 m): Area = 36, P = 26 m  |  Rect 2 (12 m × 3 m): Area = 36, P = 30 m', why: 'Factor pairs of 36 give rectangles with equal area but different perimeters.' }
+          ],
+          trap: 'Area uses square units (sq m or m²), while Perimeter uses metres (m).'
+        },
         ans: '(i) Area of A = 12 × 4 = 48 sq m. Area of B = 8 × 5 = 40 sq m. Total Area = 48 + 40 = 88 sq m (2 marks).\n(ii) Cost of polishing = 88 × ₹45 = ₹3,960 (1.5 marks).\n(iii) Rectangle 1 (9 m × 4 m): Area = 36 sq m, Perimeter = 2(9+4) = 26 m.\n      Rectangle 2 (12 m × 3 m): Area = 36 sq m, Perimeter = 2(12+3) = 30 m (1.5 marks).'
       },
       {
@@ -594,6 +671,17 @@
         q: '(i) Find the area of Rectangle A. [1]\n(ii) Find the area of Rectangle B. [1]\n(iii) (A) Find the total area of the L-shaped courtyard and the total cost of tiling it at ₹45 per sq m. [2]\n      OR\n      (B) If the courtyard is fenced along its outer boundary of perimeter 42 m at ₹60 per metre, find the fencing cost. [2]',
         keywords: ['48', '40', '88', '3960', '2520'],
         hint: 'Area of Rectangle = Length × Breadth. Total Area = 48 + 40 = 88 sq m.',
+        stepCoach: {
+          given: 'Rect A = 12 m × 4 m; Rect B = 8 m × 5 m; Tiling = ₹45/sq m; Perimeter = 42 m; Fencing = ₹60/m',
+          goal: '(i) Area A  (ii) Area B  (iii) Total area & tiling cost OR fencing cost',
+          formula: 'Area = l × b  |  Tiling Cost = Total Area × ₹45  |  Fencing Cost = Perimeter × ₹60',
+          steps: [
+            { math: '(i) Area A = 12 × 4 = 48 sq m;  (ii) Area B = 8 × 5 = 40 sq m', why: 'Compute each rectangle’s area separately.', check: { prompt: 'Area A + Area B =', answer: '88' } },
+            { math: '(iii-A) Total Area = 88 sq m  ⇒  Tiling Cost = 88 × ₹45 = ₹3,960', why: 'Each 1 m × 1 m tile covers 1 sq m, so 88 tiles are needed.' },
+            { math: '(iii-B) Fencing Cost = 42 × ₹60 = ₹2,520', why: 'Use the outer perimeter (42 m) when calculating fencing cost.' }
+          ],
+          trap: 'Attempt only ONE option in (iii): either (A) Tiling OR (B) Fencing.'
+        },
         ans: '(i) Area A = 12 × 4 = 48 sq m (1 mark).\n(ii) Area B = 8 × 5 = 40 sq m (1 mark).\n(iii) (A) Total area = 88 sq m; Cost = 88 × ₹45 = ₹3,960 (2 marks).\n      OR (B) Fencing cost = 42 × ₹60 = ₹2,520 (2 marks).'
       }
     ]

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Integers Number-Line Elevator — Class 6 Maths Ch 10</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --border: rgba(148, 163, 184, 0.22);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --ok: #22c55e;
+    --neg: #f97316;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 18px;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .kicker { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); font-weight: 700; }
+  h1 { margin: 2px 0 0; font-size: 20px; }
+  .pill {
+    padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35); color: var(--accent);
+  }
+  .layout { display: grid; grid-template-columns: 200px 1fr; gap: 14px; }
+  @media (max-width: 640px) { .layout { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+  .shaft {
+    background: rgba(15, 23, 42, 0.78);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .floor {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    background: rgba(255,255,255,0.02);
+  }
+  .floor.zero { border: 1px dashed rgba(248, 250, 252, 0.4); color: #fff; }
+  .floor.active { background: var(--accent); color: #082f49; font-weight: 800; }
+  .floor.start-mark:not(.active) { border: 1px solid var(--neg); color: #fdba74; }
+  .eq-banner {
+    font-size: 24px;
+    font-weight: 800;
+    padding: 14px;
+    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.68);
+    border: 1px solid var(--border);
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  .btn-grid { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+  .btn {
+    padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border);
+    background: rgba(255,255,255,0.06); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .btn.up { border-color: rgba(34, 197, 94, 0.45); color: #86efac; }
+  .btn.down { border-color: rgba(249, 115, 22, 0.45); color: #fdba74; }
+  .btn.reset { background: var(--accent); color: #082f49; border-color: transparent; }
+  .challenge-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .opt-btn {
+    padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+    background: rgba(15, 23, 42, 0.65); color: var(--text); font-size: 14px; font-weight: 600; cursor: pointer; text-align: left;
+  }
+  .opt-btn.correct { border-color: var(--ok); background: rgba(34, 197, 94, 0.18); }
+  .opt-btn.wrong { border-color: #ef4444; background: rgba(239, 68, 68, 0.18); }
+  .feedback { margin-top: 10px; font-size: 13px; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div>
+      <div class="kicker">Ganita Prakash · Ch 10 · The Other Side of Zero</div>
+      <h1>Integers Number-Line Elevator</h1>
+    </div>
+    <span class="pill" id="masteryPill">Mastery: 0 / 3 Challenges</span>
+  </div>
+
+  <div class="layout">
+    <div class="shaft" id="shaft"></div>
+    <div>
+      <div class="card">
+        <div class="eq-banner" id="eqBanner">0 + 0 = 0</div>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:8px;" id="storyText">
+          Start at Ground Floor (0). Press + buttons to go UP above ground, or − buttons to descend into basement floors!
+        </div>
+        <div class="btn-grid">
+          <button class="btn up" onclick="moveFloor(1)">+1 Up</button>
+          <button class="btn up" onclick="moveFloor(3)">+3 Up</button>
+          <button class="btn up" onclick="moveFloor(5)">+5 Up</button>
+          <button class="btn down" onclick="moveFloor(-1)">−1 Down</button>
+          <button class="btn down" onclick="moveFloor(-3)">−3 Down</button>
+          <button class="btn down" onclick="moveFloor(-5)">−5 Down</button>
+          <button class="btn reset" onclick="resetElevator()">↺ Reset to 0</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="kicker">Mastery Check · Earns Study Streak</div>
+        <h3 style="margin:4px 0 8px;" id="challengeQ"></h3>
+        <div class="challenge-opts" id="challengeOpts"></div>
+        <div class="feedback" id="challengeFeedback"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let startFloor = 0;
+  let currentFloor = 0;
+  let challengeIdx = 0;
+  let solvedCount = 0;
+
+  const CHALLENGES = [
+    {
+      q: 'An elevator starts at Floor −4 (4th basement) and moves +7 floors UP. Which floor does it reach?',
+      options: ['−11', '+3', '−3', '+11'],
+      correct: 1,
+      why: 'Moving +7 from −4 crosses 0 after 4 steps, then goes 3 steps above ground: −4 + 7 = +3.'
+    },
+    {
+      q: 'Leh’s morning temperature was −6°C and dropped by another 5°C at midnight. What is the new temperature?',
+      options: ['−1°C', '+1°C', '−11°C', '−12°C'],
+      correct: 2,
+      why: 'Dropping 5°C from −6°C moves 5 steps further below zero: −6 + (−5) = −11°C.'
+    },
+    {
+      q: 'What is the additive inverse of −8, and what do (−8) + (+8) equal?',
+      options: ['+8, sum = 0', '−8, sum = −16', '0, sum = −8', '+1, sum = −7'],
+      correct: 0,
+      why: 'Going down 8 floors and then up 8 floors brings you right back to Ground Floor (0)!'
+    }
+  ];
+
+  function renderShaft() {
+    const shaft = document.getElementById('shaft');
+    const rows = [];
+    for (let f = 8; f >= -8; f--) {
+      const cls = ['floor'];
+      if (f === 0) cls.push('zero');
+      if (f === currentFloor) cls.push('active');
+      if (f === startFloor) cls.push('start-mark');
+      const label = f === 0 ? '0 · Ground' : (f > 0 ? `+${f}` : `${f}`);
+      const badge = f === currentFloor ? '🛗 You' : (f < 0 ? 'Basement' : (f > 0 ? 'Sky' : 'Zero'));
+      rows.push(`<div class="${cls.join(' ')}"><span>${label}</span><span>${badge}</span></div>`);
+    }
+    shaft.innerHTML = rows.join('');
+
+    const delta = currentFloor - startFloor;
+    const signDelta = delta >= 0 ? `+ ${delta}` : `− ${Math.abs(delta)}`;
+    document.getElementById('eqBanner').textContent = `${startFloor} ${signDelta} = ${currentFloor}`;
+    document.getElementById('storyText').textContent =
+      currentFloor === 0
+        ? 'You are at Zero (Ground Floor). Positive integers lie above; negative integers lie below.'
+        : currentFloor > 0
+          ? `You are ${currentFloor} floor${currentFloor === 1 ? '' : 's'} ABOVE zero.`
+          : `You are ${Math.abs(currentFloor)} floor${Math.abs(currentFloor) === 1 ? '' : 's'} BELOW zero (negative).`;
+  }
+
+  function moveFloor(step) {
+    startFloor = currentFloor;
+    currentFloor = Math.max(-8, Math.min(8, currentFloor + step));
+    renderShaft();
+  }
+
+  function resetElevator() {
+    startFloor = 0;
+    currentFloor = 0;
+    renderShaft();
+  }
+
+  function renderChallenge() {
+    const ch = CHALLENGES[challengeIdx];
+    document.getElementById('challengeQ').textContent = `Challenge ${challengeIdx + 1}/3: ${ch.q}`;
+    document.getElementById('challengeFeedback').textContent = '';
+    document.getElementById('challengeOpts').innerHTML = ch.options.map((opt, idx) =>
+      `<button class="opt-btn" onclick="pickChallenge(${idx}, this)">${opt}</button>`
+    ).join('');
+  }
+
+  function pickChallenge(idx, btn) {
+    const ch = CHALLENGES[challengeIdx];
+    if (idx === ch.correct) {
+      btn.classList.add('correct');
+      solvedCount = Math.max(solvedCount, challengeIdx + 1);
+      document.getElementById('masteryPill').textContent = `Mastery: ${solvedCount} / 3 Challenges`;
+      document.getElementById('challengeFeedback').style.color = '#4ade80';
+      document.getElementById('challengeFeedback').textContent = `✓ Correct! ${ch.why}`;
+      if (challengeIdx < CHALLENGES.length - 1) {
+        setTimeout(() => { challengeIdx++; renderChallenge(); }, 1300);
+      } else {
+        document.getElementById('challengeFeedback').textContent = `🏆 All 3 Integer Challenges Mastered! ${ch.why}`;
+        try {
+          window.parent.postMessage({
+            type: 'DEVAM_LAB_PROGRESS',
+            event: 'complete',
+            kind: 'quizzes',
+            subjectId: 'MATH',
+            labId: 'math_integers',
+            score: 3,
+            total: 3
+          }, '*');
+        } catch (e) {}
+      }
+    } else {
+      btn.classList.add('wrong');
+      document.getElementById('challengeFeedback').style.color = '#fbbf24';
+      document.getElementById('challengeFeedback').textContent = 'Not quite — try stepping on the elevator on the left!';
+    }
+  }
+
+  renderShaft();
+  renderChallenge();
+</script>
+</body>
+</html>

@@ -235,6 +235,8 @@
   const webapps = [
     {
       id: 'math_datahandling',
+      subjectId: 'MATH',
+      chapterNum: 4,
       title: 'Data Handling Interactive Sandbox',
       subject: 'Mathematics',
       path: 'WEBAPPS/GANITAPRAKAASH_MATH/index_datahandling_ch04.html',
@@ -242,10 +244,30 @@
     },
     {
       id: 'math_numbers',
+      subjectId: 'MATH',
+      chapterNum: 3,
       title: '50-Question Master Number Play Challenge',
       subject: 'Mathematics',
       path: 'WEBAPPS/GANITAPRAKAASH_MATH/mathquiz_numbers.html',
       description: 'Prime numbers, factors, divisibility tests, and integer rules.'
+    },
+    {
+      id: 'math_fractions',
+      subjectId: 'MATH',
+      chapterNum: 7,
+      title: 'Fractions Visual Slicer & LCM Lab',
+      subject: 'Mathematics',
+      path: 'WEBAPPS/GANITAPRAKAASH_MATH/fractions_slicer.html',
+      description: 'Interactive fraction bars, number line, and LCM common-denominator visualiser (Ch 7).'
+    },
+    {
+      id: 'math_integers',
+      subjectId: 'MATH',
+      chapterNum: 10,
+      title: 'Integers Number-Line Elevator',
+      subject: 'Mathematics',
+      path: 'WEBAPPS/GANITAPRAKAASH_MATH/integers_elevator.html',
+      description: 'Skyscraper & basement integer jump lab for positive/negative operations (Ch 10).'
     },
     {
       id: 'ncert_sandbox',
