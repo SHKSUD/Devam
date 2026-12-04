@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Prime Sieve & Factor Tree Lab — Class 6 Maths Ch 5</title>
+<style>
+  :root { --bg: #0f172a; --card: #1e293b; --border: rgba(148,163,184,0.24); --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --ok: #22c55e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); padding: 18px; line-height: 1.5; }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .kicker { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); font-weight: 700; }
+  h1 { margin: 2px 0 0; font-size: 20px; }
+  .pill { padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.35); color: var(--accent); }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .btn { padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border); background: rgba(255,255,255,0.06); color: var(--text); font-size: 12.5px; font-weight: 600; cursor: pointer; }
+  .btn.active, .btn.primary { background: var(--accent); color: #082f49; border-color: transparent; }
+  .sieve-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; }
+  .num-cell { padding: 8px 4px; text-align: center; border-radius: 8px; font-weight: 700; font-size: 13px; background: rgba(15,23,42,0.65); border: 1px solid var(--border); }
+  .num-cell.crossed { opacity: 0.25; text-decoration: line-through; }
+  .num-cell.prime { background: rgba(34,197,94,0.22); border-color: #22c55e; color: #86efac; }
+  .tree-box { padding: 12px 14px; border-radius: 10px; background: rgba(15,23,42,0.7); border: 1px solid var(--border); font-size: 14px; margin-top: 10px; }
+  .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .opt-btn { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: rgba(15,23,42,0.65); color: var(--text); font-size: 13.5px; font-weight: 600; cursor: pointer; }
+  .opt-btn.correct { border-color: var(--ok); background: rgba(34,197,94,0.18); }
+  .opt-btn.wrong { border-color: #ef4444; background: rgba(239,68,68,0.18); }
+  .feedback { margin-top: 10px; font-size: 13px; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div>
+      <div class="kicker">Ganita Prakash · Ch 5 · Prime Time Sandbox</div>
+      <h1>Sieve of Eratosthenes &amp; Prime Factorisation Lab</h1>
+    </div>
+    <span class="pill" id="masteryPill">Mastery: 0 / 3 Challenges</span>
+  </div>
+
+  <div class="card">
+    <div style="font-size:13px;color:var(--muted);margin-bottom:8px;">Tap each prime button below to cross out its multiples (1–50) and reveal the 15 prime numbers!</div>
+    <div class="controls">
+      <button class="btn" id="s2" onclick="toggleSieve(2)">Cross Multiples of 2</button>
+      <button class="btn" id="s3" onclick="toggleSieve(3)">Cross Multiples of 3</button>
+      <button class="btn" id="s5" onclick="toggleSieve(5)">Cross Multiples of 5</button>
+      <button class="btn" id="s7" onclick="toggleSieve(7)">Cross Multiples of 7</button>
+      <button class="btn" onclick="resetSieve()">↺ Reset</button>
+    </div>
+    <div class="sieve-grid" id="sieveGrid"></div>
+
+    <div style="margin-top:14px;">
+      <div class="kicker">Instant Prime Factor Tree</div>
+      <div class="controls" style="margin-top:6px;">
+        <button class="btn" onclick="showTree(36)">Factorise 36</button>
+        <button class="btn" onclick="showTree(72)">Factorise 72</button>
+        <button class="btn" onclick="showTree(144)">Factorise 144</button>
+        <button class="btn" onclick="showTree(150)">Factorise 150</button>
+      </div>
+      <div class="tree-box" id="treeBox">Tap a number above to see its prime factorisation!</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="kicker">Mastery Check · Earns Study Streak</div>
+    <h3 style="margin:4px 0 8px;" id="challengeQ"></h3>
+    <div class="opts" id="challengeOpts"></div>
+    <div class="feedback" id="challengeFeedback"></div>
+  </div>
+</div>
+
+<script>
+  const activeSieve = new Set();
+  let cIdx = 0, solved = 0;
+
+  const CHALLENGES = [
+    { q: 'Challenge 1/3: Which number is the ONLY even prime number?', options: ['0', '1', '2', '4'], correct: 2, why: '2 has exactly two factors (1 and 2); every larger even number is divisible by 2.' },
+    { q: 'Challenge 2/3: What is the prime factorisation of 72?', options: ['2 × 3 × 12', '2 × 2 × 2 × 3 × 3 (2³ × 3²)', '8 × 9', '2 × 3 × 3 × 4'], correct: 1, why: '72 = 8 × 9 = (2×2×2) × (3×3) = 2³ × 3².' },
+    { q: 'Challenge 3/3: Two numbers whose ONLY common factor is 1 (like 15 and 28) are called:', options: ['Composite numbers', 'Co-prime numbers', 'Twin primes', 'Even numbers'], correct: 1, why: 'HCF(15, 28) = 1, so 15 and 28 are co-prime.' }
+  ];
+
+  function toggleSieve(p) {
+    if (activeSieve.has(p)) activeSieve.delete(p); else activeSieve.add(p);
+    document.getElementById('s' + p).classList.toggle('active', activeSieve.has(p));
+    renderSieve();
+  }
+  function resetSieve() { activeSieve.clear(); [2,3,5,7].forEach(p => document.getElementById('s' + p).classList.remove('active')); renderSieve(); }
+
+  function renderSieve() {
+    const allFour = activeSieve.size === 4;
+    const out = [];
+    for (let i = 1; i <= 50; i++) {
+      let crossed = i === 1;
+      for (const p of activeSieve) { if (i > p && i % p === 0) crossed = true; }
+      const cls = ['num-cell'];
+      if (crossed) cls.push('crossed');
+      else if (allFour) cls.push('prime');
+      out.push(`<div class="${cls.join(' ')}">${i}</div>`);
+    }
+    document.getElementById('sieveGrid').innerHTML = out.join('');
+  }
+
+  function showTree(num) {
+    let rem = num;
+    const factors = [];
+    const steps = [];
+    let d = 2;
+    while (rem > 1) {
+      if (rem % d === 0) { steps.push(`${rem} = ${d} × ${rem / d}`); factors.push(d); rem /= d; }
+      else d++;
+    }
+    document.getElementById('treeBox').innerHTML =
+      `<strong>${num}</strong> → ${steps.join(' → ')}<br><strong>Prime Factorisation:</strong> <code>${num} = ${factors.join(' × ')}</code>`;
+  }
+
+  function renderChallenge() {
+    const ch = CHALLENGES[cIdx];
+    document.getElementById('challengeQ').textContent = ch.q;
+    document.getElementById('challengeFeedback').textContent = '';
+    document.getElementById('challengeOpts').innerHTML = ch.options.map((o, i) => `<button class="opt-btn" onclick="pick(${i},this)">${o}</button>`).join('');
+  }
+
+  function pick(i, btn) {
+    const ch = CHALLENGES[cIdx], fb = document.getElementById('challengeFeedback');
+    if (i === ch.correct) {
+      btn.classList.add('correct');
+      solved = Math.max(solved, cIdx + 1);
+      document.getElementById('masteryPill').textContent = `Mastery: ${solved} / 3 Challenges`;
+      fb.style.color = '#4ade80';
+      if (cIdx < CHALLENGES.length - 1) { fb.textContent = `✓ ${ch.why}`; setTimeout(() => { cIdx++; renderChallenge(); }, 1200); }
+      else {
+        fb.textContent = `🏆 All 3 Prime Time Challenges Mastered! ${ch.why}`;
+        try { window.parent.postMessage({ type: 'DEVAM_LAB_PROGRESS', event: 'complete', kind: 'quizzes', subjectId: 'MATH', labId: 'math_primes', score: 3, total: 3 }, '*'); } catch (e) {}
+      }
+    } else { btn.classList.add('wrong'); fb.style.color = '#fbbf24'; fb.textContent = 'Not quite — use the sieve or factor tree above!'; }
+  }
+
+  renderSieve(); showTree(72); renderChallenge();
+</script>
+</body>
+</html>

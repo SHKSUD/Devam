@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dot-Pattern & Sequence Visualizer — Class 6 Maths Ch 1</title>
+<style>
+  :root {
+    --bg: #0f172a; --card: #1e293b; --border: rgba(148,163,184,0.24);
+    --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --ok: #22c55e;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); padding: 18px; line-height: 1.5; }
+  .wrap { max-width: 840px; margin: 0 auto; }
+  .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .kicker { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); font-weight: 700; }
+  h1 { margin: 2px 0 0; font-size: 20px; }
+  .pill { padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.35); color: var(--accent); }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
+  .btn { padding: 7px 13px; border-radius: 999px; border: 1px solid var(--border); background: rgba(255,255,255,0.06); color: var(--text); font-size: 12.5px; font-weight: 600; cursor: pointer; }
+  .btn.active, .btn.primary { background: var(--accent); color: #082f49; border-color: transparent; }
+  .stage { background: rgba(15,23,42,0.72); border: 1px solid var(--border); border-radius: 12px; padding: 18px; text-align: center; min-height: 190px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+  .dot-grid { display: inline-grid; gap: 6px; }
+  .dot { width: 22px; height: 22px; border-radius: 50%; display: inline-block; }
+  .formula-bar { font-size: 15px; font-weight: 700; color: #e2e8f0; background: rgba(56,189,248,0.12); padding: 8px 14px; border-radius: 10px; }
+  .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-top: 10px; }
+  .opt-btn { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: rgba(15,23,42,0.65); color: var(--text); font-size: 13.5px; font-weight: 600; cursor: pointer; }
+  .opt-btn.correct { border-color: var(--ok); background: rgba(34,197,94,0.18); }
+  .opt-btn.wrong { border-color: #ef4444; background: rgba(239,68,68,0.18); }
+  .feedback { margin-top: 10px; font-size: 13px; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div>
+      <div class="kicker">Ganita Prakash · Ch 1 · Patterns in Mathematics</div>
+      <h1>Dot-Pattern &amp; Sequence Visualizer</h1>
+    </div>
+    <span class="pill" id="masteryPill">Mastery: 0 / 3 Challenges</span>
+  </div>
+
+  <div class="card">
+    <div class="controls">
+      <button class="btn active" id="mSquare" onclick="setPattern('square')">Square Numbers (Odd Sums)</button>
+      <button class="btn" id="mTri" onclick="setPattern('tri')">Triangular Numbers</button>
+      <button class="btn" id="mVira" onclick="setPattern('vira')">Virahānka (Fibonacci)</button>
+      <span style="margin-left:auto;font-size:13px;color:var(--muted);">n = <strong id="nVal">4</strong></span>
+      <input type="range" id="nSlider" min="1" max="7" value="4" style="accent-color:#38bdf8;" />
+    </div>
+    <div class="stage" id="patternStage"></div>
+  </div>
+
+  <div class="card">
+    <div class="kicker">Mastery Check · Earns Study Streak</div>
+    <h3 style="margin:4px 0 8px;" id="challengeQ"></h3>
+    <div class="opts" id="challengeOpts"></div>
+    <div class="feedback" id="challengeFeedback"></div>
+  </div>
+</div>
+
+<script>
+  const COLORS = ['#38bdf8', '#22c55e', '#f59e0b', '#a855f7', '#ec4899', '#14b8a6', '#f97316'];
+  let mode = 'square', n = 4, cIdx = 0, solved = 0;
+
+  const CHALLENGES = [
+    { q: 'Challenge 1/3: What is the sum of the first 6 odd numbers (1 + 3 + 5 + 7 + 9 + 11)?', options: ['30', '36 (6²)', '42', '49'], correct: 1, why: 'The sum of the first n odd numbers always forms an n × n square: 6 × 6 = 36.' },
+    { q: 'Challenge 2/3: What is the 6th Triangular Number (1, 3, 6, 10, 15, ...)?', options: ['18', '20', '21', '25'], correct: 2, why: 'Add 6 to the 5th triangular number: 15 + 6 = 21.' },
+    { q: 'Challenge 3/3: In the Virahānka sequence (1, 2, 3, 5, 8, 13, ...), what comes next?', options: ['18', '20', '21', '24'], correct: 2, why: 'Each term is the sum of the previous two: 8 + 13 = 21.' }
+  ];
+
+  function setPattern(m) {
+    mode = m;
+    ['square', 'tri', 'vira'].forEach(k => document.getElementById(k === 'square' ? 'mSquare' : k === 'tri' ? 'mTri' : 'mVira').classList.toggle('active', k === m));
+    render();
+  }
+
+  function render() {
+    document.getElementById('nVal').textContent = n;
+    const stage = document.getElementById('patternStage');
+    if (mode === 'square') {
+      const dots = [];
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          const layer = Math.max(r, c);
+          dots.push(`<span class="dot" style="background:${COLORS[layer % COLORS.length]};"></span>`);
+        }
+      }
+      const odds = Array.from({ length: n }, (_, i) => 2 * i + 1).join(' + ');
+      stage.innerHTML = `<div class="dot-grid" style="grid-template-columns:repeat(${n},22px);">${dots.join('')}</div>` +
+        `<div class="formula-bar">${odds} = ${n} × ${n} = ${n * n}</div>`;
+    } else if (mode === 'tri') {
+      const rows = [];
+      for (let r = 1; r <= n; r++) {
+        const rowDots = Array.from({ length: r }, () => `<span class="dot" style="background:${COLORS[(r - 1) % COLORS.length]};margin:0 3px;"></span>`).join('');
+        rows.push(`<div>${rowDots}</div>`);
+      }
+      const sum = (n * (n + 1)) / 2;
+      const expr = Array.from({ length: n }, (_, i) => i + 1).join(' + ');
+      stage.innerHTML = `<div>${rows.join('')}</div><div class="formula-bar">${expr} = ${sum}</div>`;
+    } else {
+      const seq = [1, 2];
+      while (seq.length < n + 2) seq.push(seq[seq.length - 1] + seq[seq.length - 2]);
+      const shown = seq.slice(0, n + 1);
+      stage.innerHTML = `<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">` +
+        shown.map((v, i) => `<span style="padding:10px 14px;border-radius:10px;background:${COLORS[i % COLORS.length]}33;border:1px solid ${COLORS[i % COLORS.length]};font-weight:800;font-size:18px;">${v}</span>`).join('') +
+        `</div><div class="formula-bar">Rule: Each term = sum of previous two (${shown[shown.length - 2]} + ${shown[shown.length - 1]} = ${shown[shown.length - 2] + shown[shown.length - 1]})</div>`;
+    }
+  }
+
+  function renderChallenge() {
+    const ch = CHALLENGES[cIdx];
+    document.getElementById('challengeQ').textContent = ch.q;
+    document.getElementById('challengeFeedback').textContent = '';
+    document.getElementById('challengeOpts').innerHTML = ch.options.map((o, i) => `<button class="opt-btn" onclick="pick(${i},this)">${o}</button>`).join('');
+  }
+
+  function pick(i, btn) {
+    const ch = CHALLENGES[cIdx], fb = document.getElementById('challengeFeedback');
+    if (i === ch.correct) {
+      btn.classList.add('correct');
+      solved = Math.max(solved, cIdx + 1);
+      document.getElementById('masteryPill').textContent = `Mastery: ${solved} / 3 Challenges`;
+      fb.style.color = '#4ade80';
+      if (cIdx < CHALLENGES.length - 1) { fb.textContent = `✓ ${ch.why}`; setTimeout(() => { cIdx++; renderChallenge(); }, 1200); }
+      else {
+        fb.textContent = `🏆 All 3 Pattern Challenges Mastered! ${ch.why}`;
+        try { window.parent.postMessage({ type: 'DEVAM_LAB_PROGRESS', event: 'complete', kind: 'quizzes', subjectId: 'MATH', labId: 'math_patterns', score: 3, total: 3 }, '*'); } catch (e) {}
+      }
+    } else { btn.classList.add('wrong'); fb.style.color = '#fbbf24'; fb.textContent = 'Not quite — slide n above to see the pattern!'; }
+  }
+
+  document.getElementById('nSlider').addEventListener('input', (e) => { n = Number(e.target.value); render(); });
+  render(); renderChallenge();
+</script>
+</body>
+</html>

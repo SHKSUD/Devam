@@ -234,6 +234,15 @@
   // Interactive Webapps Database
   const webapps = [
     {
+      id: 'math_patterns',
+      subjectId: 'MATH',
+      chapterNum: 1,
+      title: 'Dot-Pattern & Sequence Visualizer',
+      subject: 'Mathematics',
+      path: 'WEBAPPS/GANITAPRAKAASH_MATH/patterns_visualizer.html',
+      description: 'Stack odd numbers into squares, build triangular numbers, and explore Virahānka sequences (Ch 1).'
+    },
+    {
       id: 'math_angles',
       subjectId: 'MATH',
       chapterNum: 2,
@@ -261,6 +270,15 @@
       description: 'Frequency tables, tally marks, bar charts, and data interpretation simulator.'
     },
     {
+      id: 'math_primes',
+      subjectId: 'MATH',
+      chapterNum: 5,
+      title: 'Prime Sieve & Factor Tree Lab',
+      subject: 'Mathematics',
+      path: 'WEBAPPS/GANITAPRAKAASH_MATH/prime_sieve_tree.html',
+      description: 'Interactive Sieve of Eratosthenes (1–50) and live prime factorisation builder (Ch 5).'
+    },
+    {
       id: 'math_perimeter_area',
       subjectId: 'MATH',
       chapterNum: 6,
@@ -279,6 +297,15 @@
       description: 'Interactive fraction bars, number line, and LCM common-denominator visualiser (Ch 7).'
     },
     {
+      id: 'math_constructions',
+      subjectId: 'MATH',
+      chapterNum: 8,
+      title: 'Virtual Compass & Constructions Studio',
+      subject: 'Mathematics',
+      path: 'WEBAPPS/GANITAPRAKAASH_MATH/constructions_compass.html',
+      description: 'Step-by-step ruler & compass square construction with 90° corners and arcs (Ch 8).'
+    },
+    {
       id: 'math_symmetry',
       subjectId: 'MATH',
       chapterNum: 9,
@@ -295,6 +322,33 @@
       subject: 'Mathematics',
       path: 'WEBAPPS/GANITAPRAKAASH_MATH/integers_elevator.html',
       description: 'Skyscraper & basement integer jump lab for positive/negative operations (Ch 10).'
+    },
+    {
+      id: 'sci_food_test',
+      subjectId: 'SCIENCE',
+      chapterNum: 3,
+      title: 'Food Nutrient Test Bench',
+      subject: 'Science',
+      path: 'WEBAPPS/CURIOSITY_SCIENCE/food_test_lab.html',
+      description: 'Run Iodine (Starch), CuSO₄ + NaOH (Protein) & Paper Rub (Fat) tests on foods (Ch 3).'
+    },
+    {
+      id: 'sci_magnets',
+      subjectId: 'SCIENCE',
+      chapterNum: 4,
+      title: 'Magnetic Poles & Repulsion Test Lab',
+      subject: 'Science',
+      path: 'WEBAPPS/CURIOSITY_SCIENCE/magnets_compass_lab.html',
+      description: 'Flip bar magnets to test attract/repel laws and sort magnetic vs. non-magnetic materials (Ch 4).'
+    },
+    {
+      id: 'sci_thermometer',
+      subjectId: 'SCIENCE',
+      chapterNum: 7,
+      title: 'Thermometer & Temperature Scale Lab',
+      subject: 'Science',
+      path: 'WEBAPPS/CURIOSITY_SCIENCE/thermometer_lab.html',
+      description: 'Clinical vs. Lab thermometer ranges with live °C, °F, and Kelvin (SI) converter (Ch 7).'
     },
     {
       id: 'sci_separation',

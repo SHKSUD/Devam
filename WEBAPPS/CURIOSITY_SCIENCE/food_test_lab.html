@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Food Nutrient Test Lab — Class 6 Science Ch 3</title>
+<style>
+  :root { --bg: #0f172a; --card: #1e293b; --border: rgba(148,163,184,0.24); --text: #f8fafc; --muted: #94a3b8; --accent: #22c55e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); padding: 18px; line-height: 1.5; }
+  .wrap { max-width: 840px; margin: 0 auto; }
+  .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .kicker { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #4ade80; font-weight: 700; }
+  h1 { margin: 2px 0 0; font-size: 20px; }
+  .pill { padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; background: rgba(34,197,94,0.14); border: 1px solid rgba(34,197,94,0.4); color: #86efac; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .btn { padding: 8px 13px; border-radius: 999px; border: 1px solid var(--border); background: rgba(255,255,255,0.06); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; }
+  .btn.active, .btn.primary { background: var(--accent); color: #052e16; border-color: transparent; font-weight: 700; }
+  .tube-stage { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; padding: 16px; border-radius: 12px; background: rgba(15,23,42,0.72); border: 1px solid var(--border); }
+  .tube { width: 64px; height: 110px; border: 3px solid #cbd5e1; border-top: none; border-radius: 0 0 32px 32px; display: flex; align-items: flex-end; overflow: hidden; flex-shrink: 0; }
+  .liquid { width: 100%; height: 65%; transition: background 0.3s; }
+  .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .opt-btn { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: rgba(15,23,42,0.65); color: var(--text); font-size: 13.5px; font-weight: 600; cursor: pointer; }
+  .opt-btn.correct { border-color: var(--accent); background: rgba(34,197,94,0.18); }
+  .opt-btn.wrong { border-color: #ef4444; background: rgba(239,68,68,0.18); }
+  .feedback { margin-top: 10px; font-size: 13px; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div>
+      <div class="kicker">Curiosity Science · Ch 3 · Mindful Eating</div>
+      <h1>Virtual Food Nutrient Test Bench</h1>
+    </div>
+    <span class="pill" id="masteryPill">Mastery: 0 / 3 Challenges</span>
+  </div>
+
+  <div class="card">
+    <div style="font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:700;">1. Select Food Sample:</div>
+    <div class="row" id="foodRow"></div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:700;">2. Apply Chemical Test:</div>
+    <div class="row">
+      <button class="btn" onclick="runTest('iodine')">💧 Add Iodine Solution (Starch Test)</button>
+      <button class="btn" onclick="runTest('biuret')">🧪 Add CuSO₄ + Caustic Soda (Protein Test)</button>
+      <button class="btn" onclick="runTest('paper')">📄 Rub on White Paper (Fat Test)</button>
+    </div>
+
+    <div class="tube-stage">
+      <div class="tube"><div class="liquid" id="tubeLiquid" style="background:#cbd5e1;"></div></div>
+      <div>
+        <div style="font-size:16px;font-weight:800;" id="resultTitle">Select a food and run a test!</div>
+        <div style="font-size:13.5px;color:#cbd5e1;margin-top:4px;" id="resultDesc">Iodine turns blue-black for Starch; CuSO₄ + Caustic Soda turns violet for Protein; Fats leave a translucent oily patch on paper.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="kicker">Diagnostic Check · Earns Study Streak</div>
+    <h3 style="margin:4px 0 8px;" id="challengeQ"></h3>
+    <div class="opts" id="challengeOpts"></div>
+    <div class="feedback" id="challengeFeedback"></div>
+  </div>
+</div>
+
+<script>
+  const FOODS = [
+    { id: 'potato', name: '🥔 Crushed Potato', starch: true, protein: false, fat: false, base: '#e2e8f0' },
+    { id: 'egg', name: '🥚 Boiled Egg White', starch: false, protein: true, fat: false, base: '#f8fafc' },
+    { id: 'peanut', name: '🥜 Crushed Peanuts', starch: false, protein: true, fat: true, base: '#fde68a' },
+    { id: 'dal', name: '🥣 Moong Dal Paste', starch: true, protein: true, fat: false, base: '#fef08a' }
+  ];
+  let selFood = FOODS[0], cIdx = 0, solved = 0;
+
+  const CHALLENGES = [
+    { q: 'Challenge 1/3: Adding 2 drops of Iodine to crushed potato turns it BLUE-BLACK. This confirms:', options: ['Protein', 'Starch (Carbohydrate)', 'Fat', 'Vitamin C'], correct: 1, why: 'Blue-black colour with iodine is the classic positive test for Starch.' },
+    { q: 'Challenge 2/3: Copper sulphate + caustic soda turns a crushed dal sample VIOLET. This confirms:', options: ['Starch', 'Protein', 'Fat', 'Roughage'], correct: 1, why: 'Violet colour with CuSO₄ + NaOH confirms the presence of Proteins.' },
+    { q: 'Challenge 3/3: Crushed peanuts rubbed on white paper leave a translucent oily patch. This confirms:', options: ['Fats', 'Starch', 'Calcium', 'Iron'], correct: 0, why: 'Fats leave a translucent greasy patch on paper.' }
+  ];
+
+  function renderFoods() {
+    document.getElementById('foodRow').innerHTML = FOODS.map(f =>
+      `<button class="btn ${selFood.id === f.id ? 'active' : ''}" onclick="pickFood('${f.id}')">${f.name}</button>`
+    ).join('');
+  }
+  function pickFood(id) {
+    selFood = FOODS.find(f => f.id === id) || FOODS[0];
+    document.getElementById('tubeLiquid').style.background = selFood.base;
+    document.getElementById('resultTitle').textContent = `Loaded: ${selFood.name}`;
+    document.getElementById('resultDesc').textContent = 'Now tap one of the 3 chemical tests above!';
+    renderFoods();
+  }
+  function runTest(t) {
+    const liq = document.getElementById('tubeLiquid'), title = document.getElementById('resultTitle'), desc = document.getElementById('resultDesc');
+    if (t === 'iodine') {
+      liq.style.background = selFood.starch ? '#1e1b4b' : '#b45309';
+      title.textContent = selFood.starch ? '✓ Blue-Black Colour — STARCH Present!' : '✗ Brownish-Yellow — No Starch';
+      desc.textContent = selFood.starch ? `${selFood.name} contains starch (energy-giving carbohydrate).` : `${selFood.name} did not turn blue-black with iodine.`;
+    } else if (t === 'biuret') {
+      liq.style.background = selFood.protein ? '#7e22ce' : '#38bdf8';
+      title.textContent = selFood.protein ? '✓ Violet Colour — PROTEIN Present!' : '✗ Stays Light Blue — No Protein';
+      desc.textContent = selFood.protein ? `${selFood.name} is rich in body-building proteins!` : `${selFood.name} shows negative protein test.`;
+    } else {
+      liq.style.background = selFood.fat ? '#f59e0b' : '#94a3b8';
+      title.textContent = selFood.fat ? '✓ Translucent Oily Patch — FATS Present!' : '✗ Dry Paper — No Fats';
+      desc.textContent = selFood.fat ? `${selFood.name} leaves a greasy translucent spot on paper, confirming fats.` : `${selFood.name} leaves no oily patch on paper.`;
+    }
+  }
+
+  function renderChallenge() {
+    const ch = CHALLENGES[cIdx];
+    document.getElementById('challengeQ').textContent = ch.q;
+    document.getElementById('challengeFeedback').textContent = '';
+    document.getElementById('challengeOpts').innerHTML = ch.options.map((o, i) => `<button class="opt-btn" onclick="pick(${i},this)">${o}</button>`).join('');
+  }
+  function pick(i, btn) {
+    const ch = CHALLENGES[cIdx], fb = document.getElementById('challengeFeedback');
+    if (i === ch.correct) {
+      btn.classList.add('correct');
+      solved = Math.max(solved, cIdx + 1);
+      document.getElementById('masteryPill').textContent = `Mastery: ${solved} / 3 Challenges`;
+      fb.style.color = '#4ade80';
+      if (cIdx < CHALLENGES.length - 1) { fb.textContent = `✓ ${ch.why}`; setTimeout(() => { cIdx++; renderChallenge(); }, 1200); }
+      else {
+        fb.textContent = `🏆 All 3 Food Test Challenges Mastered! ${ch.why}`;
+        try { window.parent.postMessage({ type: 'DEVAM_LAB_PROGRESS', event: 'complete', kind: 'quizzes', subjectId: 'SCIENCE', labId: 'sci_food_test', score: 3, total: 3 }, '*'); } catch (e) {}
+      }
+    } else { btn.classList.add('wrong'); fb.style.color = '#fbbf24'; fb.textContent = 'Not quite — test the food sample in the lab bench above!'; }
+  }
+
+  renderFoods(); renderChallenge();
+</script>
+</body>
+</html>
