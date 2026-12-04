@@ -1686,3 +1686,58 @@ function askNotebookAboutChapter(subjectId, n) {
 }
 
 // ---------------------------------------------------------------------------
+// OFFLINE AUDIO READ-ALOUD & PRONUNCIATION COACH (Web Speech API)
+// ---------------------------------------------------------------------------
+let activeSpeechBtn = null;
+
+function stopStudySpeech() {
+  try {
+    if (typeof window !== 'undefined' && window.speechSynthesis) {
+      window.speechSynthesis.cancel();
+    }
+  } catch (e) {}
+  if (activeSpeechBtn) {
+    activeSpeechBtn.textContent = activeSpeechBtn.dataset.idleLabel || '🔊 Listen';
+    activeSpeechBtn.classList.remove('active');
+    activeSpeechBtn = null;
+  }
+}
+
+function speakStudyText(text, subjectId = 'ENGLISH', btnEl = null) {
+  if (typeof window === 'undefined' || !window.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined') {
+    if (typeof showToast === 'function') showToast('Audio read-aloud is not supported in this browser.');
+    return;
+  }
+  const wasSame = btnEl && activeSpeechBtn === btnEl && window.speechSynthesis.speaking;
+  stopStudySpeech();
+  if (wasSame) return;
+
+  const clean = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!clean) return;
+
+  const isDevanagari = subjectId === 'HINDI' || subjectId === 'SANSKRIT' || /[\u0900-\u097F]/.test(clean);
+  const utter = new SpeechSynthesisUtterance(clean);
+  utter.lang = isDevanagari ? 'hi-IN' : 'en-IN';
+  utter.rate = isDevanagari ? 0.88 : 0.96;
+
+  try {
+    const voices = window.speechSynthesis.getVoices() || [];
+    const targetPrefix = isDevanagari ? 'hi' : 'en-in';
+    const matched = voices.find(v => (v.lang || '').toLowerCase().startsWith(targetPrefix))
+      || voices.find(v => (v.lang || '').toLowerCase().startsWith(isDevanagari ? 'hi' : 'en'));
+    if (matched) utter.voice = matched;
+  } catch (e) {}
+
+  if (btnEl) {
+    if (!btnEl.dataset.idleLabel) btnEl.dataset.idleLabel = btnEl.textContent.trim();
+    btnEl.textContent = '⏹ Stop';
+    btnEl.classList.add('active');
+    activeSpeechBtn = btnEl;
+  }
+
+  utter.onend = () => stopStudySpeech();
+  utter.onerror = () => stopStudySpeech();
+  window.speechSynthesis.speak(utter);
+}
+
+// ---------------------------------------------------------------------------

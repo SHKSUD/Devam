@@ -544,7 +544,10 @@ function renderQuizCard() {
   container.innerHTML = `
     ${topbarHtml}
 
-    <h1 class="ive-quiz-question-title">${escapeHtml(q.question)}</h1>
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
+      <h1 class="ive-quiz-question-title" style="margin-bottom:14px;">${escapeHtml(q.question)}</h1>
+      <button class="btn-card" style="flex-shrink:0;padding:6px 12px;font-size:12px;" data-idle-label="🔊 Read" onclick="speakStudyText('${escapeJs(q.question)}', '${escapeJs(activeQuiz.subjectId)}', this)" title="Listen offline (supports English, Hindi & Sanskrit)">🔊 Read</button>
+    </div>
 
     <div class="ive-quiz-options-list" id="quizOptionList" role="radiogroup" aria-label="Answer choices">
       ${q.options.map((opt, i) => {
@@ -821,6 +824,7 @@ function sortConceptsBySpacedRepetition(list) {
 }
 
 function stepConceptSwipe(delta) {
+  if (typeof stopStudySpeech === 'function') stopStudySpeech();
   const q = (appState.searchQuery || '').toLowerCase().trim();
   const cat = appState.conceptCategory || 'ALL';
   const filtered = sortConceptsBySpacedRepetition(getAllConceptsFlat().filter(item => {
@@ -984,6 +988,9 @@ function renderConceptHub(category = 'ALL') {
           <div class="swipe-card-actions" style="margin-top: 16px;">
             <button class="btn-card highlight" onclick="openChapter('${item.subjectId}', ${item.chapterNum}, '${item.id}')">
               Open in Chapter ${item.chapterNum} →
+            </button>
+            <button class="btn-card" data-idle-label="🔊 Listen" onclick="speakStudyText('${escapeJs(`${item.title}. ${item.idea}. ${item.explain}`)}', '${item.subjectId}', this)" title="Offline Audio Read-Aloud">
+              🔊 Listen
             </button>
             ${matchedSandbox ? `
               <button class="btn-card gemini-highlight" onclick="openReader('${escapeJs(matchedSandbox.path)}', '${escapeJs(matchedSandbox.title)}', 'INTERACTIVE', { subjectId: '${item.subjectId}', chapterNum: ${item.chapterNum} })">

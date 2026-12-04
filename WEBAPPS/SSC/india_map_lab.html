@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Interactive India Map Skill Lab — Class 6 Social Science (Ch 6 & Annual Section F)</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --border: rgba(148, 163, 184, 0.24);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #f59e0b;
+    --sea: #38bdf8;
+    --ok: #22c55e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); padding: 18px; line-height: 1.5;
+  }
+  .wrap { max-width: 900px; margin: 0 auto; }
+  .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .kicker { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #fbbf24; font-weight: 700; }
+  h1 { margin: 2px 0 0; font-size: 20px; }
+  .pill {
+    padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(245, 158, 11, 0.4); color: #fcd34d;
+  }
+  .grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; }
+  @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+  .map-stage {
+    background: linear-gradient(180deg, #0b192e 0%, #0d253f 100%);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px;
+    display: flex;
+    justify-content: center;
+  }
+  svg { width: 100%; max-width: 390px; height: auto; user-select: none; }
+  .pin-g { cursor: pointer; }
+  .pin-dot { transition: r 0.15s, fill 0.15s; }
+  .pin-g:hover .pin-dot { r: 9; }
+  .mode-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .btn {
+    padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border);
+    background: rgba(255,255,255,0.06); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .btn.active, .btn.primary { background: var(--accent); color: #1e1b08; border-color: transparent; font-weight: 700; }
+  .fact-card {
+    background: rgba(15, 23, 42, 0.65); border-left: 3px solid var(--accent);
+    border-radius: 10px; padding: 12px 14px; margin-top: 10px;
+  }
+  .fact-title { font-size: 16px; font-weight: 800; color: #fcd34d; margin-bottom: 4px; }
+  .fact-tag { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--sea); font-weight: 700; }
+  .fact-body { font-size: 13.5px; margin-top: 6px; color: #e2e8f0; }
+  .clue-box {
+    background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35);
+    border-radius: 12px; padding: 12px 14px; margin-top: 8px; font-size: 14px;
+  }
+  .feedback { margin-top: 10px; font-size: 13px; font-weight: 700; }
+  .legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; font-size: 11.5px; color: var(--muted); }
+  .leg-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div>
+      <div class="kicker">Social Science · Ch 1–6 &amp; 60M Annual Section F (3M Map Skill)</div>
+      <h1>Interactive India Map Skill Lab</h1>
+    </div>
+    <span class="pill" id="masteryPill">Exam Pins: 0 / 5 Solved</span>
+  </div>
+
+  <div class="grid">
+    <div class="card" style="margin-bottom:0;">
+      <div class="map-stage">
+        <svg viewBox="0 0 360 400" aria-label="Interactive Outline Map of India">
+          <!-- Ocean tint & labels -->
+          <text x="48" y="275" fill="rgba(56,189,248,0.65)" font-size="11" font-weight="700">ARABIAN SEA</text>
+          <text x="242" y="275" fill="rgba(56,189,248,0.65)" font-size="11" font-weight="700">BAY OF BENGAL</text>
+          <text x="132" y="382" fill="rgba(56,189,248,0.7)" font-size="11" font-weight="700">INDIAN OCEAN</text>
+
+          <!-- Stylized outline map of India -->
+          <path d="M135,28 L168,24 L190,46 L186,74 L214,96 L252,110 L292,102 L316,120 L304,154 L284,154 L274,178 L252,188 L244,218 L216,256 L192,298 L174,344 L158,348 L142,306 L124,254 L108,214 L82,202 L72,174 L92,158 L76,144 L98,118 L118,98 L128,62 Z"
+                fill="rgba(245,158,11,0.14)" stroke="#cbd5e1" stroke-width="2" stroke-linejoin="round" />
+
+          <!-- Himalayas arc -->
+          <path d="M134,54 Q186,76 266,112" fill="none" stroke="#94a3b8" stroke-width="3" stroke-dasharray="4 3" />
+
+          <!-- Tropic of Cancer (23.5 N) -->
+          <line x1="40" y1="184" x2="328" y2="184" stroke="rgba(168,85,247,0.45)" stroke-width="1.3" stroke-dasharray="5 4" />
+          <text x="255" y="179" fill="#c084fc" font-size="9.5" font-weight="600">Tropic of Cancer (23.5°N)</text>
+
+          <!-- 82°30' E Standard Meridian (IST) -->
+          <line x1="205" y1="30" x2="205" y2="365" stroke="rgba(34,197,94,0.55)" stroke-width="1.6" stroke-dasharray="6 4" />
+          <text x="209" y="50" fill="#4ade80" font-size="9.5" font-weight="700">82°30' E (IST)</text>
+
+          <!-- Interactive Pins Layer -->
+          <g id="pinsLayer"></g>
+        </svg>
+      </div>
+      <div class="legend">
+        <span><i class="leg-dot" style="background:#f59e0b;"></i>Harappan Sites</span>
+        <span><i class="leg-dot" style="background:#38bdf8;"></i>Water Bodies</span>
+        <span><i class="leg-dot" style="background:#22c55e;"></i>Lines &amp; Landforms</span>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:0;">
+      <div class="mode-bar">
+        <button class="btn active" id="btnExplore" onclick="setMode('explore')">🧭 Explore Map</button>
+        <button class="btn" id="btnChallenge" onclick="setMode('challenge')">🎯 5-Round Exam Pin Test</button>
+      </div>
+
+      <div id="explorePanel">
+        <div style="font-size:13px;color:var(--muted);">
+          Tap any glowing pin on the map of India to inspect its official NCERT &amp; Annual Exam Section F fact.
+        </div>
+        <div class="fact-card" id="factCard">
+          <div class="fact-tag" id="factTag">HARAPPAN SITE · CH 6</div>
+          <div class="fact-title" id="factTitle">Dholavira (Gujarat)</div>
+          <div class="fact-body" id="factBody">Located in Khadir Bet (Rann of Kutch, Gujarat). Famous for its 10-sign engraved signboard and six rock-cut water reservoirs.</div>
+        </div>
+      </div>
+
+      <div id="challengePanel" style="display:none;">
+        <div class="kicker">Annual Exam Section F · Click the Matching Pin on the Map!</div>
+        <div class="clue-box" id="clueText"></div>
+        <div class="feedback" id="challengeFeedback"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const PINS = [
+    {
+      id: 'harappa', name: 'Harappa', cat: 'harappan', x: 112, y: 92,
+      tag: 'HARAPPAN SITE · CH 6',
+      fact: 'First Indus-Sarasvatī city discovered and excavated in 1920–21 (Punjab region), giving the Harappan Civilisation its name.'
+    },
+    {
+      id: 'rakhigarhi', name: 'Rakhigarhi', cat: 'harappan', x: 146, y: 112,
+      tag: 'HARAPPAN SITE · CH 6',
+      fact: 'Located in Haryana — one of the largest excavated settlements of the Indus-Sarasvatī Civilisation.'
+    },
+    {
+      id: 'kalibangan', name: 'Kalibangan', cat: 'harappan', x: 124, y: 128,
+      tag: 'HARAPPAN SITE · CH 6',
+      fact: 'Located in northern Rajasthan — famous for the earliest known ploughed agricultural field and fire altars.'
+    },
+    {
+      id: 'dholavira', name: 'Dholavira', cat: 'harappan', x: 86, y: 176,
+      tag: 'HARAPPAN SITE · CH 6',
+      fact: 'Located in Khadir Bet, Rann of Kutch (Gujarat). Famous for its 10-sign signboard and six rock-cut water reservoirs.'
+    },
+    {
+      id: 'lothal', name: 'Lothal', cat: 'harappan', x: 102, y: 196,
+      tag: 'HARAPPAN SITE · CH 6',
+      fact: 'Harappan port town in Gujarat near the Gulf of Khambhat — excavated with a massive brick dockyard for maritime trade.'
+    },
+    {
+      id: 'himalayas', name: 'Himalayas', cat: 'geo', x: 192, y: 76,
+      tag: 'LANDFORMS · CH 3',
+      fact: 'Young fold mountain range along India’s northern frontier; source of the Indus, Ganga, and Brahmaputra rivers.'
+    },
+    {
+      id: 'ist', name: "82°30' E IST Meridian", cat: 'geo', x: 205, y: 162,
+      tag: 'LOCATING PLACES · CH 1',
+      fact: 'Standard Meridian of India passing near Mirzapur (UP). Indian Standard Time (IST) is 5 hours 30 minutes ahead of GMT.'
+    },
+    {
+      id: 'arabian', name: 'Arabian Sea', cat: 'sea', x: 76, y: 256,
+      tag: 'OCEANS & WATER BODIES · CH 2',
+      fact: 'Major water body lying to the west of the Indian peninsula (part of the Indian Ocean).'
+    },
+    {
+      id: 'bengal', name: 'Bay of Bengal', cat: 'sea', x: 262, y: 256,
+      tag: 'OCEANS & WATER BODIES · CH 2',
+      fact: 'Major water body lying to the east of India, home to the Andaman & Nicobar Islands.'
+    },
+    {
+      id: 'indian_ocean', name: 'Indian Ocean', cat: 'sea', x: 168, y: 364,
+      tag: 'OCEANS & WATER BODIES · CH 2',
+      fact: 'The only ocean in the world named after a country — borders southern India below Kanyakumari.'
+    }
+  ];
+
+  const CHALLENGES = [
+    { target: 'dholavira', clue: 'Round 1/5: Tap the Harappan city in Gujarat where a 10-sign signboard and six rock-cut water reservoirs were found.' },
+    { target: 'lothal', clue: 'Round 2/5: Tap the Harappan port town in Gujarat famous for its huge brick dockyard.' },
+    { target: 'rakhigarhi', clue: 'Round 3/5: Tap the largest Harappan site located in Haryana.' },
+    { target: 'arabian', clue: 'Round 4/5: Tap the major water body lying to the WEST of India.' },
+    { target: 'ist', clue: 'Round 5/5: Tap the Standard Meridian of India (82°30\' E) used for Indian Standard Time (IST).' }
+  ];
+
+  let mode = 'explore';
+  let activePinId = 'dholavira';
+  let roundIdx = 0;
+  let solvedCount = 0;
+
+  function pinColor(cat) {
+    if (cat === 'harappan') return '#f59e0b';
+    if (cat === 'sea') return '#38bdf8';
+    return '#22c55e';
+  }
+
+  function renderPins() {
+    const g = document.getElementById('pinsLayer');
+    g.innerHTML = PINS.map(p => {
+      const col = pinColor(p.cat);
+      const isSelected = mode === 'explore' && activePinId === p.id;
+      const showLabel = mode === 'explore';
+      return `
+        <g class="pin-g" onclick="onPinClick('${p.id}')">
+          ${isSelected ? `<circle cx="${p.x}" cy="${p.y}" r="13" fill="${col}33" stroke="${col}" stroke-width="1.5" />` : ''}
+          <circle class="pin-dot" cx="${p.x}" cy="${p.y}" r="${isSelected ? 8 : 6.5}" fill="${col}" stroke="#0f172a" stroke-width="2" />
+          ${showLabel ? `<text x="${p.x + 9}" y="${p.y + 4}" fill="#f8fafc" font-size="10.5" font-weight="700" style="paint-order:stroke;stroke:#0f172a;stroke-width:3px;">${p.name}</text>` : ''}
+        </g>
+      `;
+    }).join('');
+  }
+
+  function setMode(m) {
+    mode = m;
+    document.getElementById('btnExplore').classList.toggle('active', m === 'explore');
+    document.getElementById('btnChallenge').classList.toggle('active', m === 'challenge');
+    document.getElementById('explorePanel').style.display = m === 'explore' ? 'block' : 'none';
+    document.getElementById('challengePanel').style.display = m === 'challenge' ? 'block' : 'none';
+    if (m === 'challenge') renderClue();
+    renderPins();
+  }
+
+  function renderClue() {
+    document.getElementById('clueText').textContent = CHALLENGES[roundIdx].clue;
+    document.getElementById('challengeFeedback').textContent = '';
+  }
+
+  function onPinClick(id) {
+    const pin = PINS.find(p => p.id === id);
+    if (!pin) return;
+    if (mode === 'explore') {
+      activePinId = id;
+      document.getElementById('factTag').textContent = pin.tag;
+      document.getElementById('factTitle').textContent = pin.name;
+      document.getElementById('factBody').textContent = pin.fact;
+      renderPins();
+      return;
+    }
+
+    const ch = CHALLENGES[roundIdx];
+    const fb = document.getElementById('challengeFeedback');
+    if (id === ch.target) {
+      solvedCount = Math.max(solvedCount, roundIdx + 1);
+      document.getElementById('masteryPill').textContent = `Exam Pins: ${solvedCount} / 5 Solved`;
+      fb.style.color = '#4ade80';
+      if (roundIdx < CHALLENGES.length - 1) {
+        fb.textContent = `✓ Spot on! That’s ${pin.name}. ${pin.fact}`;
+        setTimeout(() => { roundIdx++; renderClue(); }, 1300);
+      } else {
+        fb.textContent = `🏆 All 5 Map Skill Pins Mastered! You’re ready for the 3-mark Section F Map Question!`;
+        try {
+          window.parent.postMessage({
+            type: 'DEVAM_LAB_PROGRESS', event: 'complete', kind: 'quizzes',
+            subjectId: 'SSC', labId: 'ssc_india_map', score: 5, total: 5
+          }, '*');
+        } catch (e) {}
+      }
+    } else {
+      fb.style.color = '#fbbf24';
+      fb.textContent = `That pin is ${pin.name}. Re-read the clue and try another pin on the map!`;
+    }
+  }
+
+  renderPins();
+</script>
+</body>
+</html>

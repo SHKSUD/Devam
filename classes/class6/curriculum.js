@@ -315,6 +315,15 @@
       description: 'Flip Subject, Verb & Object blocks between Active and Passive Voice (PA-2 & Annual).'
     },
     {
+      id: 'ssc_india_map',
+      subjectId: 'SSC',
+      chapterNum: 6,
+      title: 'Interactive India Map Skill Lab',
+      subject: 'Social Science',
+      path: 'WEBAPPS/SSC/india_map_lab.html',
+      description: 'Pin Harappan sites (Dholavira, Lothal, Rakhigarhi), 82°30\' E IST & seas for the 3M Annual Map Skill.'
+    },
+    {
       id: 'ncert_sandbox',
       title: 'NCERT Interactive Multi-Subject Lab',
       subject: 'General',
