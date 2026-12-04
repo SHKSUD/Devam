@@ -919,7 +919,7 @@ function renderAnnualPaperStudio() {
             </button>
             ${coachData ? `
               <button class="btn-coaching-pill coach ${coachOpen ? 'active' : ''}" onclick="toggleStepCoach('${qKey}')">
-                🧭 ${coachOpen ? 'Hide Step Coach' : 'Step-Wise Coach'}
+                🧭 ${coachOpen ? 'Hide Step Coach' : `Step-Wise Coach (${coachData.steps.length} steps)`}
               </button>
             ` : ''}
             ${allowSolvePad ? `

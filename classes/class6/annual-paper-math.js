@@ -362,6 +362,16 @@
         q: 'Classify the following angles as Acute, Obtuse, Right, Straight, or Reflex:\n(i) 135°   (ii) 215°   (iii) 68°   (iv) 180°',
         keywords: ['obtuse', 'reflex', 'acute', 'straight'],
         hint: 'Compare each angle with 90°, 180°, and 360°.',
+        stepCoach: {
+          given: 'Four angles: 135°, 215°, 68°, 180°',
+          goal: 'Classify each by degree range',
+          formula: 'Acute (<90°) | Right (90°) | Obtuse (90°–180°) | Straight (180°) | Reflex (180°–360°)',
+          steps: [
+            { math: '135° is between 90° and 180° → Obtuse angle;  68° < 90° → Acute angle', why: 'Compare with a 90° L-corner first.', check: { prompt: '135° is:', answer: 'obtuse' } },
+            { math: '215° is between 180° and 360° → Reflex angle;  180° = Straight angle', why: 'Angles past a flat 180° line are reflex.' }
+          ],
+          trap: '215° is Reflex (> 180°), NOT Obtuse!'
+        },
         ans: '(i) 135° → Obtuse angle (0.5m)\n(ii) 215° → Reflex angle (0.5m)\n(iii) 68° → Acute angle (0.5m)\n(iv) 180° → Straight angle (0.5m)'
       },
       {
@@ -370,6 +380,16 @@
           q: 'Start with the 2-digit number 48. Reverse its digits and add it to the original number repeatedly until you obtain a palindrome. Show all steps.',
           keywords: ['84', '132', '231', '363'],
           hint: 'Step 1: 48 + 84 = 132. Step 2: Reverse 132 to get 231, and add 132 + 231.',
+          stepCoach: {
+            given: 'Starting number = 48',
+            goal: 'Reverse-and-add until a palindrome appears',
+            formula: 'Palindrome reads the same forwards & backwards (e.g., 363)',
+            steps: [
+              { math: 'Step 1: 48 + 84 = 132', why: 'Reverse of 48 is 84; 132 is not a palindrome yet.', check: { prompt: '48 + 84 =', answer: '132' } },
+              { math: 'Step 2: 132 + 231 = 363 (Palindrome!)', why: 'Reverse of 132 is 231; 363 reads 3-6-3 both ways.' }
+            ],
+            trap: 'Do not stop at 132 — keep reversing and adding until the digits mirror!'
+          },
           ans: 'Step 1: Reverse of 48 is 84 → 48 + 84 = 132 (1 mark).\nStep 2: Reverse of 132 is 231 → 132 + 231 = 363, which is a 3-digit palindrome! (1 mark).'
         },
         choiceB: {
@@ -384,6 +404,17 @@
         q: 'Construct a factor tree for the number 144 and write its prime factorisation in exponential / product form.',
         keywords: ['2', '3', '16', '9'],
         hint: 'Split 144 = 12 × 12, then split each 12 = 4 × 3 = 2 × 2 × 3.',
+        stepCoach: {
+          given: 'Composite number = 144',
+          goal: 'Prime factorisation in product / exponential form',
+          formula: 'Keep splitting until every leaf is a prime number (2 or 3)',
+          steps: [
+            { math: '144 = 12 × 12', why: 'Start with an easy factor pair of 144.', check: { prompt: '144 ÷ 12 =', answer: '12' } },
+            { math: 'Each 12 = 4 × 3 = 2 × 2 × 3', why: 'Split composite branches until only primes remain.' },
+            { math: '144 = 2 × 2 × 2 × 2 × 3 × 3 = 2⁴ × 3²', why: 'Count four 2s and two 3s.' }
+          ],
+          trap: 'Never leave 4 or 12 in the final prime factorisation — primes only!'
+        },
         ans: '144 = 12 × 12 = (2 × 2 × 3) × (2 × 2 × 3).\nPrime factorisation of 144 = 2 × 2 × 2 × 2 × 3 × 3 (or 2⁴ × 3²) (2 marks).'
       },
       {
@@ -391,6 +422,16 @@
         q: 'Write any two English capital letters that have BOTH horizontal and vertical lines of symmetry, and any two capital letters that have NO line of symmetry.',
         keywords: ['H', 'I', 'O', 'X', 'F', 'G', 'J', 'L', 'N', 'P', 'R', 'S', 'Z'],
         hint: 'Think of letters like H, I, O, X for both symmetries, and F, G, J, L, P, R, S, Z for zero lines of symmetry.',
+        stepCoach: {
+          given: 'Capital English alphabet A–Z',
+          goal: '2 letters with BOTH H & V symmetry; 2 letters with NO symmetry',
+          formula: 'Fold left↔right (Vertical) and top↔bottom (Horizontal)',
+          steps: [
+            { math: 'Both H & V symmetry: H, I, O, X', why: 'Each folds cleanly both sideways and top-to-bottom.' },
+            { math: 'Zero symmetry: F, G, J, L, N, P, R, S, Z', why: 'None of these match themselves along any straight fold.' }
+          ],
+          trap: 'Letters like A, M, T, U, V, W, Y only have VERTICAL symmetry (not horizontal).'
+        },
         ans: '• Both horizontal & vertical lines of symmetry: H, I, O, X (any two = 1 mark).\n• Zero lines of symmetry: F, G, J, L, N, P, R, S, Z (any two = 1 mark).'
       },
 
@@ -444,6 +485,17 @@
         q: 'Write the steps to construct a square PQRS of side 5 cm using a ruler and a protractor/compass.',
         keywords: ['5 cm', '90', 'perpendicular', 'PQRS'],
         hint: 'Draw base PQ = 5 cm, construct 90° perpendiculars at P and Q, mark 5 cm on each to get S and R, and join SR.',
+        stepCoach: {
+          given: 'Square PQRS with side = 5 cm',
+          goal: 'Write 4 clear geometric construction steps',
+          formula: 'All 4 sides = 5 cm  |  All 4 interior angles = 90°',
+          steps: [
+            { math: '1. Draw base segment PQ = 5 cm using a ruler.', why: 'Always start with the base of exact given length.' },
+            { math: '2. Construct 90° perpendicular rays PX and QY at P and Q.', why: 'A square requires right-angle corners.' },
+            { math: '3. With compass radius 5 cm, mark PS = 5 cm and QR = 5 cm; join S to R.', why: 'Guarantees all four sides equal 5 cm.' }
+          ],
+          trap: 'Label vertices in order (P → Q → R → S), not across diagonals!'
+        },
         ans: '1. Draw a line segment PQ = 5 cm using a ruler (0.5m).\n2. At points P and Q, draw perpendicular rays (90°) PX and QY (0.5m).\n3. Using a compass of radius 5 cm, mark PS = 5 cm on PX and QR = 5 cm on QY (0.5m).\n4. Join S to R to complete the square PQRS (0.5m).'
       },
       {
@@ -469,6 +521,16 @@
         q: 'In a pictograph of books read in a month, 1 book icon represents 4 books.\n(a) How many books does 5.5 icons represent? (1)\n(b) How many icons are needed to represent 28 books? (1)',
         keywords: ['22', '7'],
         hint: 'Multiply 5.5 × 4 for (a), and divide 28 ÷ 4 for (b).',
+        stepCoach: {
+          given: 'Scale: 1 icon = 4 books',
+          goal: '(a) Books for 5.5 icons   (b) Icons for 28 books',
+          formula: 'Books = Icons × Scale  |  Icons = Books ÷ Scale',
+          steps: [
+            { math: '(a) 5.5 × 4 = (5 × 4) + (0.5 × 4) = 20 + 2 = 22 books', why: 'Half an icon represents half of 4 = 2 books.', check: { prompt: '5.5 × 4 =', answer: '22' } },
+            { math: '(b) 28 ÷ 4 = 7 icons', why: 'Divide total books by 4 books per icon.' }
+          ],
+          trap: 'Half-icons mean half the scale value (2 books), not 5 books!'
+        },
         ans: '(a) 5.5 × 4 = 22 books (1 mark).\n(b) 28 ÷ 4 = 7 icons (1 mark).'
       }
     ],
@@ -482,6 +544,17 @@
         q: 'The first five terms of a geometric number pattern are: 5, 10, 20, 40, 80.\n(i) State the rule used to get each next term in this pattern. (1)\n(ii) Write the next two terms after 80. (1)\n(iii) If the first term is changed to 6 and the same rule is followed, find the 4th term. (1)',
         keywords: ['multiply by 2', 'double', '160', '320', '48'],
         hint: 'Notice 5×2=10, 10×2=20. For part (iii), write 4 terms starting with 6: 6, 12, 24, ...',
+        stepCoach: {
+          given: 'Sequence: 5, 10, 20, 40, 80',
+          goal: '(i) Pattern rule   (ii) Next 2 terms   (iii) 4th term starting at 6',
+          formula: 'Next Term = Previous Term × 2',
+          steps: [
+            { math: '(i) Rule: Multiply each term by 2 (doubling)', why: '10 ÷ 5 = 2, 20 ÷ 10 = 2, 40 ÷ 20 = 2.' },
+            { math: '(ii) 80 × 2 = 160;  160 × 2 = 320', why: 'Apply ×2 twice after 80.', check: { prompt: '80 × 2 =', answer: '160' } },
+            { math: '(iii) 6 → 12 → 24 → 48 (4th term = 48)', why: 'Write each term carefully up to the 4th position.' }
+          ],
+          trap: 'This is a multiplying (geometric) pattern, not adding +5!'
+        },
         ans: '(i) Rule: Multiply each term by 2 (double the previous term) (1 mark).\n(ii) Next two terms: 80 × 2 = 160, and 160 × 2 = 320 (1 mark).\n(iii) Starting with 6: 1st = 6, 2nd = 12, 3rd = 24, 4th term = 48 (1 mark).'
       },
       {
@@ -508,6 +581,17 @@
           q: 'Use prime factorisation to check whether the numbers 35 and 84 are co-prime or not. Also find their Highest Common Factor (HCF).',
           keywords: ['5', '7', 'not co-prime'],
           hint: 'Factorise 35 = 5 × 7 and 84 = 2 × 2 × 3 × 7. Do they share a prime factor?',
+          stepCoach: {
+            given: 'Two numbers: 35 and 84',
+            goal: 'Check if co-prime and find HCF',
+            formula: 'Co-prime ⇔ HCF = 1 (no common prime factors)',
+            steps: [
+              { math: '35 = 5 × 7;  84 = 2 × 2 × 3 × 7', why: 'Break both numbers into prime factors.' },
+              { math: 'Common prime factor = 7  ⇒  HCF(35, 84) = 7', why: 'Both factorisations contain 7.', check: { prompt: 'HCF(35, 84) =', answer: '7' } },
+              { math: 'Since HCF = 7 ≠ 1, 35 and 84 are NOT co-prime.', why: 'Co-prime numbers share ONLY 1.' }
+            ],
+            trap: 'Co-prime does NOT mean both numbers must be prime — it only requires HCF = 1!'
+          },
           ans: '• Prime factorisation of 35 = 5 × 7 (1 mark).\n• Prime factorisation of 84 = 2 × 2 × 3 × 7 (1 mark).\n• Since they share the common prime factor 7 (HCF = 7 ≠ 1), 35 and 84 are NOT co-prime (1 mark).'
         },
         choiceB: {
@@ -524,6 +608,16 @@
         q: 'The marks (out of 10) obtained by 20 students in a Math quiz are:\n7, 9, 8, 6, 8, 10, 7, 8, 9, 6, 8, 7, 10, 8, 9, 7, 8, 6, 9, 8.\nConstruct a neat Frequency Distribution Table and answer: (i) Which mark has the highest frequency? (ii) How many students scored 8 or more?',
         keywords: ['8', '7', '13'],
         hint: 'Count how many times 6, 7, 8, 9, and 10 appear: 6(3), 7(4), 8(7), 9(4), 10(2). Total = 20.',
+        stepCoach: {
+          given: '20 quiz scores ranging from 6 to 10',
+          goal: 'Frequency Table + (i) highest-frequency mark + (ii) count scoring ≥ 8',
+          formula: 'Sum of all frequencies must equal total students (20)',
+          steps: [
+            { math: 'Tally counts: 6→3,  7→4,  8→7,  9→4,  10→2  (Total = 20)', why: 'Cross out each score as you tally so none are missed.', check: { prompt: 'Students scoring 8 =', answer: '7' } },
+            { math: '(i) Highest frequency = Mark 8 (7 students);  (ii) ≥ 8 = 7 + 4 + 2 = 13 students', why: 'Include marks 8, 9, and 10 for "8 or more".' }
+          ],
+          trap: '"8 or more" includes 8 itself (not just 9 and 10)!'
+        },
         ans: 'Frequency Table:\n• 6 marks → 3 students\n• 7 marks → 4 students\n• 8 marks → 7 students\n• 9 marks → 4 students\n• 10 marks → 2 students (Total = 20) (1.5 marks).\n(i) Mark 8 has the highest frequency (7 students) (0.75m).\n(ii) Students scoring 8 or more = 7 + 4 + 2 = 13 students (0.75m).'
       },
       {
@@ -575,6 +669,16 @@
         q: 'Classify each angle below as acute, right, obtuse, straight, or reflex, and find the complement of 38°:\n(i) 90° and 142° (1)\n(ii) 215° and 47° (1)\n(iii) Complement of 38° (1)',
         keywords: ['right', 'obtuse', 'reflex', 'acute', '52'],
         hint: 'Complement of an angle x is 90° − x.',
+        stepCoach: {
+          given: 'Angles 90°, 142°, 215°, 47° and angle 38°',
+          goal: 'Classify each angle and find complement of 38°',
+          formula: 'Complement of θ = 90° − θ',
+          steps: [
+            { math: '(i) 90° = Right, 142° = Obtuse;  (ii) 215° = Reflex, 47° = Acute', why: 'Check against 90° and 180° thresholds.' },
+            { math: '(iii) Complement of 38° = 90° − 38° = 52°', why: 'Complementary angles add up to 90°.', check: { prompt: '90 − 38 =', answer: '52' } }
+          ],
+          trap: 'Complementary sums to 90°; Supplementary sums to 180°!'
+        },
         ans: '(i) 90° = Right angle, 142° = Obtuse angle (1 mark).\n(ii) 215° = Reflex angle, 47° = Acute angle (1 mark).\n(iii) Complement of 38° = 90° − 38° = 52° (1 mark).'
       }
     ],
@@ -588,6 +692,17 @@
         q: 'Answer the following number-sense problems:\n(i) Write the smallest 3-digit palindrome and the largest 4-digit palindrome, and find their sum. (2)\n(ii) Write one 5-digit number and two 3-digit numbers such that their sum is exactly 24,530. (1.5)\n(iii) Express 432 as a product of its prime factors. (1.5)',
         keywords: ['101', '9999', '10100', '24530', '432'],
         hint: 'Smallest 3-digit palindrome is 101; largest 4-digit palindrome is 9999. For 432, keep dividing by 2 and 3.',
+        stepCoach: {
+          given: 'Three number-sense sub-problems (palindromes, place-value sum, prime factors)',
+          goal: '(i) Palindrome sum   (ii) 24,530 split   (iii) Prime factors of 432',
+          formula: 'Prime division: divide repeatedly by 2, then 3',
+          steps: [
+            { math: '(i) Smallest 3-digit = 101; Largest 4-digit = 9,999 → Sum = 10,100', why: '101 cannot start with 0; 9999 uses maximum digit 9.', check: { prompt: '101 + 9999 =', answer: '10100' } },
+            { math: '(ii) 24,000 (5-digit) + 300 (3-digit) + 230 (3-digit) = 24,530', why: 'Split 24,530 into 24,000 + 530, then split 530 into two 3-digit numbers.' },
+            { math: '(iii) 432 = 16 × 27 = 2⁴ × 3³ (2×2×2×2×3×3×3)', why: 'Divide 432 by 2 four times to get 27 = 3×3×3.' }
+          ],
+          trap: 'Verify that both addends in (ii) really have 3 digits (100–999)!'
+        },
         ans: '(i) Smallest 3-digit palindrome = 101; Largest 4-digit palindrome = 9,999. Sum = 101 + 9,999 = 10,100 (2 marks).\n(ii) Example: 24,000 (5-digit) + 300 (3-digit) + 230 (3-digit) = 24,530 (1.5 marks).\n(iii) 432 = 2 × 2 × 2 × 2 × 3 × 3 × 3 (or 2⁴ × 3³) (1.5 marks).'
       },
       {
@@ -615,6 +730,17 @@
           q: 'Answer the following questions on Prime Time:\n(i) Find all the common factors of 72 and 150, and write their HCF. (2)\n(ii) Without actual division, test whether 1,368 is divisible by 8 and by 9. Show the rule clearly. (2)\n(iii) What is the smallest natural number whose prime factorisation consists of three different prime numbers? (1)',
           keywords: ['1, 2, 3, 6', '1368', '30'],
           hint: 'For (iii), multiply the three smallest different primes: 2 × 3 × 5.',
+          stepCoach: {
+            given: '72 and 150; test number 1,368; 3 distinct primes',
+            goal: '(i) Common factors & HCF   (ii) Divisibility by 8 & 9   (iii) Smallest 3-prime product',
+            formula: 'Div by 8: last 3 digits ÷ 8  |  Div by 9: digit sum ÷ 9',
+            steps: [
+              { math: '(i) 72 = 2³×3², 150 = 2×3×5²  ⇒  HCF = 2×3 = 6; Common factors = 1, 2, 3, 6', why: 'Common factors of two numbers are all factors of their HCF!' },
+              { math: '(ii) 368 ÷ 8 = 46 (exact → div by 8);  1+3+6+8 = 18 (div by 9)', why: 'Show both divisibility rules explicitly.' },
+              { math: '(iii) 2 × 3 × 5 = 30', why: 'Use the three smallest primes: 2, 3, and 5.', check: { prompt: '2 × 3 × 5 =', answer: '30' } }
+            ],
+            trap: 'Do not use 1 as a prime number — 1 is neither prime nor composite!'
+          },
           ans: '(i) 72 = 2³ × 3²; 150 = 2 × 3 × 5². Common factors are 1, 2, 3, and 6. HCF = 6 (2 marks).\n(ii) Divisibility by 8: Last 3 digits are 368; 368 ÷ 8 = 46 (exact), so 1,368 is divisible by 8. Divisibility by 9: Sum of digits = 1+3+6+8 = 18 (divisible by 9), so divisible by 9 (2 marks).\n(iii) Smallest number with 3 distinct prime factors = 2 × 3 × 5 = 30 (1 mark).'
         },
         choiceB: {
@@ -629,6 +755,17 @@
         q: 'The number of saplings planted by five houses of a school during Van Mahotsav is: Ashoka = 40, Tagore = 55, Raman = 35, Gandhi = 50, Nehru = 45.\n(i) Find the total number of saplings planted by all five houses. (1)\n(ii) Which house planted the maximum saplings and by how many more than Raman house? (2)\n(iii) If each bar in a bar graph uses a scale of 1 unit = 5 saplings, find the bar heights for Ashoka and Gandhi houses. (2)',
         keywords: ['225', 'tagore', '20', '8', '10'],
         hint: 'Add all five numbers for (i); divide 40 and 50 by 5 for bar heights in (iii).',
+        stepCoach: {
+          given: 'Ashoka=40, Tagore=55, Raman=35, Gandhi=50, Nehru=45; Scale: 1 unit = 5 saplings',
+          goal: '(i) Total saplings   (ii) Max house & difference vs Raman   (iii) Bar heights',
+          formula: 'Bar Height (units) = Value ÷ Scale',
+          steps: [
+            { math: '(i) Total = 40 + 55 + 35 + 50 + 45 = 225 saplings', why: 'Group pairs: (55+45) + (40+50+35) = 100 + 125.', check: { prompt: 'Total saplings =', answer: '225' } },
+            { math: '(ii) Tagore (55) − Raman (35) = 20 more saplings', why: 'Compare Tagore (highest) with Raman.' },
+            { math: '(iii) Ashoka = 40 ÷ 5 = 8 units;  Gandhi = 50 ÷ 5 = 10 units', why: 'Divide each house’s saplings by 5.' }
+          ],
+          trap: 'Write bar heights in "units" (8 units, 10 units), not 40 or 50!'
+        },
         ans: '(i) Total = 40 + 55 + 35 + 50 + 45 = 225 saplings (1 mark).\n(ii) Tagore planted the maximum (55), which is 55 − 35 = 20 more than Raman house (2 marks).\n(iii) At 1 unit = 5 saplings: Ashoka = 40 ÷ 5 = 8 units; Gandhi = 50 ÷ 5 = 10 units (2 marks).'
       }
     ],
@@ -645,6 +782,17 @@
         q: '(i) What is the exact angle formed between the hands at 2:00 PM? [1]\n(ii) Find the exact angle formed between the hands at 5:00 PM. [1]\n(iii) (A) Classify the angles formed at 2:00 PM and 5:00 PM, and state how many degrees the minute hand turns in 20 minutes. [2]\n      OR\n      (B) Find the reflex angle corresponding to the angle formed at 5:00 PM. [2]',
         keywords: ['60', '150', 'acute', 'obtuse', '120', '210'],
         hint: '360° ÷ 12 hours = 30° per hour mark! So at 2:00 it is 2 × 30°, and at 5:00 it is 5 × 30°.',
+        stepCoach: {
+          given: '12-hour clock; 1 full circle = 360°',
+          goal: '(i) Angle at 2:00 PM   (ii) Angle at 5:00 PM   (iii) Classify & 20-min turn OR Reflex angle',
+          formula: '1 Hour Mark = 360° ÷ 12 = 30°  |  Reflex = 360° − Angle',
+          steps: [
+            { math: '(i) 2:00 PM = 2 × 30° = 60°;  (ii) 5:00 PM = 5 × 30° = 150°', why: 'Each hour mark on a clock equals 30°.', check: { prompt: 'Angle at 5:00 PM =', answer: '150' } },
+            { math: '(iii-A) 60° = Acute, 150° = Obtuse;  20 min (4 marks) = 4 × 30° = 120°', why: 'Minute hand moves 4 hour numbers in 20 minutes.' },
+            { math: '(iii-B) Reflex angle at 5:00 PM = 360° − 150° = 210°', why: 'Subtract the obtuse angle from a full 360° turn.' }
+          ],
+          trap: '20 minutes is 4 numbers on the clock (20 ÷ 5 = 4), so 4 × 30° = 120°!'
+        },
         ans: '(i) 1 hour division = 360° ÷ 12 = 30°. At 2:00 PM, angle = 2 × 30° = 60° (1 mark).\n(ii) At 5:00 PM, angle = 5 × 30° = 150° (1 mark).\n(iii) (A) 60° is an Acute angle; 150° is an Obtuse angle. In 20 minutes (4 divisions), minute hand turns 4 × 30° = 120° (2 marks).\n      OR (B) Reflex angle at 5:00 PM = 360° − 150° = 210° (2 marks).'
       },
       {
@@ -653,6 +801,16 @@
         q: '(i) Using the digits of 3087, write the largest 4-digit number that can be formed. [1]\n(ii) Using all four digits of 3087 (including 0 in the thousands place), write the smallest arrangement. [1]\n(iii) (A) What is the stable 4-digit "Kaprekar constant" that this process always converges to? Perform the first subtraction round for 3087. [2]\n      OR\n      (B) Perform the Kaprekar scramble starting with the number 2026 for two full steps. [2]',
         keywords: ['8730', '0378', '378', '6174', '8352'],
         hint: 'Largest arrangement of 3,0,8,7 is 8730; smallest is 0378. Subtract 8730 − 0378.',
+        stepCoach: {
+          given: '4-digit key = 3087',
+          goal: '(i) Largest arrangement   (ii) Smallest arrangement   (iii) Kaprekar Constant & subtraction',
+          formula: 'Kaprekar Step = Largest Digit Order − Smallest Digit Order',
+          steps: [
+            { math: '(i) Largest = 8730;  (ii) Smallest = 0378', why: 'Sort digits descending (8,7,3,0) and ascending (0,3,7,8).' },
+            { math: '(iii-A) Kaprekar Constant = 6174;  8730 − 0378 = 8352', why: 'Every valid 4-digit scramble converges to 6174.', check: { prompt: 'Kaprekar Constant =', answer: '6174' } }
+          ],
+          trap: 'Keep the leading 0 in 0378 during Kaprekar subtraction!'
+        },
         ans: '(i) Largest 4-digit arrangement = 8730 (1 mark).\n(ii) Smallest 4-digit arrangement = 0378 (or 378) (1 mark).\n(iii) (A) Kaprekar’s constant = 6174. First round subtraction: 8730 − 0378 = 8352 (2 marks).\n      OR (B) For 2026: Step 1: 6220 − 0226 = 5994; Step 2: 9954 − 4599 = 5355 (2 marks).'
       },
       {
@@ -662,6 +820,16 @@
         q: '(i) Find the total number of books read by all five students combined. [1]\n(ii) How many students read more than 6 books in the month? [1]\n(iii) (A) How many books did Riya and Kavya read together, and what fraction of the total books is that? [2]\n      OR\n      (B) Find the difference between the books read by Sameer and Mohit, and find the average (mean) number of books read per student. [2]',
         keywords: ['35', '3', '15', '3/7', '6', '7'],
         hint: 'Total = 6 + 8 + 4 + 10 + 7 = 35 books. Students with >6 books are Riya (8), Sameer (10), Kavya (7).',
+        stepCoach: {
+          given: 'Anu=6, Riya=8, Mohit=4, Sameer=10, Kavya=7',
+          goal: '(i) Total books   (ii) Count > 6   (iii) Riya+Kavya fraction OR Difference & Mean',
+          formula: 'Fraction = Part ÷ Total  |  Mean (Average) = Sum ÷ Count',
+          steps: [
+            { math: '(i) Total = 6 + 8 + 4 + 10 + 7 = 35 books;  (ii) 3 students (> 6 books)', why: 'Only Riya (8), Sameer (10), and Kavya (7) are strictly greater than 6.', check: { prompt: 'Total books =', answer: '35' } },
+            { math: '(iii-A) (8 + 7)/35 = 15/35 = 3/7  |  (iii-B) 10 − 4 = 6; Mean = 35 ÷ 5 = 7', why: 'Always simplify fractions to lowest terms (divide 15 and 35 by 5).' }
+          ],
+          trap: 'Do not include Anu (6) when counting "more than 6 books"!'
+        },
         ans: '(i) Total books = 6 + 8 + 4 + 10 + 7 = 35 books (1 mark).\n(ii) 3 students (Riya = 8, Sameer = 10, Kavya = 7) read more than 6 books (1 mark).\n(iii) (A) Riya + Kavya = 8 + 7 = 15 books. Fraction = 15/35 = 3/7 (2 marks).\n      OR (B) Sameer − Mohit = 10 − 4 = 6 books. Average = 35 ÷ 5 = 7 books per student (2 marks).'
       },
       {
