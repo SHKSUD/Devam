@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Perimeter & Area Grid Builder — Class 6 Maths Ch 6</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --border: rgba(148, 163, 184, 0.24);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --perim: #f59e0b;
+    --ok: #22c55e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); padding: 18px; line-height: 1.5;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .kicker { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); font-weight: 700; }
+  h1 { margin: 2px 0 0; font-size: 20px; }
+  .pill {
+    padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35); color: var(--accent);
+  }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+  .stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .stat-box {
+    background: rgba(15, 23, 42, 0.65); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px;
+  }
+  .stat-val { font-size: 26px; font-weight: 800; }
+  .stat-val.area { color: var(--accent); }
+  .stat-val.perim { color: var(--perim); }
+  .grid-board {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 3px;
+    background: rgba(15, 23, 42, 0.85);
+    padding: 8px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    max-width: 560px;
+    margin: 0 auto;
+  }
+  .cell {
+    aspect-ratio: 1;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(148,163,184,0.14);
+    cursor: pointer;
+    transition: background 0.12s;
+  }
+  .cell.on { background: rgba(56, 189, 248, 0.45); border-color: rgba(56, 189, 248, 0.6); }
+  .cell.edge-t { border-top: 3px solid var(--perim); }
+  .cell.edge-b { border-bottom: 3px solid var(--perim); }
+  .cell.edge-l { border-left: 3px solid var(--perim); }
+  .cell.edge-r { border-right: 3px solid var(--perim); }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; justify-content: center; }
+  .btn {
+    padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border);
+    background: rgba(255,255,255,0.06); color: var(--text); font-size: 12.5px; font-weight: 600; cursor: pointer;
+  }
+  .btn.primary { background: var(--accent); color: #082f49; border-color: transparent; }
+  .feedback { margin-top: 8px; font-size: 13px; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div>
+      <div class="kicker">Ganita Prakash · Ch 6 · Perimeter &amp; Area Sandbox</div>
+      <h1>Grid Tile Builder — Area vs. Perimeter</h1>
+    </div>
+    <span class="pill" id="masteryPill">Mastery: 0 / 3 Challenges</span>
+  </div>
+
+  <div class="card">
+    <div class="stats-row">
+      <div class="stat-box">
+        <div style="font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:700;">Area (Inside Squares)</div>
+        <div class="stat-val area" id="areaVal">12 sq units</div>
+      </div>
+      <div class="stat-box">
+        <div style="font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:700;">Perimeter (Glowing Orange Boundary)</div>
+        <div class="stat-val perim" id="perimVal">14 units</div>
+      </div>
+    </div>
+
+    <div class="grid-board" id="gridBoard"></div>
+
+    <div class="presets">
+      <button class="btn" onclick="loadRect(3, 4)">3 × 4 (Area 12, P=14)</button>
+      <button class="btn" onclick="loadRect(2, 6)">2 × 6 (Area 12, P=16)</button>
+      <button class="btn" onclick="loadRect(1, 12)">1 × 12 (Area 12, P=26)</button>
+      <button class="btn" onclick="loadRect(4, 4)">4 × 4 Square</button>
+      <button class="btn" onclick="clearGrid()">↺ Clear Grid</button>
+    </div>
+    <div style="text-align:center;font-size:12px;color:var(--muted);margin-top:8px;">
+      Tap any square to add or remove a 1×1 unit tile. Notice how shapes with the SAME area can have DIFFERENT perimeters!
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="kicker">Hands-On Build Challenge · Earns Study Streak</div>
+    <h3 style="margin:4px 0 6px;" id="challengeQ"></h3>
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <span style="font-size:13px;color:var(--muted);" id="challengeHint"></span>
+      <button class="btn primary" onclick="checkChallenge()">✓ Check My Shape</button>
+    </div>
+    <div class="feedback" id="challengeFeedback"></div>
+  </div>
+</div>
+
+<script>
+  const ROWS = 7, COLS = 12;
+  let grid = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
+  let challengeIdx = 0;
+  let solvedCount = 0;
+
+  const CHALLENGES = [
+    {
+      q: 'Challenge 1/3: Build ANY shape with Area = 12 sq units and Perimeter = 16 units.',
+      hint: 'Try a 2 × 6 rectangle (or tap the preset and inspect its glowing boundary!).',
+      test: (a, p) => a === 12 && p === 16,
+      ok: 'Great! A 2 × 6 shape has Area = 12 sq units and Perimeter = 2(2 + 6) = 16 units.'
+    },
+    {
+      q: 'Challenge 2/3: Build a shape with Area = 9 sq units and Perimeter = 12 units.',
+      hint: 'Think of a 3 × 3 square: Area = 3×3 = 9, Perimeter = 4×3 = 12!',
+      test: (a, p) => a === 9 && p === 12,
+      ok: 'Perfect! Among rectangles of area 9, a 3 × 3 square has the smallest perimeter (12).'
+    },
+    {
+      q: 'Challenge 3/3: Build a shape with Area = 10 sq units and Perimeter = 22 units.',
+      hint: 'Stretch 10 tiles into a single 1 × 10 strip!',
+      test: (a, p) => a === 10 && p === 22,
+      ok: 'Awesome! A long 1 × 10 strip maximizes perimeter (22) for an area of 10.'
+    }
+  ];
+
+  function computeMetrics() {
+    let area = 0, perim = 0;
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (!grid[r][c]) continue;
+        area++;
+        if (r === 0 || !grid[r - 1][c]) perim++;
+        if (r === ROWS - 1 || !grid[r + 1][c]) perim++;
+        if (c === 0 || !grid[r][c - 1]) perim++;
+        if (c === COLS - 1 || !grid[r][c + 1]) perim++;
+      }
+    }
+    return { area, perim };
+  }
+
+  function render() {
+    const board = document.getElementById('gridBoard');
+    const html = [];
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const on = grid[r][c];
+        const cls = ['cell'];
+        if (on) {
+          cls.push('on');
+          if (r === 0 || !grid[r - 1][c]) cls.push('edge-t');
+          if (r === ROWS - 1 || !grid[r + 1][c]) cls.push('edge-b');
+          if (c === 0 || !grid[r][c - 1]) cls.push('edge-l');
+          if (c === COLS - 1 || !grid[r][c + 1]) cls.push('edge-r');
+        }
+        html.push(`<div class="${cls.join(' ')}" onclick="toggleCell(${r},${c})"></div>`);
+      }
+    }
+    board.innerHTML = html.join('');
+    const { area, perim } = computeMetrics();
+    document.getElementById('areaVal').textContent = `${area} sq units`;
+    document.getElementById('perimVal').textContent = `${perim} units`;
+  }
+
+  function toggleCell(r, c) { grid[r][c] = !grid[r][c]; render(); }
+  function clearGrid() { grid = Array.from({ length: ROWS }, () => Array(COLS).fill(false)); render(); }
+  function loadRect(h, w) {
+    clearGrid();
+    const r0 = Math.floor((ROWS - h) / 2);
+    const c0 = Math.floor((COLS - w) / 2);
+    for (let r = r0; r < r0 + h; r++) for (let c = c0; c < c0 + w; c++) grid[r][c] = true;
+    render();
+  }
+
+  function renderChallenge() {
+    const ch = CHALLENGES[challengeIdx];
+    document.getElementById('challengeQ').textContent = ch.q;
+    document.getElementById('challengeHint').textContent = ch.hint;
+    document.getElementById('challengeFeedback').textContent = '';
+  }
+
+  function checkChallenge() {
+    const { area, perim } = computeMetrics();
+    const ch = CHALLENGES[challengeIdx];
+    const fb = document.getElementById('challengeFeedback');
+    if (ch.test(area, perim)) {
+      solvedCount = Math.max(solvedCount, challengeIdx + 1);
+      document.getElementById('masteryPill').textContent = `Mastery: ${solvedCount} / 3 Challenges`;
+      fb.style.color = '#4ade80';
+      if (challengeIdx < CHALLENGES.length - 1) {
+        fb.textContent = `✓ ${ch.ok}`;
+        setTimeout(() => { challengeIdx++; renderChallenge(); }, 1200);
+      } else {
+        fb.textContent = `🏆 All 3 Perimeter & Area Challenges Mastered! ${ch.ok}`;
+        try {
+          window.parent.postMessage({
+            type: 'DEVAM_LAB_PROGRESS', event: 'complete', kind: 'quizzes',
+            subjectId: 'MATH', labId: 'math_perimeter_area', score: 3, total: 3
+          }, '*');
+        } catch (e) {}
+      }
+    } else {
+      fb.style.color = '#fbbf24';
+      fb.textContent = `Your shape currently has Area = ${area} and Perimeter = ${perim}. Keep adjusting!`;
+    }
+  }
+
+  loadRect(3, 4);
+  renderChallenge();
+</script>
+</body>
+</html>

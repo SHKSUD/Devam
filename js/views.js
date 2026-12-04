@@ -521,6 +521,20 @@ function renderIveHome() {
         }).join('')}
       </div>
 
+      <div class="ive-today-section" style="margin-top:22px;">
+        <div class="deep-cockpit-head" style="margin-bottom:10px;">
+          <div class="ive-today-label" style="margin:0;">🧪 INTERACTIVE CONCEPT SANDBOXES (${WEBAPPS_DATA.length} OFFLINE LABS)</div>
+          <button class="link-btn-minimal" onclick="switchTab('webapps')">View All Labs ›</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          ${WEBAPPS_DATA.filter(w => w.subjectId).slice(0, 6).map(w => `
+            <button class="pill-filter-btn" onclick="openReader('${escapeJs(w.path)}', '${escapeJs(w.title)}', 'INTERACTIVE', { subjectId: '${w.subjectId}', chapterNum: ${w.chapterNum || 1} })">
+              🧪 ${escapeHtml(w.title.replace(' Interactive Protractor Lab', '').replace(' Interactive Sandbox', '').replace(' Visual Slicer & LCM Lab', ' Slicer').replace(' Number-Line Elevator', ' Elevator').replace(' Grid Tile Builder', ' Grid').replace(' Virtual Bench', ' Lab').replace(' Sentence Transformer', ''))}
+            </button>
+          `).join('')}
+        </div>
+      </div>
+
       ${footerLinkHtml}
     </div>
   `;

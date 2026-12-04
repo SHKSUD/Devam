@@ -1528,6 +1528,22 @@ function renderChapterPage() {
             </div>
           </button>
         `}
+        ${(() => {
+          const sb = (typeof findSandboxForConcept === 'function') ? findSandboxForConcept(sub.id, n) : null;
+          if (!sb) return '';
+          return `
+            <button class="ive-hairline-row" onclick="openReader('${escapeJs(sb.path)}', '${escapeJs(sb.title)}', 'INTERACTIVE', { subjectId: '${sub.id}', chapterNum: ${n} })">
+              <div class="ive-row-left">
+                <span class="ive-row-num">🧪</span>
+                <div>
+                  <div class="ive-row-title">${escapeHtml(sb.title)}</div>
+                  <div class="ive-row-sub">${escapeHtml(sb.description)}</div>
+                </div>
+              </div>
+              <div class="ive-row-right"><span>Try Sandbox</span><span class="ive-row-chevron">›</span></div>
+            </button>
+          `;
+        })()}
         <button class="ive-hairline-row" onclick="openReader('${escapeJs(pdf)}', '${escapeJs(readTitle)}', '${sub.code}', { preferSplit: true, subjectId: '${sub.id}', chapterNum: ${n} })">
           <div class="ive-row-left">
             <span class="ive-row-num">📖</span>
@@ -1541,8 +1557,21 @@ function renderChapterPage() {
       </div>
     `;
   } else if (activeTab === 'read') {
+    const readSb = (typeof findSandboxForConcept === 'function') ? findSandboxForConcept(sub.id, n) : null;
     tabPanelHtml = `
       <div class="ive-hairline-table">
+        ${readSb ? `
+          <button class="ive-hairline-row" onclick="openReader('${escapeJs(readSb.path)}', '${escapeJs(readSb.title)}', 'INTERACTIVE', { subjectId: '${sub.id}', chapterNum: ${n} })">
+            <div class="ive-row-left">
+              <span class="ive-row-num">🧪</span>
+              <div>
+                <div class="ive-row-title">${escapeHtml(readSb.title)}</div>
+                <div class="ive-row-sub">${escapeHtml(readSb.description)}</div>
+              </div>
+            </div>
+            <div class="ive-row-right"><span>Launch Lab</span><span class="ive-row-chevron">›</span></div>
+          </button>
+        ` : ''}
         <button class="ive-hairline-row" onclick="openReader('${escapeJs(pdf)}', '${escapeJs(readTitle)}', '${sub.code}', { preferSplit: false, subjectId: '${sub.id}', chapterNum: ${n} })">
           <div class="ive-row-left">
             <span class="ive-row-num">01</span>

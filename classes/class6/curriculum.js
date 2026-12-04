@@ -234,13 +234,13 @@
   // Interactive Webapps Database
   const webapps = [
     {
-      id: 'math_datahandling',
+      id: 'math_angles',
       subjectId: 'MATH',
-      chapterNum: 4,
-      title: 'Data Handling Interactive Sandbox',
+      chapterNum: 2,
+      title: 'Lines & Angles Interactive Protractor Lab',
       subject: 'Mathematics',
-      path: 'WEBAPPS/GANITAPRAKAASH_MATH/index_datahandling_ch04.html',
-      description: 'Frequency tables, tally marks, bar charts, and data interpretation simulator.'
+      path: 'WEBAPPS/GANITAPRAKAASH_MATH/lines_angles_lab.html',
+      description: 'Drag a ray on a 360° protractor to master Acute, Right, Obtuse, Straight & Reflex angles (Ch 2).'
     },
     {
       id: 'math_numbers',
@@ -252,6 +252,24 @@
       description: 'Prime numbers, factors, divisibility tests, and integer rules.'
     },
     {
+      id: 'math_datahandling',
+      subjectId: 'MATH',
+      chapterNum: 4,
+      title: 'Data Handling Interactive Sandbox',
+      subject: 'Mathematics',
+      path: 'WEBAPPS/GANITAPRAKAASH_MATH/index_datahandling_ch04.html',
+      description: 'Frequency tables, tally marks, bar charts, and data interpretation simulator.'
+    },
+    {
+      id: 'math_perimeter_area',
+      subjectId: 'MATH',
+      chapterNum: 6,
+      title: 'Perimeter & Area Grid Tile Builder',
+      subject: 'Mathematics',
+      path: 'WEBAPPS/GANITAPRAKAASH_MATH/perimeter_area_grid.html',
+      description: 'Paint unit squares to compare Area vs. glowing Perimeter boundaries (Ch 6).'
+    },
+    {
       id: 'math_fractions',
       subjectId: 'MATH',
       chapterNum: 7,
@@ -261,6 +279,15 @@
       description: 'Interactive fraction bars, number line, and LCM common-denominator visualiser (Ch 7).'
     },
     {
+      id: 'math_symmetry',
+      subjectId: 'MATH',
+      chapterNum: 9,
+      title: 'Line Symmetry & Mirror Folding Studio',
+      subject: 'Mathematics',
+      path: 'WEBAPPS/GANITAPRAKAASH_MATH/symmetry_mirror.html',
+      description: 'Paint with live 1-line and 4-way mirror reflection across dashed axes of symmetry (Ch 9).'
+    },
+    {
       id: 'math_integers',
       subjectId: 'MATH',
       chapterNum: 10,
@@ -268,6 +295,24 @@
       subject: 'Mathematics',
       path: 'WEBAPPS/GANITAPRAKAASH_MATH/integers_elevator.html',
       description: 'Skyscraper & basement integer jump lab for positive/negative operations (Ch 10).'
+    },
+    {
+      id: 'sci_separation',
+      subjectId: 'SCIENCE',
+      chapterNum: 9,
+      title: 'Separation Methods Virtual Bench',
+      subject: 'Science',
+      path: 'WEBAPPS/CURIOSITY_SCIENCE/separation_lab.html',
+      description: 'Use Magnet, Filtration & Evaporation in sequence to recover pure salt (Ch 9).'
+    },
+    {
+      id: 'eng_voice',
+      subjectId: 'ENGLISH',
+      chapterNum: 4,
+      title: 'Active ↔ Passive Voice Sentence Transformer',
+      subject: 'English',
+      path: 'WEBAPPS/POORVI_ENGLISH/voice_transformer.html',
+      description: 'Flip Subject, Verb & Object blocks between Active and Passive Voice (PA-2 & Annual).'
     },
     {
       id: 'ncert_sandbox',

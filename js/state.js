@@ -377,7 +377,7 @@ function handleLabPostMessage(event) {
   if (!msg || msg.type !== 'DEVAM_LAB_PROGRESS') return;
 
   recordStudyActivity(msg.kind || 'quizzes');
-  if ((msg.subjectId === 'MATH' || ['math_numbers', 'math_datahandling', 'math_fractions', 'math_integers'].includes(msg.labId)) && appState.todayTasks && !appState.todayTasks.quiz) {
+  if ((msg.subjectId || msg.labId) && appState.todayTasks && !appState.todayTasks.quiz) {
     appState.todayTasks.quiz = true;
     saveTodayTasks();
   }

@@ -5,7 +5,7 @@
  * - Tier 2 (PDF_CACHE): Opened NCERT chapter & syllabus PDFs persisted across app-shell updates
  *   so students never lose hundreds of MBs of cached textbooks when code/styles update.
  */
-const APP_SHELL_CACHE = 'devam-shell-v3-ux3';
+const APP_SHELL_CACHE = 'devam-shell-v3-ux4';
 const PDF_CACHE = 'devam-pdfs-v1';
 
 const CORE_ASSETS = [
@@ -44,10 +44,15 @@ const CORE_ASSETS = [
   './classes/class6/annual-paper-math.js',
   './classes/class6/annual-paper-ssc.js',
   './classes/class6/annual-paper-english.js',
+  './WEBAPPS/GANITAPRAKAASH_MATH/lines_angles_lab.html',
   './WEBAPPS/GANITAPRAKAASH_MATH/index_datahandling_ch04.html',
   './WEBAPPS/GANITAPRAKAASH_MATH/mathquiz_numbers.html',
+  './WEBAPPS/GANITAPRAKAASH_MATH/perimeter_area_grid.html',
   './WEBAPPS/GANITAPRAKAASH_MATH/fractions_slicer.html',
+  './WEBAPPS/GANITAPRAKAASH_MATH/symmetry_mirror.html',
   './WEBAPPS/GANITAPRAKAASH_MATH/integers_elevator.html',
+  './WEBAPPS/CURIOSITY_SCIENCE/separation_lab.html',
+  './WEBAPPS/POORVI_ENGLISH/voice_transformer.html',
   './WEBAPPS/Sandboxes_Quiz_MS/ncert-learning-app/index.html',
   './WEBAPPS/Sandboxes_Quiz_MS/ncert-learning-app/app.js',
   './WEBAPPS/Sandboxes_Quiz_MS/ncert-learning-app/style.css',
