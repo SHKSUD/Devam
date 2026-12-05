@@ -247,9 +247,24 @@ html[data-skin="sunset"] .ive-mode-btn.active {
   background: linear-gradient(135deg, #FBBF24, #FB7185, #D946EF);
 }
 
-.ive-skin-dot-daylight {
-  background: linear-gradient(135deg, #FAFAF9, #E0E7FF, #4F46E5);
-  border-color: rgba(20, 22, 31, 0.22);
+.ive-skin-dot-daylight,
+.ive-skin-dot-slate {
+  background: linear-gradient(135deg, #4b5563, #374151, #60a5fa);
+  border-color: rgba(229, 231, 235, 0.3);
+}
+
+html[data-skin="slate"] {
+  --bg-app: #181a1f;
+  --bg-surface: #232730;
+  --bg-elevated: #2c313c;
+  --text-primary: #e5e7eb;
+  --text-secondary: #9ca3af;
+  --text-tertiary: #6b7280;
+  --accent-primary: #60a5fa;
+  --neon-g1: #60a5fa;
+  --neon-g2: #94a3b8;
+  --neon-gradient: linear-gradient(135deg, #60a5fa 0%, #94a3b8 100%);
+  --neon-glow: rgba(96, 165, 250, 0.18);
 }
 
 .ive-more-skins-grid {

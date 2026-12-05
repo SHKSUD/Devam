@@ -489,6 +489,7 @@ function renderIveHome() {
         ${modeSwitcherHtml}
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <button class="ive-home-mode-pill" onclick="switchTab('focus')" title="Distraction-free Pomodoro + Split PDF + Notes">⏱ Focus</button>
+          <button class="ive-home-mode-pill ${typeof isSnowfallActive === 'function' && isSnowfallActive() ? 'active' : ''}" onclick="toggleSnowfall()" title="Toggle gentle winter snowfall">❄️ Snow</button>
           ${compactSkinChipHtml}
           <span class="ive-home-streak-text">${displayStreak}-day streak &nbsp;·&nbsp; ${escapeHtml(topCountdownText)}</span>
         </div>

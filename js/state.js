@@ -393,8 +393,71 @@ const STUDENT_SKINS = [
   { id: 'cyber', label: 'Cyber', fullName: 'Cyber Neon (Cyan → Violet)', theme: 'dark', themeColor: '#070914' },
   { id: 'aurora', label: 'Aurora', fullName: 'Aurora Neon (Emerald → Sky)', theme: 'dark', themeColor: '#061014' },
   { id: 'sunset', label: 'Sunset', fullName: 'Sunset Neon (Amber → Magenta)', theme: 'dark', themeColor: '#110914' },
-  { id: 'daylight', label: 'Daylight', fullName: 'Daylight (Clean Light)', theme: 'light', themeColor: '#4F46E5' }
+  { id: 'slate', label: 'Slate Grey', fullName: 'Slate Grey (Soft Charcoal)', theme: 'dark', themeColor: '#181a1f' }
 ];
+
+function isSnowfallActive() {
+  try { return localStorage.getItem('devam_snowfall_on') === '1'; } catch (e) { return false; }
+}
+
+function applySnowfall(active) {
+  let canvas = document.getElementById('devamSnowCanvas');
+  if (!active) {
+    if (canvas) canvas.remove();
+    if (window._devamSnowRaf) { cancelAnimationFrame(window._devamSnowRaf); window._devamSnowRaf = null; }
+    return;
+  }
+  if (!canvas) {
+    canvas = document.createElement('canvas');
+    canvas.id = 'devamSnowCanvas';
+    canvas.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:2;opacity:0.65;';
+    document.body.appendChild(canvas);
+  }
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const resize = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
+  resize();
+  const flakes = Array.from({ length: 38 }, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    r: 1.2 + Math.random() * 2.4,
+    vy: 0.45 + Math.random() * 0.85,
+    vx: (Math.random() - 0.5) * 0.4
+  }));
+  if (window._devamSnowRaf) cancelAnimationFrame(window._devamSnowRaf);
+  const tick = () => {
+    if (!document.getElementById('devamSnowCanvas')) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = 'rgba(226, 232, 240, 0.78)';
+    ctx.beginPath();
+    for (const f of flakes) {
+      f.y += f.vy;
+      f.x += f.vx;
+      if (f.y > canvas.height) { f.y = -4; f.x = Math.random() * canvas.width; }
+      if (f.x > canvas.width) f.x = 0;
+      if (f.x < 0) f.x = canvas.width;
+      ctx.moveTo(f.x, f.y);
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+    }
+    ctx.fill();
+    window._devamSnowRaf = requestAnimationFrame(tick);
+  };
+  tick();
+}
+
+function toggleSnowfall() {
+  const next = !isSnowfallActive();
+  try { localStorage.setItem('devam_snowfall_on', next ? '1' : '0'); } catch (e) {}
+  applySnowfall(next);
+  if (typeof renderIveHome === 'function' && appState.activeTab === 'home') renderIveHome();
+  if (typeof showToast === 'function') showToast(next ? '❄️ Gentle snowfall enabled' : 'Snowfall turned off');
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('DOMContentLoaded', () => {
+    if (isSnowfallActive()) applySnowfall(true);
+  });
+}
 
 function applySkin(skinId, silent = false) {
   const valid = STUDENT_SKINS.find(s => s.id === skinId) || STUDENT_SKINS[0];

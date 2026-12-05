@@ -314,7 +314,10 @@ function buildDynamicQuizPool(subjectId, chapterNum = null) {
 
   // Stratified round-robin chapter sampling for multi-chapter Term quizzes (PA1/MIDTERM/PA2/ANNUAL)
   const termChs = getTermChapters(subjectId, chapterNum);
-  if (termChs && termChs.length > 1 && pool.length > 5) {
+  const isTermQuiz = Boolean(termChs && termChs.length > 0);
+  const targetCount = isTermQuiz ? Math.min(30, Math.max(25, pool.length)) : 10;
+
+  if (termChs && termChs.length > 1 && pool.length > targetCount) {
     const byChapter = new Map();
     pool.forEach(item => {
       const k = item.chapterNum || 0;
@@ -323,10 +326,10 @@ function buildDynamicQuizPool(subjectId, chapterNum = null) {
     });
     const buckets = shuffleArr([...byChapter.values()].map(b => shuffleArr(b)));
     const picked = [];
-    while (picked.length < 5) {
+    while (picked.length < targetCount) {
       let added = false;
       for (const b of buckets) {
-        if (b.length && picked.length < 5) {
+        if (b.length && picked.length < targetCount) {
           picked.push(b.pop());
           added = true;
         }
@@ -336,8 +339,20 @@ function buildDynamicQuizPool(subjectId, chapterNum = null) {
     return picked;
   }
 
+  // Top up regular single-chapter sessions to at least 10 questions from subject pool if needed
+  if (!isTermQuiz && pool.length < targetCount) {
+    const seen = new Set(pool.map(x => (x.question || '').trim().toLowerCase().slice(0, 90)));
+    const extra = shuffleArr([...(QUIZ_DATABASE[subjectId] || [])]).filter(x => {
+      const k = (x.question || '').trim().toLowerCase().slice(0, 90);
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+    pool = [...pool, ...extra.slice(0, targetCount - pool.length)];
+  }
+
   shuffleArr(pool);
-  return pool.slice(0, 5);
+  return pool.slice(0, targetCount);
 }
 
 function populateQuizSelectors(subjectId, chapterNum) {

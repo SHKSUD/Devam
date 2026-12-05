@@ -225,7 +225,17 @@ function renderFocusMode() {
                   ${escapeHtml(ch.name.split(' ')[0])}
                 </button>
               `).join('')}
+              <button class="focus-preset-btn ${window._focusYtOpen ? 'active' : ''}" onclick="window._focusYtOpen = !window._focusYtOpen; renderFocusMode();" title="Stream relaxing study piano from YouTube (requires internet)">
+                🎵 YT Relaxing
+              </button>
             </div>
+            ${window._focusYtOpen ? `
+              <div style="margin-top:10px;border-radius:10px;overflow:hidden;border:1px solid var(--border-subtle);">
+                ${navigator.onLine === false
+                  ? '<div style="padding:10px;font-size:12px;color:var(--text-secondary);">You are offline — use Brown Noise, Soft Rain, or Warm Tone above (100% offline).</div>'
+                  : '<iframe width="100%" height="152" src="https://www.youtube-nocookie.com/embed/jfKfPfyJRdk?rel=0" title="Relaxing Study Music" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>'}
+              </div>
+            ` : ''}
           </div>
         </div>
 
