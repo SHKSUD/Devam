@@ -498,19 +498,19 @@ function applySnowfall(active) {
   if (!canvas) {
     canvas = document.createElement('canvas');
     canvas.id = 'devamSnowCanvas';
-    canvas.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:2;opacity:0.65;';
+    canvas.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:2;opacity:0.4;';
     document.body.appendChild(canvas);
   }
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   const resize = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
   resize();
-  const flakes = Array.from({ length: 38 }, () => ({
+  const flakes = Array.from({ length: 30 }, () => ({
     x: Math.random() * canvas.width,
     y: Math.random() * canvas.height,
-    r: 1.2 + Math.random() * 2.4,
-    vy: 0.45 + Math.random() * 0.85,
-    vx: (Math.random() - 0.5) * 0.4
+    r: 0.7 + Math.random() * 1.1,
+    vy: 0.35 + Math.random() * 0.65,
+    vx: (Math.random() - 0.5) * 0.3
   }));
   if (window._devamSnowRaf) cancelAnimationFrame(window._devamSnowRaf);
   const tick = () => {
