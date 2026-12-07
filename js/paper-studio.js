@@ -7,6 +7,7 @@ let annualPaperState = {
   termMode: 'ANNUAL',   // 'PA1' | 'MIDTERM' | 'PA2' | 'ANNUAL'
   setMode: 'A',         // 'A' | 'B' | 'RANDOM'
   replicaMode: false,   // false = Studio Mode, true = Exact School Replica Paper Look
+  toolsDrawerOpen: false,
   reproNumber: 1,
   showAllAnswers: false,
   examTimerActive: false,
@@ -1115,50 +1116,53 @@ function renderAnnualPaperStudio() {
   const dateInfo = getSubjectExamDateInfo(subId, annualPaperState.termMode);
 
   wrap.innerHTML = `
-    <!-- Top Studio Control Bar -->
+    <!-- Top Studio Control Bar (Single-Row Touch-Swipeable + Collapsible Tools) -->
     <div class="annual-studio-toolbar">
-      <div class="annual-studio-left">
-        <div class="mode-seg-pill" title="Select Term Exam Pattern & Syllabus">
-          <button class="mode-seg-btn ${annualPaperState.termMode === 'PA1' ? 'active' : ''}" onclick="selectAnnualPaperTerm('PA1')">PA-1 (25M)</button>
-          <button class="mode-seg-btn ${annualPaperState.termMode === 'MIDTERM' ? 'active' : ''}" onclick="selectAnnualPaperTerm('MIDTERM')">Mid-Term (60M)</button>
-          <button class="mode-seg-btn ${annualPaperState.termMode === 'PA2' ? 'active' : ''}" onclick="selectAnnualPaperTerm('PA2')">PA-2 (25M)</button>
-          <button class="mode-seg-btn ${annualPaperState.termMode === 'ANNUAL' ? 'active' : ''}" onclick="selectAnnualPaperTerm('ANNUAL')">Annual (60M)</button>
-        </div>
-        <div class="mode-seg-pill">
-          <button class="mode-seg-btn ${annualPaperState.setMode === 'A' ? 'active' : ''}" onclick="selectAnnualPaperSet('A')">Set A</button>
-          <button class="mode-seg-btn ${annualPaperState.setMode === 'B' ? 'active' : ''}" onclick="selectAnnualPaperSet('B')">Set B</button>
-        </div>
-        <button class="btn-suave gemini-btn" onclick="reproduceAnnualPaper()" title="Dynamically reproduce a fresh ${termCfg.maxMarks}-mark ${termCfg.label} paper">
-          ↻ Reproduce New Paper
+      <div class="annual-studio-swipe-row">
+        <select class="focus-select annual-term-select" aria-label="Select Term Exam" onchange="selectAnnualPaperTerm(this.value)">
+          <option value="PA1" ${annualPaperState.termMode === 'PA1' ? 'selected' : ''}>PA-1 (25M)</option>
+          <option value="MIDTERM" ${annualPaperState.termMode === 'MIDTERM' ? 'selected' : ''}>Mid-Term (60M)</option>
+          <option value="PA2" ${annualPaperState.termMode === 'PA2' ? 'selected' : ''}>PA-2 (25M)</option>
+          <option value="ANNUAL" ${annualPaperState.termMode === 'ANNUAL' ? 'selected' : ''}>Annual (60M)</option>
+        </select>
+        <button class="btn-suave" onclick="selectAnnualPaperSet('${annualPaperState.setMode === 'A' ? 'B' : 'A'}')" title="Tap to switch between Set A and Set B">
+          ${annualPaperState.setMode === 'RANDOM' ? `Set Mix #${annualPaperState.reproNumber}` : `Set ${annualPaperState.setMode} ⇄`}
         </button>
         ${isExamActive ? `
           <button class="btn-suave primary" onclick="submitExamSimulation(false)">
-            ✓ Submit &amp; Grade Exam
+            ✓ Submit &amp; Grade
           </button>
         ` : `
-          <button class="btn-suave ai-btn" onclick="startExamSimulation()" title="Start ${examDurationShort} timed exam simulation with locked hints and post-exam readiness report">
+          <button class="btn-suave ai-btn" onclick="startExamSimulation()" title="Start ${examDurationShort} timed exam simulation">
             ⏱️ Start ${examDurationShort} Exam
           </button>
         `}
-        <button class="btn-suave ${annualPaperState.replicaMode ? 'primary' : ''}" onclick="toggleReplicaPaperStyle()" title="Switch between Dark Studio View and Exact Printed School Paper Replica">
-          ${annualPaperState.replicaMode ? '📄 School Replica (ON)' : '📄 School Paper Replica'}
-        </button>
-      </div>
-
-      <div class="annual-studio-right">
         <span class="annual-score-pill">${isExamActive ? `Answered: <strong>${answeredCount}/${totalSecA}</strong>` : `MCQs: <strong>${correctCount}/${totalSecA}</strong>`}</span>
-        ${isExamActive ? '' : `
-          <button class="btn-suave ${annualPaperState.showAllAnswers ? 'primary' : ''}" onclick="toggleAnnualAnswerKey()">
-            ${annualPaperState.showAllAnswers ? '✓ All Answers Shown' : '👁️ Full Answer Key'}
-          </button>
-        `}
-        <button class="btn-suave" onclick="openReader('${syllabusPath}', '${escapeJs(bp.subject)} Official Syllabus', 'SYLLABUS', { preferSplit: true, subjectId: '${subId}' })">
-          ◫ Split-View Syllabus
-        </button>
-        <button class="btn-suave" onclick="printAnnualPaper()">
-          🖨️ Print / Save PDF
+        <button class="btn-suave ${annualPaperState.toolsDrawerOpen ? 'primary' : ''}" onclick="annualPaperState.toolsDrawerOpen = !annualPaperState.toolsDrawerOpen; renderAnnualPaperStudio();">
+          ⚙ Tools ${annualPaperState.toolsDrawerOpen ? '▴' : '▾'}
         </button>
       </div>
+      ${annualPaperState.toolsDrawerOpen ? `
+        <div class="annual-tools-drawer">
+          <button class="btn-suave gemini-btn" onclick="reproduceAnnualPaper()" title="Shuffle a fresh ${termCfg.maxMarks}-mark ${termCfg.label} paper">
+            ↻ Reproduce New Paper
+          </button>
+          <button class="btn-suave ${annualPaperState.replicaMode ? 'primary' : ''}" onclick="toggleReplicaPaperStyle()">
+            ${annualPaperState.replicaMode ? '📄 School Replica (ON)' : '📄 School Paper Replica'}
+          </button>
+          ${isExamActive ? '' : `
+            <button class="btn-suave ${annualPaperState.showAllAnswers ? 'primary' : ''}" onclick="toggleAnnualAnswerKey()">
+              ${annualPaperState.showAllAnswers ? '✓ All Answers Shown' : '👁️ Full Answer Key'}
+            </button>
+          `}
+          <button class="btn-suave" onclick="openReader('${syllabusPath}', '${escapeJs(bp.subject)} Official Syllabus', 'SYLLABUS', { preferSplit: true, subjectId: '${subId}' })">
+            ◫ Split-View Syllabus
+          </button>
+          <button class="btn-suave" onclick="printAnnualPaper()">
+            🖨️ Print / Save PDF
+          </button>
+        </div>
+      ` : ''}
     </div>
 
     ${examSimulationBannerHtml}

@@ -1,22 +1,42 @@
 /* ===================== REPRODUCIBLE ANNUAL EXAMINATION PAPER STUDIO ===================== */
 .annual-studio-toolbar {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 8px;
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: 14px;
-  padding: 12px 16px;
+  padding: 10px 14px;
   margin-bottom: 12px;
 }
-.annual-studio-left,
-.annual-studio-right {
+.annual-studio-swipe-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  white-space: nowrap;
+}
+.annual-studio-swipe-row::-webkit-scrollbar { display: none; }
+.annual-studio-swipe-row > * {
+  flex-shrink: 0;
+  scroll-snap-align: start;
+}
+.annual-term-select {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.annual-tools-drawer {
   display: flex;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-subtle);
 }
 .annual-score-pill {
   font-size: 12.5px;
