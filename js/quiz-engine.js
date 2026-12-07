@@ -712,7 +712,7 @@ function renderConceptPanel(sub, chapterNum) {
     return `
       <div class="concept-card ${mastered ? 'mastered' : ''}" id="concept-${c.id}">
         <div class="concept-head">
-          <span class="concept-section">§ ${escapeHtml(c.section)}</span>
+          <span class="concept-section">Sec ${escapeHtml(c.section)}</span>
           <span class="concept-title">${idx + 1}. ${escapeHtml(c.title)}</span>
           <span class="concept-badge">${escapeHtml(schedBadge)}</span>
         </div>
@@ -724,7 +724,7 @@ function renderConceptPanel(sub, chapterNum) {
         <div class="concept-actions">
           <button class="btn-card ai-highlight" onclick="askNotebookAboutConcept('${sub.id}', ${chapterNum}, '${c.id}')">Ask NotebookLM</button>
           <a class="btn-card" href="${videoUrl}" target="_blank" rel="noopener">Find a video</a>
-          <button class="btn-card highlight" onclick="openReader('${escapeJs(pdf)}', '${escapeJs(`${sub.name} — Chapter ${chapterNum}: ${sub.chapters[chapterNum - 1]}`)}', '${sub.code}', { subjectId: '${sub.id}', chapterNum: ${chapterNum} })">Read § ${escapeHtml(c.section)} in book</button>
+          <button class="btn-card highlight" onclick="openReader('${escapeJs(pdf)}', '${escapeJs(`${sub.name} — Chapter ${chapterNum}: ${sub.chapters[chapterNum - 1]}`)}', '${sub.code}', { subjectId: '${sub.id}', chapterNum: ${chapterNum} })">Read Sec ${escapeHtml(c.section)} in book</button>
           ${mastered ? `<button class="btn-card" onclick="resetConcept('${sub.id}', ${chapterNum}, '${c.id}')">Practise again</button>` : ''}
         </div>
       </div>`;
@@ -980,7 +980,7 @@ function renderConceptHub(category = 'ALL') {
         <div class="swipe-focus-card concept-flashcard ${mastered ? 'mastered' : ''}">
           <div class="swipe-card-header">
             <div>
-              <div class="swipe-kicker">${escapeHtml(item.subjectName)} · Ch ${item.chapterNum}: ${escapeHtml(item.chapterTitle)} · §${escapeHtml(item.section)}</div>
+              <div class="swipe-kicker">${escapeHtml(item.subjectName)} · Ch ${item.chapterNum}: ${escapeHtml(item.chapterTitle)} · Sec ${escapeHtml(item.section)}</div>
               <h3 class="swipe-subject-title">${escapeHtml(item.title)}</h3>
             </div>
             <div style="display:flex; align-items:center; gap:8px;">
@@ -1053,7 +1053,7 @@ function renderConceptHub(category = 'ALL') {
 
         <div class="concept-hub-footer">
           <div class="concept-resource-tags">
-            <span class="res-tag">PDF §${escapeHtml(item.section)}</span>
+            <span class="res-tag">Book Sec ${escapeHtml(item.section)}</span>
             ${hasSandbox ? '<span class="res-tag gemini">🧪 Sandbox</span>' : ''}
             ${hasVideo ? '<span class="res-tag gemini">✦ Video</span>' : ''}
             ${hasFormulas ? '<span class="res-tag">Formulas</span>' : ''}
@@ -1088,7 +1088,7 @@ function openConceptHubDetail(subjectId, chapterNum, conceptId) {
     titleEl.innerHTML = `${escapeHtml(concept.title)} ${mastered ? '<span class="concept-badge" style="margin-left:8px;">Mastered ✓</span>' : ''}`;
   }
   if (metaEl) {
-    metaEl.textContent = `${sub.name} (${sub.book}) • Chapter ${chapterNum}: ${chapterName} • Section § ${concept.section}`;
+    metaEl.textContent = `${sub.name} (${sub.book}) • Chapter ${chapterNum}: ${chapterName} • Section ${concept.section}`;
   }
 
   // 1. PDF Preview & Actions
