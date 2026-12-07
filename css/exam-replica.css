@@ -13,11 +13,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  scroll-snap-type: x proximity;
-  scrollbar-width: none;
-  white-space: nowrap;
+  flex-wrap: wrap;
 }
 .annual-studio-swipe-row::-webkit-scrollbar { display: none; }
 .annual-studio-swipe-row > * {

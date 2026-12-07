@@ -1116,7 +1116,7 @@ function renderAnnualPaperStudio() {
   const dateInfo = getSubjectExamDateInfo(subId, annualPaperState.termMode);
 
   wrap.innerHTML = `
-    <!-- Top Studio Control Bar (Single-Row Touch-Swipeable + Collapsible Tools) -->
+    <!-- Top Studio Control Bar (Single-Row Compact + Collapsible Tools) -->
     <div class="annual-studio-toolbar">
       <div class="annual-studio-swipe-row">
         <select class="focus-select annual-term-select" aria-label="Select Term Exam" onchange="selectAnnualPaperTerm(this.value)">
@@ -1126,18 +1126,21 @@ function renderAnnualPaperStudio() {
           <option value="ANNUAL" ${annualPaperState.termMode === 'ANNUAL' ? 'selected' : ''}>Annual (60M)</option>
         </select>
         <button class="btn-suave" onclick="selectAnnualPaperSet('${annualPaperState.setMode === 'A' ? 'B' : 'A'}')" title="Tap to switch between Set A and Set B">
-          ${annualPaperState.setMode === 'RANDOM' ? `Set Mix #${annualPaperState.reproNumber}` : `Set ${annualPaperState.setMode} ⇄`}
+          ${annualPaperState.setMode === 'RANDOM' ? `Mix #${annualPaperState.reproNumber}` : `Set ${annualPaperState.setMode} ⇄`}
         </button>
         ${isExamActive ? `
           <button class="btn-suave primary" onclick="submitExamSimulation(false)">
-            ✓ Submit &amp; Grade
+            ✓ Submit
           </button>
         ` : `
           <button class="btn-suave ai-btn" onclick="startExamSimulation()" title="Start ${examDurationShort} timed exam simulation">
-            ⏱️ Start ${examDurationShort} Exam
+            ⏱️ Start Exam
           </button>
         `}
-        <span class="annual-score-pill">${isExamActive ? `Answered: <strong>${answeredCount}/${totalSecA}</strong>` : `MCQs: <strong>${correctCount}/${totalSecA}</strong>`}</span>
+        <button class="btn-suave ${annualPaperState.replicaMode ? 'primary' : ''}" onclick="toggleReplicaPaperStyle()" title="Switch between Dark Studio View and White School Paper Replica">
+          ${annualPaperState.replicaMode ? '📄 Replica (ON)' : '📄 Replica'}
+        </button>
+        <span class="annual-score-pill">${isExamActive ? `<strong>${answeredCount}/${totalSecA}</strong>` : `MCQs: <strong>${correctCount}/${totalSecA}</strong>`}</span>
         <button class="btn-suave ${annualPaperState.toolsDrawerOpen ? 'primary' : ''}" onclick="annualPaperState.toolsDrawerOpen = !annualPaperState.toolsDrawerOpen; renderAnnualPaperStudio();">
           ⚙ Tools ${annualPaperState.toolsDrawerOpen ? '▴' : '▾'}
         </button>
@@ -1146,9 +1149,6 @@ function renderAnnualPaperStudio() {
         <div class="annual-tools-drawer">
           <button class="btn-suave gemini-btn" onclick="reproduceAnnualPaper()" title="Shuffle a fresh ${termCfg.maxMarks}-mark ${termCfg.label} paper">
             ↻ Reproduce New Paper
-          </button>
-          <button class="btn-suave ${annualPaperState.replicaMode ? 'primary' : ''}" onclick="toggleReplicaPaperStyle()">
-            ${annualPaperState.replicaMode ? '📄 School Replica (ON)' : '📄 School Paper Replica'}
           </button>
           ${isExamActive ? '' : `
             <button class="btn-suave ${annualPaperState.showAllAnswers ? 'primary' : ''}" onclick="toggleAnnualAnswerKey()">
