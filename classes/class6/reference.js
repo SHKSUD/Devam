@@ -591,5 +591,19 @@
     }
   ];
 
-  registerClassData('6', { formulas, videos });
+  // Curated Local Experiment Videos Bucket (Flow / Lab Demonstrations)
+  // To add a new experiment video: place the .mp4 under MEDIA/<SUBJECT>/ and append one entry below.
+  const experiments = [
+    {
+      id: 'exp_sci_ch9_separation',
+      subjectId: 'SCIENCE',
+      chapterNum: 9,
+      title: 'Lab Experiment: Separating Iron, Sand & Salt from Water',
+      duration: '8 sec · Macro Demo',
+      videoPath: 'MEDIA/SCIENCE/ch09_separation_mixtures.mp4',
+      summary: 'Watch Magnetic Separation → Filtration (Residue & Filtrate) → Evaporation crystallising pure white salt.'
+    }
+  ];
+
+  registerClassData('6', { formulas, videos, experiments });
 })();

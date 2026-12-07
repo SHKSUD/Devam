@@ -27,6 +27,7 @@ const DEEP_LEARNING_DATA = ACTIVE_CLASS.data.deepLearning || { verticals: [], mi
 const QUIZ_DATA = ACTIVE_CLASS.data.quiz || {};
 const FORMULA_DATABASE = ACTIVE_CLASS.data.formulas || [];
 const CURATED_VIDEOS_DATABASE = ACTIVE_CLASS.data.videos || [];
+const EXPERIMENTS_DATABASE = ACTIVE_CLASS.data.experiments || [];
 const CONCEPTS = ACTIVE_CLASS.data.concepts || {};
 const EXAM_BLUEPRINTS = ACTIVE_CLASS.data.examBlueprints || {};
 
@@ -108,8 +109,9 @@ appState.showCoverageReport = false;
 
 const SR_INTERVAL_DAYS = { 1: 0, 2: 1, 3: 3, 4: 7, 5: 14 };
 const IDB_NAME = 'DevamStudyDB';
-const IDB_VERSION = 1;
+const IDB_VERSION = 2;
 const IDB_STORE = 'progress_v2';
+const IDB_LIBRARY_STORE = 'student_library';
 let idbInstance = null;
 const localStateUpdatedAt = {};
 
@@ -124,6 +126,10 @@ function openStudyIndexedDB() {
         if (!db.objectStoreNames.contains(IDB_STORE)) {
           db.createObjectStore(IDB_STORE, { keyPath: 'key' });
         }
+        if (!db.objectStoreNames.contains(IDB_LIBRARY_STORE)) {
+          const libStore = db.createObjectStore(IDB_LIBRARY_STORE, { keyPath: 'id' });
+          libStore.createIndex('by_subject_ch', ['subjectId', 'chapterNum'], { unique: false });
+        }
       };
       req.onsuccess = (e) => {
         idbInstance = e.target.result;
@@ -133,6 +139,59 @@ function openStudyIndexedDB() {
     } catch (err) {
       resolve(null);
     }
+  });
+}
+
+async function addStudentLibraryItem(item) {
+  const db = await openStudyIndexedDB();
+  if (!db) return null;
+  const entry = {
+    id: item.id || ('lib_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)),
+    subjectId: item.subjectId || 'GENERAL',
+    chapterNum: Number(item.chapterNum) || 0,
+    kind: item.kind || 'note', // 'note' | 'file' | 'link'
+    title: item.title || 'Untitled Note',
+    text: item.text || '',
+    url: item.url || '',
+    mimeType: item.mimeType || '',
+    fileName: item.fileName || '',
+    blob: item.blob || null,
+    createdAt: Date.now()
+  };
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(IDB_LIBRARY_STORE, 'readwrite');
+      tx.objectStore(IDB_LIBRARY_STORE).put(entry);
+      tx.oncomplete = () => resolve(entry);
+      tx.onerror = () => resolve(null);
+    } catch (e) { resolve(null); }
+  });
+}
+
+async function getStudentLibraryForChapter(subjectId, chapterNum) {
+  const db = await openStudyIndexedDB();
+  if (!db) return [];
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(IDB_LIBRARY_STORE, 'readonly');
+      const idx = tx.objectStore(IDB_LIBRARY_STORE).index('by_subject_ch');
+      const req = idx.getAll([subjectId, Number(chapterNum)]);
+      req.onsuccess = () => resolve((req.result || []).sort((a, b) => b.createdAt - a.createdAt));
+      req.onerror = () => resolve([]);
+    } catch (e) { resolve([]); }
+  });
+}
+
+async function deleteStudentLibraryItem(id) {
+  const db = await openStudyIndexedDB();
+  if (!db) return false;
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(IDB_LIBRARY_STORE, 'readwrite');
+      tx.objectStore(IDB_LIBRARY_STORE).delete(id);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+    } catch (e) { resolve(false); }
   });
 }
 

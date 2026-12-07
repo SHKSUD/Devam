@@ -3,68 +3,39 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Separation Methods Virtual Bench — Class 6 Science Ch 9</title>
+<title>Separation Methods Multi-Mixture Lab — Class 6 Science Ch 9</title>
 <style>
   :root {
-    --bg: #0f172a;
-    --card: #1e293b;
-    --border: rgba(148, 163, 184, 0.24);
-    --text: #f8fafc;
-    --muted: #94a3b8;
-    --accent: #22c55e;
-    --warn: #f59e0b;
+    --bg: #0f172a; --card: #1e293b; --border: rgba(148,163,184,0.24);
+    --text: #f8fafc; --muted: #94a3b8; --accent: #22c55e; --warn: #f59e0b;
   }
   * { box-sizing: border-box; }
-  body {
-    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: var(--bg); color: var(--text); padding: 18px; line-height: 1.5;
-  }
-  .wrap { max-width: 840px; margin: 0 auto; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); padding: 18px; line-height: 1.5; }
+  .wrap { max-width: 860px; margin: 0 auto; }
   .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
   .kicker { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #4ade80; font-weight: 700; }
   h1 { margin: 2px 0 0; font-size: 20px; }
-  .pill {
-    padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
-    background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(34, 197, 94, 0.4); color: #86efac;
-  }
+  .pill { padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; background: rgba(34,197,94,0.14); border: 1px solid rgba(34,197,94,0.4); color: #86efac; }
   .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
-  .beaker-stage {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: center;
-  }
+  .mix-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .mix-tab { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border); background: rgba(255,255,255,0.06); color: var(--text); font-size: 12.5px; font-weight: 700; cursor: pointer; }
+  .mix-tab.active { background: var(--accent); color: #052e16; border-color: transparent; }
+  .mix-tab.done { border-color: rgba(34,197,94,0.55); }
+  .beaker-stage { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: center; }
   @media (max-width: 640px) { .beaker-stage { grid-template-columns: 1fr; } }
   .beaker {
-    background: rgba(15, 23, 42, 0.78);
-    border: 2px solid rgba(148, 163, 184, 0.35);
-    border-top: none;
-    border-radius: 0 0 20px 20px;
-    padding: 16px;
-    min-height: 165px;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    gap: 8px;
+    background: rgba(15,23,42,0.78); border: 2px solid rgba(148,163,184,0.35); border-top: none;
+    border-radius: 0 0 20px 20px; padding: 16px; min-height: 160px; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px;
   }
   .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
-  .item-chip {
-    padding: 6px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
-    border: 1px solid rgba(255,255,255,0.2);
-  }
-  .chip-iron { background: rgba(148,163,184,0.22); color: #e2e8f0; }
-  .chip-sand { background: rgba(245,158,11,0.22); color: #fcd34d; }
-  .chip-salt { background: rgba(248,250,252,0.18); color: #ffffff; }
-  .chip-water { background: rgba(56,189,248,0.22); color: #7dd3fc; }
+  .item-chip { padding: 6px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; border: 1px solid rgba(255,255,255,0.2); background: rgba(148,163,184,0.2); }
   .tools { display: flex; flex-direction: column; gap: 8px; }
-  .btn {
-    padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border);
-    background: rgba(15, 23, 42, 0.65); color: var(--text); font-size: 13.5px; font-weight: 700; cursor: pointer; text-align: left;
-  }
-  .btn:hover { border-color: #4ade80; background: rgba(34, 197, 94, 0.14); }
+  .btn { padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border); background: rgba(15,23,42,0.65); color: var(--text); font-size: 13.5px; font-weight: 700; cursor: pointer; text-align: left; }
+  .btn:hover:not(:disabled) { border-color: #4ade80; background: rgba(34,197,94,0.14); }
   .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-  .log-box {
-    margin-top: 12px; padding: 10px 12px; border-radius: 10px;
-    background: rgba(15, 23, 42, 0.6); border-left: 3px solid #4ade80; font-size: 13px;
-  }
+  .log-box { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: rgba(15,23,42,0.6); border-left: 3px solid #4ade80; font-size: 13px; }
   .recovered-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; font-size: 12px; }
+  video { width: 100%; border-radius: 10px; border: 1px solid var(--border); background: #000; margin-top: 10px; max-height: 320px; }
 </style>
 </head>
 <body>
@@ -72,100 +43,144 @@
   <div class="header">
     <div>
       <div class="kicker">Curiosity Science · Ch 9 · Methods of Separation (PA-2 &amp; Annual)</div>
-      <h1>Virtual Separation Bench — Recover Pure Salt!</h1>
+      <h1>Multi-Mixture Virtual Separation Bench</h1>
     </div>
-    <span class="pill" id="masteryPill">Step 0 / 3 Complete</span>
+    <span class="pill" id="masteryPill">Mixtures Solved: 0 / 3</span>
   </div>
 
   <div class="card">
-    <p style="margin-top:0;font-size:13.5px;color:var(--muted);">
-      <strong>Mission:</strong> Your beaker holds a muddy mixture of <strong>Iron Filings + Sand + Salt + Water</strong>. Apply the 3 separation methods in the <strong>correct scientific order</strong> to isolate pure salt crystals!
-    </p>
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <div>
+        <div class="kicker">Flow Macro Experiment Video</div>
+        <div style="font-size:14px;font-weight:700;">Watch: Magnetic Separation → Filtration → Evaporation</div>
+      </div>
+      <button class="mix-tab" id="toggleVideoBtn" onclick="toggleVideo()">🎬 Watch Experiment (8s)</button>
+    </div>
+    <div id="videoWrap" style="display:none;">
+      <video id="expVideo" controls playsinline preload="metadata" src="../../MEDIA/SCIENCE/ch09_separation_mixtures.mp4"></video>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="mix-tabs" id="mixTabs"></div>
+    <p id="mixMission" style="margin-top:0;font-size:13.5px;color:var(--muted);"></p>
+
     <div class="beaker-stage">
       <div>
-        <div style="font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:700;margin-bottom:4px;">Inside Beaker Now</div>
-        <div class="beaker">
-          <div class="chip-row" id="beakerContents"></div>
-        </div>
+        <div style="font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:700;margin-bottom:4px;">Inside Container Now</div>
+        <div class="beaker"><div class="chip-row" id="beakerContents"></div></div>
         <div class="recovered-row" id="recoveredRow"></div>
       </div>
-
-      <div class="tools">
-        <button class="btn" id="btnMagnet" onclick="applyTool('magnet')">🧲 1. Magnetic Separation (Bar Magnet)</button>
-        <button class="btn" id="btnFilter" onclick="applyTool('filter')">🧪 2. Filtration (Filter Paper &amp; Funnel)</button>
-        <button class="btn" id="btnEvap" onclick="applyTool('evap')">🔥 3. Evaporation (Heat on Burner)</button>
-        <button class="btn" style="text-align:center;" onclick="resetLab()">↺ Reset Mixture</button>
-      </div>
+      <div class="tools" id="toolsCol"></div>
     </div>
 
-    <div class="log-box" id="labLog">Choose your first separation tool on the right!</div>
+    <div class="log-box" id="labLog">Choose your first separation method on the right!</div>
   </div>
 </div>
 
 <script>
-  let state = { iron: true, sand: true, salt: true, water: true, stepsDone: 0 };
+  const MIXTURES = [
+    {
+      id: 'salt_mix',
+      title: '1. Iron + Sand + Salt + Water',
+      mission: 'Recover pure white salt crystals by removing Iron Filings, filtering Sand, and evaporating Water in order.',
+      items: ['🧲 Iron Filings', '⏳ Sand (Insoluble)', '🧂 Salt (Dissolved)', '💧 Water'],
+      tools: [
+        { key: 'magnet', label: '🧲 1. Magnetic Separation (Bar Magnet)', ok: () => true, msg: '✓ Magnetic Separation! Iron filings clung to the bar magnet.' },
+        { key: 'filter', label: '🧪 2. Filtration (Filter Paper & Funnel)', req: 'magnet', warn: '⚠ Pull out Iron Filings with the Magnet FIRST!', msg: '✓ Filtration! Sand trapped as Residue; salty Filtrate collected.' },
+        { key: 'evap', label: '🔥 3. Evaporation (Heat on Burner)', req: 'filter', warn: '⚠ Filter out insoluble Sand (and Iron) BEFORE evaporating!', msg: '🏆 Pure white Salt crystals recovered!' }
+      ]
+    },
+    {
+      id: 'wheat_husk',
+      title: '2. Wheat Grains + Light Husk',
+      mission: 'Separate heavy Wheat grains from dry light Husk after threshing.',
+      items: ['🌾 Heavy Wheat Grains', '🍂 Light Dry Husk'],
+      tools: [
+        { key: 'handpick', label: '✋ Handpicking', ok: () => false, warn: '⚠ Too many tiny husk flakes for handpicking! Use wind/air.', msg: '' },
+        { key: 'winnow', label: '💨 Winnowing (Blowing Air / Wind)', ok: () => true, msg: '🏆 Winnowing worked! Wind carried away light husk while heavy wheat fell straight down.' },
+        { key: 'filter', label: '🧪 Filtration', ok: () => false, warn: '⚠ Filtration is for insoluble solids in liquids, not dry grains + husk!', msg: '' }
+      ]
+    },
+    {
+      id: 'muddy_water',
+      title: '3. Muddy Pond Water',
+      mission: 'Clear muddy water first by letting heavy soil settle, pouring gently, then trapping fine clay.',
+      items: ['🪨 Heavy Soil Particles', '🌫️ Fine Suspended Clay', '💧 Pond Water'],
+      tools: [
+        { key: 'sediment', label: '⏳ 1. Sedimentation & Decantation', ok: () => true, msg: '✓ Heavy soil settled at the bottom (Sedimentation) and clearer water was poured off (Decantation).' },
+        { key: 'filter', label: '🧪 2. Filtration (Filter Paper)', req: 'sediment', warn: '⚠ Let heavy soil settle first (Sedimentation) so it doesn’t clog the filter paper immediately!', msg: '🏆 Crystal-clear Filtrate collected! Microscopic pores trapped the fine clay.' },
+        { key: 'churn', label: '🌀 Churning', ok: () => false, warn: '⚠ Churning separates butter from curd/cream, not mud from water!', msg: '' }
+      ]
+    }
+  ];
 
-  function render() {
-    const chips = [];
-    if (state.iron) chips.push('<span class="item-chip chip-iron">🧲 Iron Filings (Magnetic)</span>');
-    if (state.sand) chips.push('<span class="item-chip chip-sand">⏳ Sand (Insoluble)</span>');
-    if (state.salt) chips.push('<span class="item-chip chip-salt">🧂 Salt (Soluble)</span>');
-    if (state.water) chips.push('<span class="item-chip chip-water">💧 Water (Solvent)</span>');
-    document.getElementById('beakerContents').innerHTML = chips.join('');
+  let curMixIdx = 0;
+  let completedSet = new Set();
+  let doneSteps = new Set();
 
-    const rec = [];
-    if (!state.iron) rec.push('<span class="pill">✓ Iron Separated</span>');
-    if (!state.sand) rec.push('<span class="pill">✓ Sand Residue Filtered</span>');
-    if (!state.water && state.salt && !state.sand && !state.iron) rec.push('<span class="pill">🏆 Pure Salt Crystals!</span>');
-    document.getElementById('recoveredRow').innerHTML = rec.join('');
-
-    document.getElementById('masteryPill').textContent = `Step ${state.stepsDone} / 3 Complete`;
-    document.getElementById('btnMagnet').disabled = !state.iron;
-    document.getElementById('btnFilter').disabled = !state.sand;
-    document.getElementById('btnEvap').disabled = !state.water;
+  function toggleVideo() {
+    const w = document.getElementById('videoWrap');
+    const open = w.style.display === 'none';
+    w.style.display = open ? 'block' : 'none';
+    document.getElementById('toggleVideoBtn').textContent = open ? '✕ Hide Experiment Video' : '🎬 Watch Experiment (8s)';
+    if (!open) { try { document.getElementById('expVideo').pause(); } catch (e) {} }
   }
 
-  function applyTool(tool) {
+  function selectMix(idx) {
+    curMixIdx = idx;
+    doneSteps = new Set();
+    document.getElementById('labLog').style.borderLeftColor = '#4ade80';
+    document.getElementById('labLog').textContent = 'Choose the right separation method on the right!';
+    render();
+  }
+
+  function applyTool(key) {
+    const mix = MIXTURES[curMixIdx];
+    const tool = mix.tools.find(t => t.key === key);
     const log = document.getElementById('labLog');
-    if (tool === 'magnet') {
-      state.iron = false;
-      state.stepsDone++;
-      log.style.borderLeftColor = '#4ade80';
-      log.innerHTML = '<strong>✓ Magnetic Separation worked!</strong> Iron filings are magnetic and clung to the bar magnet, leaving Sand + Salt + Water.';
-    } else if (tool === 'filter') {
-      if (state.iron) {
-        log.style.borderLeftColor = '#f59e0b';
-        log.innerHTML = '<strong>⚠ Better order:</strong> Pull out the magnetic Iron Filings with the Bar Magnet FIRST so sand and iron don’t mix on the filter paper!';
-        return;
+    if (!tool) return;
+    if (tool.ok && !tool.ok()) {
+      log.style.borderLeftColor = '#f59e0b';
+      log.innerHTML = `<strong>${tool.warn}</strong>`;
+      return;
+    }
+    if (tool.req && !doneSteps.has(tool.req)) {
+      log.style.borderLeftColor = '#f59e0b';
+      log.innerHTML = `<strong>${tool.warn}</strong>`;
+      return;
+    }
+    doneSteps.add(key);
+    log.style.borderLeftColor = '#4ade80';
+    log.innerHTML = `<strong>${tool.msg}</strong>`;
+
+    const requiredTools = mix.tools.filter(t => !t.ok || t.ok()).map(t => t.key);
+    if (requiredTools.every(k => doneSteps.has(k))) {
+      completedSet.add(mix.id);
+      document.getElementById('masteryPill').textContent = `Mixtures Solved: ${completedSet.size} / 3`;
+      if (completedSet.size === MIXTURES.length) {
+        try {
+          window.parent.postMessage({
+            type: 'DEVAM_LAB_PROGRESS', event: 'complete', kind: 'quizzes',
+            subjectId: 'SCIENCE', labId: 'sci_separation', score: 3, total: 3
+          }, '*');
+        } catch (e) {}
       }
-      state.sand = false;
-      state.stepsDone++;
-      log.style.borderLeftColor = '#4ade80';
-      log.innerHTML = '<strong>✓ Filtration worked!</strong> Insoluble Sand stayed on the filter paper as <strong>Residue</strong>; clear salty water passed through as <strong>Filtrate</strong>.';
-    } else if (tool === 'evap') {
-      if (state.iron || state.sand) {
-        log.style.borderLeftColor = '#f59e0b';
-        log.innerHTML = '<strong>⚠ Wait!</strong> If you evaporate now, the salt will stay contaminated with insoluble sand/iron! Remove Iron and Filter out Sand first.';
-        return;
-      }
-      state.water = false;
-      state.stepsDone = 3;
-      log.style.borderLeftColor = '#4ade80';
-      log.innerHTML = '<strong>🏆 Evaporation complete!</strong> Water turned into vapour, leaving behind <strong>pure white Salt crystals</strong>! (Just like coastal salt pans in Gujarat!)';
-      try {
-        window.parent.postMessage({
-          type: 'DEVAM_LAB_PROGRESS', event: 'complete', kind: 'quizzes',
-          subjectId: 'SCIENCE', labId: 'sci_separation', score: 3, total: 3
-        }, '*');
-      } catch (e) {}
     }
     render();
   }
 
-  function resetLab() {
-    state = { iron: true, sand: true, salt: true, water: true, stepsDone: 0 };
-    document.getElementById('labLog').innerHTML = 'Mixture reset! Choose your first separation tool.';
-    render();
+  function render() {
+    document.getElementById('mixTabs').innerHTML = MIXTURES.map((m, i) =>
+      `<button class="mix-tab ${i === curMixIdx ? 'active' : ''} ${completedSet.has(m.id) ? 'done' : ''}" onclick="selectMix(${i})">${completedSet.has(m.id) ? '✓ ' : ''}${m.title}</button>`
+    ).join('');
+    const mix = MIXTURES[curMixIdx];
+    document.getElementById('mixMission').innerHTML = `<strong>Mission:</strong> ${mix.mission}`;
+    document.getElementById('beakerContents').innerHTML = mix.items.map(it => `<span class="item-chip">${it}</span>`).join('');
+    document.getElementById('recoveredRow').innerHTML = [...doneSteps].map(k => `<span class="pill">✓ ${k}</span>`).join('');
+    document.getElementById('toolsCol').innerHTML = mix.tools.map(t =>
+      `<button class="btn" ${doneSteps.has(t.key) ? 'disabled' : ''} onclick="applyTool('${t.key}')">${t.label}</button>`
+    ).join('') + `<button class="btn" style="text-align:center;" onclick="selectMix(${curMixIdx})">↺ Reset Mixture</button>`;
   }
 
   render();

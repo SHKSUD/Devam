@@ -1529,6 +1529,27 @@ function renderChapterPage() {
           </button>
         `}
         ${(() => {
+          const exps = (typeof EXPERIMENTS_DATABASE !== 'undefined' ? EXPERIMENTS_DATABASE : []).filter(e => e.subjectId === sub.id && Number(e.chapterNum) === n);
+          if (!exps.length) return '';
+          return exps.map(exp => `
+            <div style="border-bottom:1px solid var(--border-subtle);padding:12px 0;">
+              <button class="ive-hairline-row" style="border-bottom:none;" onclick="const p=document.getElementById('expPlayer_${exp.id}');if(p){p.style.display=p.style.display==='none'?'block':'none';}">
+                <div class="ive-row-left">
+                  <span class="ive-row-num">🎬</span>
+                  <div>
+                    <div class="ive-row-title">${escapeHtml(exp.title)}</div>
+                    <div class="ive-row-sub">${escapeHtml(exp.summary)}</div>
+                  </div>
+                </div>
+                <div class="ive-row-right"><span>${escapeHtml(exp.duration || 'Demo')}</span><span class="ive-row-chevron">›</span></div>
+              </button>
+              <div id="expPlayer_${exp.id}" style="display:none;margin-top:10px;">
+                <video controls playsinline preload="metadata" src="${escapeHtml(exp.videoPath)}" style="width:100%;max-height:340px;border-radius:12px;background:#000;"></video>
+              </div>
+            </div>
+          `).join('');
+        })()}
+        ${(() => {
           const sb = (typeof findSandboxForConcept === 'function') ? findSandboxForConcept(sub.id, n) : null;
           if (!sb) return '';
           return `
@@ -1665,9 +1686,13 @@ function renderChapterPage() {
 
       <div class="ive-chapter-tab-panel">
         ${tabPanelHtml}
+        <div id="chapterPersonalLibrary" style="margin-top:26px;"></div>
       </div>
     </div>
   `;
+  if (typeof loadChapterPersonalLibrary === 'function') {
+    loadChapterPersonalLibrary(sub.id, n);
+  }
 }
 
 function chapterNotebookPrompt(sub, n) {
@@ -1683,6 +1708,104 @@ function askNotebookAboutChapter(subjectId, n) {
   if (navigator.clipboard) {
     navigator.clipboard.writeText(chapterNotebookPrompt(sub, n)).then(() => { showToast('Study prompt copied — paste it into NotebookLM'); open(); }, open);
   } else open();
+}
+
+// ---------------------------------------------------------------------------
+// STUDENT PERSONAL LIBRARY (IndexedDB Offline Notes, Links & Local Videos)
+// ---------------------------------------------------------------------------
+let personalLibFormOpen = false;
+
+async function loadChapterPersonalLibrary(subjectId, chapterNum) {
+  const box = document.getElementById('chapterPersonalLibrary');
+  if (!box || typeof getStudentLibraryForChapter !== 'function') return;
+  const items = await getStudentLibraryForChapter(subjectId, chapterNum);
+
+  const itemsHtml = items.length ? items.map(it => {
+    let previewHtml = '';
+    if (it.kind === 'file' && it.blob) {
+      const url = URL.createObjectURL(it.blob);
+      if ((it.mimeType || '').startsWith('video/')) {
+        previewHtml = `<video controls playsinline src="${url}" style="width:100%;max-height:260px;border-radius:10px;background:#000;margin-top:8px;"></video>`;
+      } else if ((it.mimeType || '').startsWith('image/')) {
+        previewHtml = `<img src="${url}" alt="${escapeHtml(it.title)}" style="max-width:100%;max-height:240px;border-radius:10px;margin-top:8px;" />`;
+      } else {
+        previewHtml = `<a href="${url}" target="_blank" rel="noopener" class="btn-card" style="display:inline-block;margin-top:6px;">Open ${escapeHtml(it.fileName || 'File')} ↗</a>`;
+      }
+    } else if (it.kind === 'link' && it.url) {
+      previewHtml = `<a href="${escapeHtml(it.url)}" target="_blank" rel="noopener" class="link-btn-minimal" style="display:inline-block;margin-top:6px;">${escapeHtml(it.url)} ↗</a>`;
+    }
+    return `
+      <div style="padding:12px 14px;border:1px solid var(--border-subtle);border-radius:12px;background:var(--bg-surface);margin-top:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <div style="font-weight:700;font-size:14px;">${it.kind === 'file' ? '🎬' : (it.kind === 'link' ? '🔗' : '📝')} ${escapeHtml(it.title)}</div>
+          <button class="btn-card" style="padding:4px 10px;font-size:11px;" onclick="removePersonalLibraryItem('${escapeJs(it.id)}', '${subjectId}', ${chapterNum})">Delete</button>
+        </div>
+        ${it.text ? `<div style="font-size:13px;color:var(--text-secondary);margin-top:6px;white-space:pre-wrap;">${escapeHtml(it.text)}</div>` : ''}
+        ${previewHtml}
+      </div>
+    `;
+  }).join('') : `<div style="font-size:12.5px;color:var(--text-tertiary);margin-top:8px;">No personal notes or videos attached to Chapter ${chapterNum} yet.</div>`;
+
+  box.innerHTML = `
+    <div style="border-top:1px solid var(--border-subtle);padding-top:18px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div>
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--accent-primary);">My Personal Library (Saved Offline)</div>
+          <div style="font-size:14px;font-weight:700;">Attach Notes, Experiment Videos, or Links to Ch ${chapterNum}</div>
+        </div>
+        <button class="btn-suave" onclick="personalLibFormOpen = !personalLibFormOpen; loadChapterPersonalLibrary('${subjectId}', ${chapterNum});">
+          ${personalLibFormOpen ? '✕ Cancel' : '+ Attach Note / Video'}
+        </button>
+      </div>
+
+      ${personalLibFormOpen ? `
+        <div style="margin-top:12px;padding:14px;border:1px solid var(--border-subtle);border-radius:12px;background:var(--bg-surface);display:flex;flex-direction:column;gap:8px;">
+          <input id="libTitleInput" type="text" placeholder="Title (e.g., My Evaporation Notes or Kitchen Experiment)" style="padding:8px 10px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-app);color:var(--text-primary);font-size:13px;" />
+          <textarea id="libTextInput" rows="2" placeholder="Write quick notes or paste a video link (optional)..." style="padding:8px 10px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-app);color:var(--text-primary);font-size:13px;"></textarea>
+          <input id="libFileInput" type="file" accept="video/*,image/*,.pdf" style="font-size:12px;color:var(--text-secondary);" />
+          <div style="display:flex;gap:8px;justify-content:flex-end;">
+            <button class="ive-btn-primary-pill" style="padding:8px 16px;font-size:13px;" onclick="saveChapterPersonalLibraryItem('${subjectId}', ${chapterNum})">Save to My Library</button>
+          </div>
+        </div>
+      ` : ''}
+
+      ${itemsHtml}
+    </div>
+  `;
+}
+
+async function saveChapterPersonalLibraryItem(subjectId, chapterNum) {
+  const titleEl = document.getElementById('libTitleInput');
+  const textEl = document.getElementById('libTextInput');
+  const fileEl = document.getElementById('libFileInput');
+  const file = fileEl && fileEl.files && fileEl.files[0];
+  const rawText = (textEl ? textEl.value : '').trim();
+  const title = (titleEl ? titleEl.value : '').trim() || (file ? file.name : 'My Study Note');
+  if (!file && !rawText) {
+    if (typeof showToast === 'function') showToast('Write a note, paste a link, or choose a video/file first.');
+    return;
+  }
+  const isUrl = !file && /^https?:\/\//i.test(rawText);
+  await addStudentLibraryItem({
+    subjectId,
+    chapterNum,
+    kind: file ? 'file' : (isUrl ? 'link' : 'note'),
+    title,
+    text: isUrl ? '' : rawText,
+    url: isUrl ? rawText : '',
+    mimeType: file ? file.type : '',
+    fileName: file ? file.name : '',
+    blob: file || null
+  });
+  personalLibFormOpen = false;
+  if (typeof showToast === 'function') showToast('Saved offline to your Personal Library!');
+  loadChapterPersonalLibrary(subjectId, chapterNum);
+}
+
+async function removePersonalLibraryItem(id, subjectId, chapterNum) {
+  await deleteStudentLibraryItem(id);
+  if (typeof showToast === 'function') showToast('Removed from Personal Library.');
+  loadChapterPersonalLibrary(subjectId, chapterNum);
 }
 
 // ---------------------------------------------------------------------------
