@@ -348,7 +348,7 @@ function buildDynamicQuizPool(subjectId, chapterNum = null) {
       seen.add(k);
       return true;
     });
-    pool = [...pool, ...extra.slice(0, targetCount - pool.length)];
+    pool.push(...extra.slice(0, targetCount - pool.length));
   }
 
   shuffleArr(pool);
