@@ -342,7 +342,7 @@ function buildDynamicQuizPool(subjectId, chapterNum = null) {
   // Top up regular single-chapter sessions to at least 10 questions from subject pool if needed
   if (!isTermQuiz && pool.length < targetCount) {
     const seen = new Set(pool.map(x => (x.question || '').trim().toLowerCase().slice(0, 90)));
-    const extra = shuffleArr([...(QUIZ_DATABASE[subjectId] || [])]).filter(x => {
+    const extra = shuffleArr([...(QUIZ_DATA[subjectId] || [])]).filter(x => {
       const k = (x.question || '').trim().toLowerCase().slice(0, 90);
       if (seen.has(k)) return false;
       seen.add(k);

@@ -119,6 +119,9 @@ function openStudyIndexedDB() {
   return new Promise((resolve) => {
     if (typeof indexedDB === 'undefined') { resolve(null); return; }
     if (idbInstance) { resolve(idbInstance); return; }
+    let settled = false;
+    const done = (val) => { if (!settled) { settled = true; resolve(val); } };
+    const timer = setTimeout(() => done(null), 1000);
     try {
       const req = indexedDB.open(IDB_NAME, IDB_VERSION);
       req.onupgradeneeded = (e) => {
@@ -131,20 +134,32 @@ function openStudyIndexedDB() {
           libStore.createIndex('by_subject_ch', ['subjectId', 'chapterNum'], { unique: false });
         }
       };
+      req.onblocked = () => { clearTimeout(timer); done(null); };
       req.onsuccess = (e) => {
+        clearTimeout(timer);
         idbInstance = e.target.result;
-        resolve(idbInstance);
+        idbInstance.onversionchange = () => {
+          try { idbInstance.close(); } catch (err) {}
+          idbInstance = null;
+        };
+        done(idbInstance);
       };
-      req.onerror = () => resolve(null);
+      req.onerror = () => { clearTimeout(timer); done(null); };
     } catch (err) {
-      resolve(null);
+      clearTimeout(timer);
+      done(null);
     }
   });
 }
 
+function getLibLocalFallback() {
+  try { return JSON.parse(localStorage.getItem('devam_personal_lib_v1') || '[]'); } catch (e) { return []; }
+}
+function saveLibLocalFallback(arr) {
+  try { localStorage.setItem('devam_personal_lib_v1', JSON.stringify(arr)); } catch (e) {}
+}
+
 async function addStudentLibraryItem(item) {
-  const db = await openStudyIndexedDB();
-  if (!db) return null;
   const entry = {
     id: item.id || ('lib_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)),
     subjectId: item.subjectId || 'GENERAL',
@@ -158,6 +173,13 @@ async function addStudentLibraryItem(item) {
     blob: item.blob || null,
     createdAt: Date.now()
   };
+  const db = await openStudyIndexedDB();
+  if (!db) {
+    const all = getLibLocalFallback();
+    all.unshift({ ...entry, blob: null });
+    saveLibLocalFallback(all);
+    return entry;
+  }
   return new Promise((resolve) => {
     try {
       const tx = db.transaction(IDB_LIBRARY_STORE, 'readwrite');
@@ -170,7 +192,11 @@ async function addStudentLibraryItem(item) {
 
 async function getStudentLibraryForChapter(subjectId, chapterNum) {
   const db = await openStudyIndexedDB();
-  if (!db) return [];
+  if (!db) {
+    return getLibLocalFallback()
+      .filter(it => it.subjectId === subjectId && Number(it.chapterNum) === Number(chapterNum))
+      .sort((a, b) => b.createdAt - a.createdAt);
+  }
   return new Promise((resolve) => {
     try {
       const tx = db.transaction(IDB_LIBRARY_STORE, 'readonly');
@@ -184,7 +210,10 @@ async function getStudentLibraryForChapter(subjectId, chapterNum) {
 
 async function deleteStudentLibraryItem(id) {
   const db = await openStudyIndexedDB();
-  if (!db) return false;
+  if (!db) {
+    saveLibLocalFallback(getLibLocalFallback().filter(it => it.id !== id));
+    return true;
+  }
   return new Promise((resolve) => {
     try {
       const tx = db.transaction(IDB_LIBRARY_STORE, 'readwrite');

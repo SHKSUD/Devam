@@ -1717,10 +1717,41 @@ let personalLibFormOpen = false;
 
 async function loadChapterPersonalLibrary(subjectId, chapterNum) {
   const box = document.getElementById('chapterPersonalLibrary');
-  if (!box || typeof getStudentLibraryForChapter !== 'function') return;
+  if (!box) return;
+
+  // Render shell & form immediately without waiting on IndexedDB
+  box.innerHTML = `
+    <div style="border-top:1px solid var(--border-subtle);padding-top:18px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div>
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--accent-primary);">My Personal Library (Saved Offline)</div>
+          <div style="font-size:14px;font-weight:700;">Attach Notes, Experiment Videos, or Links to Ch ${chapterNum}</div>
+        </div>
+        <button class="btn-suave" onclick="personalLibFormOpen = !personalLibFormOpen; loadChapterPersonalLibrary('${subjectId}', ${chapterNum});">
+          ${personalLibFormOpen ? '✕ Cancel' : '+ Attach Note / Video'}
+        </button>
+      </div>
+
+      ${personalLibFormOpen ? `
+        <div style="margin-top:12px;padding:14px;border:1px solid var(--border-subtle);border-radius:12px;background:var(--bg-surface);display:flex;flex-direction:column;gap:8px;">
+          <input id="libTitleInput" type="text" placeholder="Title (e.g., My Evaporation Notes or Kitchen Experiment)" style="padding:8px 10px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-app);color:var(--text-primary);font-size:13px;" />
+          <textarea id="libTextInput" rows="2" placeholder="Write quick notes or paste a video link (optional)..." style="padding:8px 10px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-app);color:var(--text-primary);font-size:13px;"></textarea>
+          <input id="libFileInput" type="file" accept="video/*,image/*,.pdf" style="font-size:12px;color:var(--text-secondary);" />
+          <div style="display:flex;gap:8px;justify-content:flex-end;">
+            <button class="ive-btn-primary-pill" style="padding:8px 16px;font-size:13px;" onclick="saveChapterPersonalLibraryItem('${subjectId}', ${chapterNum})">Save to My Library</button>
+          </div>
+        </div>
+      ` : ''}
+
+      <div id="personalLibItemsList"></div>
+    </div>
+  `;
+
+  const listEl = document.getElementById('personalLibItemsList');
+  if (!listEl || typeof getStudentLibraryForChapter !== 'function') return;
   const items = await getStudentLibraryForChapter(subjectId, chapterNum);
 
-  const itemsHtml = items.length ? items.map(it => {
+  listEl.innerHTML = items.length ? items.map(it => {
     let previewHtml = '';
     if (it.kind === 'file' && it.blob) {
       const url = URL.createObjectURL(it.blob);
@@ -1745,33 +1776,6 @@ async function loadChapterPersonalLibrary(subjectId, chapterNum) {
       </div>
     `;
   }).join('') : `<div style="font-size:12.5px;color:var(--text-tertiary);margin-top:8px;">No personal notes or videos attached to Chapter ${chapterNum} yet.</div>`;
-
-  box.innerHTML = `
-    <div style="border-top:1px solid var(--border-subtle);padding-top:18px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <div>
-          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--accent-primary);">My Personal Library (Saved Offline)</div>
-          <div style="font-size:14px;font-weight:700;">Attach Notes, Experiment Videos, or Links to Ch ${chapterNum}</div>
-        </div>
-        <button class="btn-suave" onclick="personalLibFormOpen = !personalLibFormOpen; loadChapterPersonalLibrary('${subjectId}', ${chapterNum});">
-          ${personalLibFormOpen ? '✕ Cancel' : '+ Attach Note / Video'}
-        </button>
-      </div>
-
-      ${personalLibFormOpen ? `
-        <div style="margin-top:12px;padding:14px;border:1px solid var(--border-subtle);border-radius:12px;background:var(--bg-surface);display:flex;flex-direction:column;gap:8px;">
-          <input id="libTitleInput" type="text" placeholder="Title (e.g., My Evaporation Notes or Kitchen Experiment)" style="padding:8px 10px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-app);color:var(--text-primary);font-size:13px;" />
-          <textarea id="libTextInput" rows="2" placeholder="Write quick notes or paste a video link (optional)..." style="padding:8px 10px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-app);color:var(--text-primary);font-size:13px;"></textarea>
-          <input id="libFileInput" type="file" accept="video/*,image/*,.pdf" style="font-size:12px;color:var(--text-secondary);" />
-          <div style="display:flex;gap:8px;justify-content:flex-end;">
-            <button class="ive-btn-primary-pill" style="padding:8px 16px;font-size:13px;" onclick="saveChapterPersonalLibraryItem('${subjectId}', ${chapterNum})">Save to My Library</button>
-          </div>
-        </div>
-      ` : ''}
-
-      ${itemsHtml}
-    </div>
-  `;
 }
 
 async function saveChapterPersonalLibraryItem(subjectId, chapterNum) {
