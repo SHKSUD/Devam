@@ -1466,7 +1466,7 @@ function renderChapterPage() {
             </div>
             <div class="ive-video-scrubber-bar">
               <div class="ive-scrubber-track"><div class="ive-scrubber-fill"></div></div>
-              <span class="ive-scrubber-time">4:12  /  ${escapeHtml(durLabel.replace(' mins', ':00').replace(' min', ':00'))}</span>
+              <span class="ive-scrubber-time">${escapeHtml(durLabel.split('•')[0].trim())}</span>
             </div>
           </div>
         </div>
@@ -1505,7 +1505,7 @@ function renderChapterPage() {
               <span class="ive-row-num">${String(idx + 1).padStart(2, '0')}</span>
               <div>
                 <div class="ive-row-title">${escapeHtml(t.title)}</div>
-                <div class="ive-row-sub">${escapeHtml(t.section || video.source || 'Concept lesson')}</div>
+                ${t.section ? `<div class="ive-row-sub">${escapeHtml(String(t.section).replace(/§\s*/g, 'Sec '))}</div>` : ''}
               </div>
             </div>
             <div class="ive-row-right">
@@ -1647,9 +1647,8 @@ function renderChapterPage() {
     tabPanelHtml = renderConceptPanel(sub, n);
   }
 
-  const subtitleMeta = video
-    ? `${video.source || 'Key concepts explained'}  ·  ${video.duration || '12 min'}  ·  no ads`
-    : `${sub.book}  ·  Chapter ${n}  ·  NCERT Textbook`;
+  const cleanVideoDur = video && video.duration ? video.duration.split('•')[0].trim() : '';
+  const subtitleMeta = `${sub.book}  ·  Chapter ${n}${cleanVideoDur ? `  ·  ${cleanVideoDur}` : ''}`;
 
   view.innerHTML = `
     <div class="ive-chapter-wrap">
@@ -1666,8 +1665,8 @@ function renderChapterPage() {
           <h1 class="ive-chapter-title">${escapeHtml(name)}</h1>
           <p class="ive-chapter-meta">${escapeHtml(subtitleMeta)}</p>
         </div>
-        <button class="ive-btn-outline-pill" onclick="startQuiz('${sub.id}', ${n})">
-          Check understanding
+        <button class="ive-btn-outline-pill" onclick="startQuiz('${sub.id}', ${n}, 3)">
+          Check understanding (3 Qs)
         </button>
       </div>
 

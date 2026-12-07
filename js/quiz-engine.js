@@ -410,7 +410,7 @@ function refreshActiveQuiz() {
   startQuiz(activeQuiz.subjectId || 'SCIENCE', activeQuiz.chapterNum || null);
 }
 
-function startQuiz(subjectId, chapterNum = null) {
+function startQuiz(subjectId, chapterNum = null, quickCount = null) {
   let questions = buildDynamicQuizPool(subjectId, chapterNum);
   let fallbackNotice = false;
   if (!questions.length && chapterNum) {
@@ -420,6 +420,9 @@ function startQuiz(subjectId, chapterNum = null) {
   if (!questions.length) {
     showToast(`No quiz questions found for ${subjectId}`);
     return;
+  }
+  if (quickCount && quickCount > 0) {
+    questions = questions.slice(0, quickCount);
   }
 
   activeQuiz = {
