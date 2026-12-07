@@ -397,7 +397,7 @@ function renderIveHome() {
                     ${ex.hasMockPaper ? `${termData.maxMarks}M Paper ›` : `${activeTermKey} Quiz ›`}
                   </button>
                   ${ex.hasMockPaper ? `
-                    <button class="btn-suave" style="font-size:11px;padding:3px 8px;margin-top:4px;" onclick="startQuiz('${ex.subjectId}', '${activeTermKey}')" title="5-Question ${activeTermKey} Quick Quiz">
+                    <button class="btn-suave" style="font-size:11px;padding:3px 8px;margin-top:4px;" onclick="startQuiz('${ex.subjectId}', '${activeTermKey}')" title="25–30 Question ${activeTermKey} Syllabus Quiz">
                       ⚡ Quick Quiz ›
                     </button>
                   ` : ''}
@@ -632,11 +632,11 @@ function renderIvePractice() {
       <div class="ive-page-header">
         <div>
           <h1 class="ive-page-title">Practice</h1>
-          <p class="ive-page-sub">5-question quick quizzes, 60-mark school exam papers, and interactive labs.</p>
+          <p class="ive-page-sub">10-question chapter quizzes, 25–30 question term quizzes, 60-mark school exam papers, and interactive labs.</p>
         </div>
       </div>
 
-      <div class="ive-today-label" style="margin-top:8px;">QUICK QUIZ (5 QUESTIONS · ANNUAL &amp; PA-2 SYLLABUS READY)</div>
+      <div class="ive-today-label" style="margin-top:8px;">TERM &amp; CHAPTER QUIZZES (25–30 EXAM · 10+ REGULAR)</div>
       <div class="ive-hairline-table" style="margin-bottom:40px;">
         ${['SCIENCE', 'MATH', 'SSC', 'HINDI', 'ENGLISH', 'SANSKRIT'].map((id) => {
           const s = SUBJECTS.find(x => x.id === id);
@@ -649,7 +649,7 @@ function renderIvePractice() {
                 <span class="ive-subject-dot" style="background:${col};"></span>
                 <div>
                   <div class="ive-row-title">${escapeHtml(SUBJECT_SHORT_NAMES[s.id] || s.name)} Quiz</div>
-                  <div class="ive-row-sub">5 chapter-stratified Annual Exam questions from ${escapeHtml(s.book)}${annChs ? ` (${annChs.length} Chs)` : ''}</div>
+                  <div class="ive-row-sub">Up to 25–30 chapter-stratified Exam questions from ${escapeHtml(s.book)}${annChs ? ` (${annChs.length} Chs)` : ''}</div>
                 </div>
               </div>
               <div class="ive-row-right" style="gap:8px;">
