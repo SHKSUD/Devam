@@ -53,6 +53,7 @@ let appState = {
   currentReaderDoc: null,
   completedChapters: JSON.parse(localStorage.getItem(classStorageKey('completed', ACTIVE_CLASS.id)) || '{}'),
   mastery: JSON.parse(localStorage.getItem(classStorageKey('mastery', ACTIVE_CLASS.id)) || '{}'),
+  conceptStats: JSON.parse(localStorage.getItem(classStorageKey('concept_stats', ACTIVE_CLASS.id)) || '{}'),
   conceptAnswers: {},
   openConceptPanels: new Set(),
   notebookUrls: JSON.parse(localStorage.getItem(classStorageKey('notebook_urls', ACTIVE_CLASS.id)) || '{}'),
@@ -247,6 +248,7 @@ async function hydrateFromIndexedDB() {
   const keysToSync = [
     ['completed', 'completedChapters'],
     ['mastery', 'mastery'],
+    ['concept_stats', 'conceptStats'],
     ['sr_schedule', 'srSchedule'],
     ['missed_quiz_cards', 'missedQuizCards'],
     ['quiz_attempts', 'quizAttempts'],
@@ -390,17 +392,109 @@ function updateConceptSchedule(conceptId, isCorrect, fromQuiz = false) {
   idbPutProgress('sr_schedule', appState.srSchedule);
 }
 
+function findConceptMetaById(conceptId) {
+  if (!conceptId || typeof CONCEPTS === 'undefined') return null;
+  for (const subId of Object.keys(CONCEPTS)) {
+    const chMap = CONCEPTS[subId] || {};
+    for (const chKey of Object.keys(chMap)) {
+      const found = (chMap[chKey] || []).find(c => c.id === conceptId);
+      if (found) return { subjectId: subId, chapterNum: Number(chKey), concept: found };
+    }
+  }
+  return null;
+}
+
+function resolveConceptIdForQuestion(q, subjectId, chapterNum) {
+  if (q && q.conceptId) return q.conceptId;
+  const chN = (q && (q.chapterNum || q.ch)) || chapterNum || 1;
+  const chConcepts = (typeof CONCEPTS !== 'undefined' && CONCEPTS[subjectId] && CONCEPTS[subjectId][chN]) || [];
+  if (!chConcepts.length) return null;
+  if (chConcepts.length === 1) return chConcepts[0].id;
+
+  const haystack = `${(q && (q.question || q.q)) || ''} ${(q && (q.explanation || q.ans)) || ''}`.toLowerCase();
+  const stopWords = new Set(['that', 'this', 'with', 'from', 'into', 'what', 'when', 'where', 'which', 'have', 'does', 'about', 'their', 'these', 'those', 'between', 'called']);
+  let best = chConcepts[0];
+  let bestScore = -1;
+
+  chConcepts.forEach(c => {
+    const titleTokens = `${c.title || ''}`.toLowerCase().replace(/[^a-z0-9\u0900-\u097f]+/g, ' ').split(/\s+/).filter(w => w.length >= 4 && !stopWords.has(w));
+    const ideaTokens = `${c.idea || ''}`.toLowerCase().replace(/[^a-z0-9\u0900-\u097f]+/g, ' ').split(/\s+/).filter(w => w.length >= 5 && !stopWords.has(w));
+    let score = 0;
+    titleTokens.forEach(w => { if (haystack.includes(w)) score += 3; });
+    ideaTokens.slice(0, 12).forEach(w => { if (haystack.includes(w)) score += 1; });
+    if (score > bestScore) {
+      bestScore = score;
+      best = c;
+    }
+  });
+  return best ? best.id : null;
+}
+
+function recordConceptAttempt(conceptId, isCorrect) {
+  if (!conceptId) return;
+  if (!appState.conceptStats || typeof appState.conceptStats !== 'object') appState.conceptStats = {};
+  const cur = appState.conceptStats[conceptId] || { right: 0, wrong: 0, last: 0 };
+  if (isCorrect) cur.right = (cur.right || 0) + 1;
+  else cur.wrong = (cur.wrong || 0) + 1;
+  cur.last = Date.now();
+  appState.conceptStats[conceptId] = cur;
+  idbPutProgress('concept_stats', appState.conceptStats);
+}
+
+function getWeakConceptsList(limit = 6) {
+  const stats = appState.conceptStats || {};
+  const sched = appState.srSchedule || {};
+  const now = Date.now();
+  const weekMs = 7 * 24 * 60 * 60 * 1000;
+  const candidateIds = new Set([
+    ...Object.keys(stats),
+    ...Object.keys(sched).filter(id => sched[id] && sched[id].missedInQuiz)
+  ]);
+
+  const items = [];
+  candidateIds.forEach(cid => {
+    const st = stats[cid] || { right: 0, wrong: 0, last: 0 };
+    const sc = sched[cid] || {};
+    const right = Number(st.right) || 0;
+    const wrong = Number(st.wrong) || 0;
+    const attempts = right + wrong;
+    const accuracy = attempts > 0 ? Math.round((right / attempts) * 100) : (sc.missedInQuiz ? 0 : 100);
+    const recentMiss = wrong > 0 && st.last && (now - st.last <= weekMs);
+    const lowAccuracy = attempts >= 2 && accuracy < 60;
+    if (!lowAccuracy && !recentMiss && !sc.missedInQuiz) return;
+
+    const meta = findConceptMetaById(cid);
+    if (!meta) return;
+    const sub = SUBJECTS.find(s => s.id === meta.subjectId);
+    const severity = (sc.missedInQuiz ? 40 : 0) + (wrong * 15) + (100 - accuracy);
+    items.push({
+      conceptId: cid,
+      subjectId: meta.subjectId,
+      subjectName: (sub && sub.name) || meta.subjectId,
+      chapterNum: meta.chapterNum,
+      title: meta.concept.title,
+      right,
+      wrong,
+      attempts,
+      accuracy,
+      missedInQuiz: Boolean(sc.missedInQuiz),
+      severity
+    });
+  });
+
+  items.sort((a, b) => b.severity - a.severity || b.wrong - a.wrong);
+  return items.slice(0, limit);
+}
+
 function recordMissedQuizToSpacedRepetition(q, subjectId, chapterNum) {
   const chN = q.chapterNum || chapterNum || 1;
   const sub = SUBJECTS.find(s => s.id === subjectId);
   const chTitle = (sub && sub.chapters[chN - 1]) || q.chapter || `Chapter ${chN}`;
 
-  // 1. Demote matching chapter concept to Box 1 (Due Today · Missed in Quiz)
-  const chConcepts = (CONCEPTS[subjectId] && CONCEPTS[subjectId][chN]) || [];
-  if (chConcepts.length > 0) {
-    const qLower = (q.question || '').toLowerCase();
-    const bestMatch = chConcepts.find(c => qLower.includes((c.title || '').toLowerCase().split(' ')[0])) || chConcepts[0];
-    updateConceptSchedule(bestMatch.id, false, true);
+  // 1. Demote exact matching concept to Box 1 (Due Today · Missed in Quiz)
+  const resolvedConceptId = resolveConceptIdForQuestion(q, subjectId, chN);
+  if (resolvedConceptId) {
+    updateConceptSchedule(resolvedConceptId, false, true);
   }
 
   // 2. Also upsert the exact missed question into missedQuizCards so it appears at top of Revise
@@ -408,6 +502,7 @@ function recordMissedQuizToSpacedRepetition(q, subjectId, chapterNum) {
   const existingIdx = appState.missedQuizCards.findIndex(c => c.id === cardId);
   const cardObj = {
     id: cardId,
+    conceptId: resolvedConceptId,
     subjectId,
     subjectName: (sub && sub.name) || subjectId,
     chapterNum: chN,
@@ -426,6 +521,7 @@ function recordMissedQuizToSpacedRepetition(q, subjectId, chapterNum) {
     appState.missedQuizCards.unshift(cardObj);
   }
   idbPutProgress('missed_quiz_cards', appState.missedQuizCards);
+  return resolvedConceptId;
 }
 
 function answerMissedQuizCard(cardId, optIdx) {

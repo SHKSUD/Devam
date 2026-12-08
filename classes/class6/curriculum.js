@@ -240,7 +240,8 @@
       title: 'Dot-Pattern & Sequence Visualizer',
       subject: 'Mathematics',
       path: 'WEBAPPS/GANITAPRAKAASH_MATH/patterns_visualizer.html',
-      description: 'Stack odd numbers into squares, build triangular numbers, and explore Virahānka sequences (Ch 1).'
+      description: 'Stack odd numbers into squares, build triangular numbers, and explore Virahānka sequences (Ch 1).',
+      presets: { 'm1-sequences': 'odd_squares', 'm1-visualise': 'triangular', 'm1-relations': 'virahanka', 'm1-shapes': 'polygons' }
     },
     {
       id: 'math_angles',
@@ -249,7 +250,8 @@
       title: 'Lines & Angles Interactive Protractor Lab',
       subject: 'Mathematics',
       path: 'WEBAPPS/GANITAPRAKAASH_MATH/lines_angles_lab.html',
-      description: 'Drag a ray on a 360° protractor to master Acute, Right, Obtuse, Straight & Reflex angles (Ch 2).'
+      description: 'Drag a ray on a 360° protractor to master Acute, Right, Obtuse, Straight & Reflex angles (Ch 2).',
+      presets: { 'm2-point-line': 'ray', 'm2-angle': 'acute', 'm2-measure': 'right', 'm2-types': 'obtuse' }
     },
     {
       id: 'math_numbers',
@@ -258,7 +260,8 @@
       title: '50-Question Master Number Play Challenge',
       subject: 'Mathematics',
       path: 'WEBAPPS/GANITAPRAKAASH_MATH/mathquiz_numbers.html',
-      description: 'Prime numbers, factors, divisibility tests, and integer rules.'
+      description: 'Prime numbers, factors, divisibility tests, and integer rules.',
+      presets: { 'm3-supercells': 'supercells', 'm3-digits': 'kaprekar', 'm3-collatz': 'collatz', 'm3-estimate': 'estimate', 'm3-games': 'games' }
     },
     {
       id: 'math_datahandling',
@@ -267,7 +270,8 @@
       title: 'Data Handling Interactive Sandbox',
       subject: 'Mathematics',
       path: 'WEBAPPS/GANITAPRAKAASH_MATH/index_datahandling_ch04.html',
-      description: 'Frequency tables, tally marks, bar charts, and data interpretation simulator.'
+      description: 'Frequency tables, tally marks, bar charts, and data interpretation simulator.',
+      presets: { 'm4-organise': 'tally', 'm4-pictograph': 'pictograph', 'm4-bargraph': 'bargraph' }
     },
     {
       id: 'math_primes',
@@ -276,7 +280,8 @@
       title: 'Prime Sieve & Factor Tree Lab',
       subject: 'Mathematics',
       path: 'WEBAPPS/GANITAPRAKAASH_MATH/prime_sieve_tree.html',
-      description: 'Interactive Sieve of Eratosthenes (1–50) and live prime factorisation builder (Ch 5).'
+      description: 'Interactive Sieve of Eratosthenes (1–50) and live prime factorisation builder (Ch 5).',
+      presets: { 'm5-common': 'common', 'm5-primes': 'sieve', 'm5-coprime': 'coprime', 'm5-factorise': 'tree', 'm5-divisibility': 'divisibility' }
     },
     {
       id: 'math_perimeter_area',
@@ -285,7 +290,8 @@
       title: 'Perimeter & Area Grid Tile Builder',
       subject: 'Mathematics',
       path: 'WEBAPPS/GANITAPRAKAASH_MATH/perimeter_area_grid.html',
-      description: 'Paint unit squares to compare Area vs. glowing Perimeter boundaries (Ch 6).'
+      description: 'Paint unit squares to compare Area vs. glowing Perimeter boundaries (Ch 6).',
+      presets: { 'm6-perimeter': 'perimeter', 'm6-area': 'area', 'm6-triangle': 'triangle' }
     },
     {
       id: 'math_fractions',
@@ -294,7 +300,8 @@
       title: 'Fractions Visual Slicer & LCM Lab',
       subject: 'Mathematics',
       path: 'WEBAPPS/GANITAPRAKAASH_MATH/fractions_slicer.html',
-      description: 'Interactive fraction bars, number line, and LCM common-denominator visualiser (Ch 7).'
+      description: 'Interactive fraction bars, number line, and LCM common-denominator visualiser (Ch 7).',
+      presets: { 'm7-units': 'unit', 'm7-numberline': 'numberline', 'm7-equivalent': 'equivalent', 'm7-compare-add': 'lcm' }
     },
     {
       id: 'math_constructions',
@@ -303,7 +310,8 @@
       title: 'Virtual Compass & Constructions Studio',
       subject: 'Mathematics',
       path: 'WEBAPPS/GANITAPRAKAASH_MATH/constructions_compass.html',
-      description: 'Step-by-step ruler & compass square construction with 90° corners and arcs (Ch 8).'
+      description: 'Step-by-step ruler & compass square construction with 90° corners and arcs (Ch 8).',
+      presets: { 'm8-circle': 'circle', 'm8-rect': 'rectangle', 'm8-diagonals': 'diagonals', 'm8-equidistant': 'equidistant' }
     },
     {
       id: 'math_symmetry',
@@ -312,7 +320,8 @@
       title: 'Line Symmetry & Mirror Folding Studio',
       subject: 'Mathematics',
       path: 'WEBAPPS/GANITAPRAKAASH_MATH/symmetry_mirror.html',
-      description: 'Paint with live 1-line and 4-way mirror reflection across dashed axes of symmetry (Ch 9).'
+      description: 'Paint with live 1-line and 4-way mirror reflection across dashed axes of symmetry (Ch 9).',
+      presets: { 'm9-line': 'single_line', 'm9-rotation': 'four_way' }
     },
     {
       id: 'math_integers',
@@ -321,7 +330,8 @@
       title: 'Integers Number-Line Elevator',
       subject: 'Mathematics',
       path: 'WEBAPPS/GANITAPRAKAASH_MATH/integers_elevator.html',
-      description: 'Skyscraper & basement integer jump lab for positive/negative operations (Ch 10).'
+      description: 'Skyscraper & basement integer jump lab for positive/negative operations (Ch 10).',
+      presets: { 'm10-negative': 'below_zero', 'm10-integers': 'compare', 'm10-tokens': 'add_sub' }
     },
     {
       id: 'sci_food_test',
@@ -330,7 +340,8 @@
       title: 'Food Nutrient Test Bench',
       subject: 'Science',
       path: 'WEBAPPS/CURIOSITY_SCIENCE/food_test_lab.html',
-      description: 'Run Iodine (Starch), CuSO₄ + NaOH (Protein) & Paper Rub (Fat) tests on foods (Ch 3).'
+      description: 'Run Iodine (Starch), CuSO₄ + NaOH (Protein) & Paper Rub (Fat) tests on foods (Ch 3).',
+      presets: { 's3-nutrients': 'starch', 's3-tests': 'protein', 's3-balanced': 'fat', 's3-millets': 'millet' }
     },
     {
       id: 'sci_magnets',
@@ -339,7 +350,8 @@
       title: 'Magnetic Poles & Repulsion Test Lab',
       subject: 'Science',
       path: 'WEBAPPS/CURIOSITY_SCIENCE/magnets_compass_lab.html',
-      description: 'Flip bar magnets to test attract/repel laws and sort magnetic vs. non-magnetic materials (Ch 4).'
+      description: 'Flip bar magnets to test attract/repel laws and sort magnetic vs. non-magnetic materials (Ch 4).',
+      presets: { 's4-materials': 'materials', 's4-poles': 'repulsion', 's4-compass': 'compass' }
     },
     {
       id: 'sci_thermometer',
@@ -348,7 +360,8 @@
       title: 'Thermometer & Temperature Scale Lab',
       subject: 'Science',
       path: 'WEBAPPS/CURIOSITY_SCIENCE/thermometer_lab.html',
-      description: 'Clinical vs. Lab thermometer ranges with live °C, °F, and Kelvin (SI) converter (Ch 7).'
+      description: 'Clinical vs. Lab thermometer ranges with live °C, °F, and Kelvin (SI) converter (Ch 7).',
+      presets: { 's7-temp': 'scales', 's7-thermometers': 'clinical' }
     },
     {
       id: 'sci_separation',
@@ -357,7 +370,48 @@
       title: 'Separation Methods Virtual Bench',
       subject: 'Science',
       path: 'WEBAPPS/CURIOSITY_SCIENCE/separation_lab.html',
-      description: 'Use Magnet, Filtration & Evaporation in sequence to recover pure salt (Ch 9).'
+      description: 'Use Magnet, Filtration & Evaporation in sequence to recover pure salt (Ch 9).',
+      presets: { 's9-grains': 'grains', 's9-liquids': 'muddy_water', 's9-other': 'iron_salt_sand' }
+    },
+    {
+      id: 'sci_living_world',
+      subjectId: 'SCIENCE',
+      chapterNum: 2,
+      title: 'Diversity in the Living World Lab',
+      subject: 'Science',
+      path: 'WEBAPPS/CURIOSITY_SCIENCE/living_world_lab.html',
+      description: 'Match venation to roots and cotyledons, and adaptations to habitats (Ch 2).',
+      presets: { 's2-biodiversity': 'ret', 's2-plants': 'par', 's2-animals': 'aquatic', 's2-habitat': 'desert' }
+    },
+    {
+      id: 'sci_motion_measure',
+      subjectId: 'SCIENCE',
+      chapterNum: 5,
+      title: 'Measurement of Length & Motion Lab',
+      subject: 'Science',
+      path: 'WEBAPPS/CURIOSITY_SCIENCE/motion_measurement_lab.html',
+      description: 'Fix parallax and zero error, then classify linear, circular, oscillatory and periodic motion (Ch 5).',
+      presets: { 's5-units': 'ruler', 's5-measure': 'zero', 's5-motion': 'oscillatory' }
+    },
+    {
+      id: 'sci_living_creatures',
+      subjectId: 'SCIENCE',
+      chapterNum: 10,
+      title: 'Living Creatures & Germination Lab',
+      subject: 'Science',
+      path: 'WEBAPPS/CURIOSITY_SCIENCE/living_creatures_lab.html',
+      description: 'Toggle water, air and warmth for germination; sort living from non-living (Ch 10).',
+      presets: { 's10-living': 'living', 's10-germination': 'germination', 's10-lifecycle': 'lifecycle' }
+    },
+    {
+      id: 'sci_beyond_earth',
+      subjectId: 'SCIENCE',
+      chapterNum: 12,
+      title: 'Beyond Earth: Planets & Sky Finder',
+      subject: 'Science',
+      path: 'WEBAPPS/CURIOSITY_SCIENCE/beyond_earth_lab.html',
+      description: 'Compare rocky and gas planets; find the Pole Star from the Big Dipper (Ch 12).',
+      presets: { 's12-stars': 'stars', 's12-solar': 'solar', 's12-universe': 'universe' }
     },
     {
       id: 'eng_voice',
@@ -366,7 +420,8 @@
       title: 'Active ↔ Passive Voice Sentence Transformer',
       subject: 'English',
       path: 'WEBAPPS/POORVI_ENGLISH/voice_transformer.html',
-      description: 'Flip Subject, Verb & Object blocks between Active and Passive Voice (PA-2 & Annual).'
+      description: 'Flip Subject, Verb & Object blocks between Active and Passive Voice (PA-2 & Annual).',
+      presets: { 'e4-friends': 'passive' }
     },
     {
       id: 'ssc_india_map',
@@ -375,7 +430,8 @@
       title: 'Interactive India Map Skill Lab',
       subject: 'Social Science',
       path: 'WEBAPPS/SSC/india_map_lab.html',
-      description: 'Pin Harappan sites (Dholavira, Lothal, Rakhigarhi), 82°30\' E IST & seas for the 3M Annual Map Skill.'
+      description: 'Pin Harappan sites (Dholavira, Lothal, Rakhigarhi), 82°30\' E IST & seas for the 3M Annual Map Skill.',
+      presets: { 'ssc6-harappa': 'harappa' }
     },
     {
       id: 'ncert_sandbox',

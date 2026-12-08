@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Beyond Earth: Planets & Sky Finder</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--border:rgba(148,163,184,.24);--text:#f8fafc;--muted:#94a3b8;--accent:#22c55e}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);padding:18px;line-height:1.5}
+.wrap{max-width:840px;margin:0 auto}.header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.kicker{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#4ade80;font-weight:700}h1{margin:2px 0 0;font-size:20px}
+.pill{padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(34,197,94,.14);border:1px solid rgba(34,197,94,.4);color:#86efac}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.btn{padding:8px 13px;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,.06);color:var(--text);font-size:13px;font-weight:600;cursor:pointer}
+.btn.active{background:var(--accent);color:#052e16;border-color:transparent;font-weight:700}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+.opt-btn{padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:rgba(15,23,42,.65);color:var(--text);font-size:13.5px;font-weight:600;cursor:pointer}
+.opt-btn.correct{border-color:var(--accent);background:rgba(34,197,94,.18)}.opt-btn.wrong{border-color:#ef4444;background:rgba(239,68,68,.18)}
+.feedback{margin-top:10px;font-size:13px;font-weight:600}.note{font-size:13px;color:var(--muted)}
+.lbl{font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:700}
+.out{padding:14px;border-radius:12px;background:rgba(15,23,42,.72);border:1px solid var(--border);font-size:14px}svg{width:100%;max-width:420px;display:block;margin:8px auto;background:#020617;border-radius:12px}
+</style></head><body><div class="wrap">
+<div class="header"><div><div class="kicker">Curiosity Science · Ch 12 · Beyond Earth</div><h1>Beyond Earth: Planets & Sky Finder</h1></div><span class="pill" id="masteryPill">Mastery: 0 / 3 Challenges</span></div>
+<div class="card"><div class="lbl">1. Planets comparator</div>
+<div class="row"><button class="btn active" id="p_in" onclick="pl('in')">Inner (Rocky)</button><button class="btn" id="p_out" onclick="pl('out')">Outer (Gas / Ice Giants)</button></div>
+<div class="out" id="pOut"></div></div>
+<div class="card"><div class="lbl">2. Find the Pole Star — tap a constellation</div>
+<div class="row"><button class="btn active" id="s_bd" onclick="sky('bd')">Big Dipper</button><button class="btn" id="s_or" onclick="sky('or')">Orion</button></div>
+<svg viewBox="0 0 300 160" id="skySvg"></svg><div class="out" id="sOut"></div></div>
+<div class="card"><div class="lbl">Challenge <span id="chNo">1</span> / 3</div><div id="chQ" style="font-weight:700;margin-bottom:6px"></div><div class="opts" id="chOpts"></div><div class="feedback" id="fb"></div></div>
+</div>
+<script>
+const CH=[{"q":"Which group contains Mercury, Venus, Earth and Mars?","o":["Gas giants","Inner rocky planets","Dwarf planets","Ice giants"],"a":1,"why":"The four inner planets are small and rocky."},{"q":"The Pole Star (Polaris) shows which direction?","o":["East","South","North","West"],"a":2,"why":"Polaris sits almost exactly above the North Pole."},{"q":"The two ‘pointer stars’ of the Big Dipper point toward:","o":["Orion’s Belt","The Pole Star","The Moon","Mars"],"a":1,"why":"Extend the line through the two pointer stars about 5× to reach Polaris."}];let ci=0,score=0;
+function renderChallenge(){const c=CH[ci];document.getElementById('chNo').textContent=ci+1;document.getElementById('chQ').textContent=c.q;
+const o=document.getElementById('chOpts');o.innerHTML='';c.o.forEach((t,i)=>{const b=document.createElement('button');b.className='opt-btn';b.textContent=t;b.onclick=()=>pick(i,b);o.appendChild(b)});document.getElementById('fb').textContent='';}
+function pick(i,btn){const c=CH[ci],fb=document.getElementById('fb');if(i===c.a){btn.classList.add('correct');fb.style.color='#4ade80';score++;
+document.getElementById('masteryPill').textContent='Mastery: '+score+' / 3 Challenges';
+if(ci<CH.length-1){fb.textContent='✓ '+c.why;ci++;setTimeout(renderChallenge,1400)}else{fb.textContent='🏆 All 3 Challenges Mastered! '+c.why;
+try{window.parent.postMessage({type:'DEVAM_LAB_PROGRESS',event:'complete',kind:'quizzes',subjectId:'SCIENCE',labId:'sci_beyond_earth',score:3,total:3},'*')}catch(e){}}}
+else{btn.classList.add('wrong');fb.style.color='#fbbf24';fb.textContent='Not quite — explore the lab above and try again!'}}
+
+const P={in:'Mercury, Venus, Earth, Mars — small, rocky, solid surface, few or no moons, closer to the Sun.',out:'Jupiter, Saturn (gas giants), Uranus, Neptune (ice giants) — large, many moons, rings, far from the Sun.'};
+function pl(k){document.getElementById('pOut').textContent=P[k];['in','out'].forEach(x=>document.getElementById('p_'+x).classList.toggle('active',x===k))}
+function dots(a){return a.map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3.5" fill="#fde68a"/>').join('')}
+function sky(k){const svg=document.getElementById('skySvg');
+if(k==='bd'){svg.innerHTML=dots([[40,100],[70,95],[100,92],[125,80],[135,55],[170,52],[165,80]])+'<line x1="170" y1="52" x2="165" y2="80" stroke="#94a3b8"/><line x1="135" y1="55" x2="170" y2="52" stroke="#94a3b8"/><line x1="165" y1="80" x2="125" y2="80" stroke="#94a3b8"/><line x1="170" y1="52" x2="240" y2="25" stroke="#f472b6" stroke-dasharray="4"/><circle cx="240" cy="25" r="5" fill="#f472b6"/><text x="200" y="20" fill="#f472b6" font-size="11">Pole Star</text>';document.getElementById('sOut').textContent='Big Dipper: extend the line through its two pointer stars to find the Pole Star (North).'}
+else{svg.innerHTML=dots([[110,30],[190,35],[135,80],[150,82],[165,84],[105,130],[195,125]])+'<line x1="135" y1="80" x2="165" y2="84" stroke="#94a3b8"/><text x="205" y="85" fill="#94a3b8" font-size="11">Orion’s Belt</text>';document.getElementById('sOut').textContent='Orion (winter sky): three belt stars in a row, with Betelgeuse and Rigel as bright corners.'}
+['bd','or'].forEach(x=>document.getElementById('s_'+x).classList.toggle('active',x===k))}
+pl('in');sky('bd');
+renderChallenge();
+</script><script data-devam-preset-bridge>(function(){try{const sp=new URLSearchParams(location.search),preset=sp.get('preset'),concept=sp.get('concept');if(concept||preset){const b=document.createElement('div');b.style.cssText='max-width:840px;margin:0 auto 12px;padding:8px 14px;border-radius:10px;background:rgba(56,189,248,.14);border:1px solid rgba(56,189,248,.4);color:#e0f2fe;font:600 13px system-ui';b.textContent='\u{1F3AF} Opened for: '+(concept||preset.replace(/_/g,' '));document.body.insertBefore(b,document.body.firstChild)}const P={ solar:()=>pl('out'), stars:()=>sky('bd'), universe:()=>sky('or') };if(preset&&P[preset])setTimeout(()=>{try{P[preset]()}catch(e){}},40)}catch(e){}})();</script></body></html>

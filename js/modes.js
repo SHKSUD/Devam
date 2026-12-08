@@ -503,6 +503,42 @@ function renderParentMode() {
             </div>
           </div>
 
+          ${(() => {
+            const weakConcepts = typeof getWeakConceptsList === 'function' ? getWeakConceptsList(6) : [];
+            return `
+          <div class="parent-panel">
+            <div class="parent-panel-title">
+              <span>🎯 Weak Concepts (Concept-Level Diagnostics)</span>
+              <span style="font-size:11px;color:var(--text-tertiary);">${weakConcepts.length} flagged</span>
+            </div>
+            ${weakConcepts.length ? weakConcepts.map(wc => {
+              const sb = typeof findSandboxForConcept === 'function' ? findSandboxForConcept(wc.subjectId, wc.chapterNum, wc.conceptId) : null;
+              const isPinned = Boolean(
+                appState.parentAssigned &&
+                appState.parentAssigned.subjectId === wc.subjectId &&
+                Number(appState.parentAssigned.chapterNum) === Number(wc.chapterNum) &&
+                appState.parentAssigned.date === todayIsoKey()
+              );
+              const statLine = wc.attempts > 0
+                ? `${wc.right}/${wc.attempts} right (${wc.accuracy}%)${wc.missedInQuiz ? ' · Due in Revise' : ''}`
+                : 'Missed in quiz · Due in Revise';
+              return `
+              <div class="parent-weak-item">
+                <div>
+                  <div style="font-size:13px;font-weight:600;color:var(--text-primary);">${escapeHtml(wc.title)}</div>
+                  <div style="font-size:11px;color:var(--text-tertiary);">${escapeHtml(wc.subjectName)} · Ch ${wc.chapterNum} · ${statLine}</div>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button class="btn-suave primary" style="font-size:11px;padding:4px 9px;" onclick="jumpToConceptRevise('${wc.subjectId}', ${wc.chapterNum}, '${escapeJs(wc.conceptId)}')">Revise Concept ›</button>
+                  ${sb ? `<button class="btn-suave gemini-btn" style="font-size:11px;padding:4px 9px;" onclick="openReader('${escapeJs(sb.path)}', '${escapeJs(sb.title)}', 'INTERACTIVE', { subjectId: '${wc.subjectId}', chapterNum: ${wc.chapterNum} })">🧪 Sandbox ›</button>` : ''}
+                  <button class="btn-suave ${isPinned ? 'primary' : ''}" style="font-size:11px;padding:4px 9px;" onclick="assignWeakChapterToToday('${wc.subjectId}', ${wc.chapterNum})">${isPinned ? '✓ Pinned' : 'Pin Today'}</button>
+                </div>
+              </div>
+              `;
+            }).join('') : '<div style="font-size:13px;color:var(--text-tertiary);">No weak concepts flagged yet — take a quiz or mock exam to populate concept diagnostics.</div>'}
+          </div>`;
+          })()}
+
           <div class="parent-panel">
             <div class="parent-panel-title">
               <span>Priority Weaknesses &amp; Next Actions</span>

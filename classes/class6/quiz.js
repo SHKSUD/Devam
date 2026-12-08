@@ -4,6 +4,7 @@
     MATH: [
       {
         id: "m1",
+        conceptId: "m1-sequences",
         chapter: "Chapter 1 - Patterns in Mathematics / Numbers",
         question: "What is the place value of 5 in the number 45,672?",
         options: ["50", "500", "5,000", "50,000"],
@@ -12,6 +13,7 @@
       },
       {
         id: "m2",
+        conceptId: "m2-types",
         chapter: "Chapter 2 - Lines and Angles",
         question: "An angle measuring exactly 90 degrees is called a:",
         options: ["Acute angle", "Obtuse angle", "Right angle", "Straight angle"],
@@ -20,6 +22,7 @@
       },
       {
         id: "m3",
+        conceptId: "m5-primes",
         chapter: "Chapter 3 - Number Play",
         question: "Which of the following numbers is prime?",
         options: ["12", "15", "17", "21"],
@@ -28,6 +31,7 @@
       },
       {
         id: "m4",
+        conceptId: "m4-organise",
         chapter: "Chapter 4 - Data Handling",
         question: "What is the average (mean) of numbers 4, 8, 12, and 16?",
         options: ["8", "10", "12", "40"],
@@ -36,6 +40,7 @@
       },
       {
         id: "m5",
+        conceptId: "m7-equivalent",
         chapter: "Fractions & Decimals",
         question: "What is 3/4 converted into a percentage?",
         options: ["25%", "50%", "75%", "80%"],
@@ -46,6 +51,7 @@
     SCIENCE: [
       {
         id: "s1",
+        conceptId: "s3-balanced",
         chapter: "Chapter 1 - Components of Food",
         question: "Which vitamin deficiency causes Rickets in children?",
         options: ["Vitamin A", "Vitamin B", "Vitamin C", "Vitamin D"],
@@ -54,6 +60,7 @@
       },
       {
         id: "s2",
+        conceptId: "s2-plants",
         chapter: "Chapter 2 - Diversity in the Living World",
         question: "Plants with green and tender stems are called:",
         options: ["Trees", "Herbs", "Shrubs", "Climbers"],
@@ -62,6 +69,7 @@
       },
       {
         id: "s3",
+        conceptId: "s3-nutrients",
         chapter: "Chapter 3 - Mindful Eating",
         question: "Which nutrient primarily provides energy to our body?",
         options: ["Carbohydrates", "Proteins", "Vitamins", "Minerals"],
@@ -70,6 +78,7 @@
       },
       {
         id: "s4",
+        conceptId: "s4-poles",
         chapter: "Chapter 4 - Magnetism",
         question: "Where is the magnetic force strongest in a bar magnet?",
         options: ["At the center", "At the poles", "Uniform everywhere", "Outside"],
@@ -78,6 +87,7 @@
       },
       {
         id: "s5",
+        conceptId: "s13-light",
         chapter: "Chapter 5 - Light and Shadows",
         question: "An object that does not allow light to pass through it is called:",
         options: ["Transparent", "Translucent", "Opaque", "Reflective"],
@@ -88,6 +98,7 @@
     ENGLISH: [
       {
         id: "e1",
+        conceptId: "e1-dew",
         chapter: "Chapter 1 - A Bottle of Dew",
         question: "What is the noun form of the adjective 'Honest'?",
         options: ["Honestly", "Honesty", "Honestness", "Dishonest"],
@@ -96,6 +107,7 @@
       },
       {
         id: "e2",
+        conceptId: "e1-dew",
         chapter: "Grammar & Vocabulary",
         question: "Choose the correct antonym of the word 'Ancient':",
         options: ["Old", "Modern", "Historic", "Traditional"],
@@ -104,6 +116,7 @@
       },
       {
         id: "e3",
+        conceptId: "e3-rama",
         chapter: "Poetry - The Rainbow",
         question: "Who is the poet of the famous poem 'The Rainbow'?",
         options: ["Christina Rossetti", "Robert Frost", "William Wordsworth", "Sarojini Naidu"],
@@ -112,6 +125,7 @@
       },
       {
         id: "e4",
+        conceptId: "e4-friends",
         chapter: "Chapter 4 - Unit 4 & PA-2 Grammar",
         question: "Change into Passive Voice: 'Rohan wrote a diary entry.'",
         options: [
@@ -125,6 +139,7 @@
       },
       {
         id: "e5",
+        conceptId: "e5-prayer",
         chapter: "Chapter 5 - Unit 5: Hamara Bharat & Prepositions",
         question: "Choose the correct preposition: 'The book is lying ___ the table.'",
         options: ["on", "between", "into", "among"],
@@ -133,6 +148,7 @@
       },
       {
         id: "e6",
+        conceptId: "e6-chair",
         chapter: "Chapter 6 - PA-2 Literature & Conjunctions",
         question: "Which conjunction joins two contrasting ideas? 'He is tired ___ he finished his essay.'",
         options: ["and", "yet", "because", "so"],
@@ -141,6 +157,7 @@
       },
       {
         id: "e7",
+        conceptId: "e1-dew",
         chapter: "Chapter 1 - A Bottle of Dew (Annual Grammar)",
         question: "Identify the type of sentence: 'Please submit your science project on Monday.'",
         options: ["Declarative", "Interrogative", "Imperative", "Exclamatory"],
@@ -149,6 +166,7 @@
       },
       {
         id: "e8",
+        conceptId: "e5-prayer",
         chapter: "Chapter 5 - Unit 5: Ila Sachani & National War Memorial",
         question: "In Poorvi Unit 5, Ila Sachani from Gujarat became famous for mastering Kathiawar embroidery using her:",
         options: ["Feet", "Left hand only", "Loom machine", "Paintbrush"],
@@ -157,6 +175,7 @@
       },
       {
         id: "e9",
+        conceptId: "e6-chair",
         chapter: "Chapter 6 - Unit 5: The Kites & Clauses",
         question: "In 'When the wind blows, the colourful kites soar high', the underlined group 'When the wind blows' is a:",
         options: ["Dependent (Subordinate) Clause", "Preposition", "Interjection", "Proper Noun"],
@@ -167,6 +186,7 @@
     HINDI: [
       {
         id: "h1",
+        conceptId: "h1-matribhumi",
         chapter: "Chapter 1 - मल्हार",
         question: "'सूर्य' शब्द का सही पर्यायवाची शब्द कौन सा है?",
         options: ["निशाकर", "रवि", "जलद", "पवन"],
@@ -175,6 +195,7 @@
       },
       {
         id: "h2",
+        conceptId: "h14-vyakaran",
         chapter: "Chapter 14 - व्याकरण",
         question: "संज्ञा के स्थान पर प्रयोग होने वाले शब्दों को क्या कहते हैं?",
         options: ["विशेषण", "क्रिया", "सर्वनाम", "अव्यय"],
@@ -183,6 +204,7 @@
       },
       {
         id: "h3",
+        conceptId: "h8-idgah",
         chapter: "Chapter 8 - ईदगाह",
         question: "'ईदगाह' कहानी के लेखक कौन हैं?",
         options: ["सूरदास", "प्रेमचंद", "कबीरदास", "सुभद्रा कुमारी चौहान"],
@@ -191,6 +213,7 @@
       },
       {
         id: "h4",
+        conceptId: "h14-vyakaran",
         chapter: "Chapter 14 - व्याकरण (विलोम)",
         question: "'आशा' शब्द का सही विलोम शब्द क्या है?",
         options: ["उत्साह", "निराशा", "प्रसन्नता", "सफलता"],
@@ -199,6 +222,7 @@
       },
       {
         id: "h5",
+        conceptId: "h8-idgah",
         chapter: "Chapter 8 - ईदगाह",
         question: "अमीना हामिद की रिश्ते में क्या लगती थी?",
         options: ["माता", "दादी", "नानी", "मौसी"],
@@ -207,6 +231,7 @@
       },
       {
         id: "h6",
+        conceptId: "h8-idgah",
         chapter: "Chapter 8 - ईदगाह",
         question: "ईदगाह मेले में जाने से पहले हामिद के मन में क्या भाव था?",
         options: ["उत्साह और प्रसन्नता", "उदासी", "डर", "क्रोध"],
@@ -215,6 +240,7 @@
       },
       {
         id: "h7",
+        conceptId: "h9-saye",
         chapter: "Chapter 9 - साए",
         question: "'शीतल' शब्द का सही विलोम शब्द क्या है?",
         options: ["उष्ण (गर्म)", "ठंडा", "मधुर", "कोमल"],
@@ -223,6 +249,7 @@
       },
       {
         id: "h8",
+        conceptId: "h9-saye",
         chapter: "Chapter 9 - साए",
         question: "वृक्ष मनुष्य को परोपकार का क्या संदेश देते हैं?",
         options: [
@@ -236,6 +263,7 @@
       },
       {
         id: "h9",
+        conceptId: "h9-saye",
         chapter: "Chapter 9 - साए",
         question: "पेड़ों के संरक्षण से हमें मुख्य रूप से क्या प्राप्त होता है?",
         options: ["शुद्ध वायु और छाया", "लोहा और कोयला", "प्लास्टिक", "काँच"],
@@ -244,6 +272,7 @@
       },
       {
         id: "h10",
+        conceptId: "h10-kabir",
         chapter: "Chapter 10 - कबीर के दोहे",
         question: "'ऐसी बानी बोलिए, मन का आपा खोय' में 'आपा' शब्द का क्या अर्थ है?",
         options: ["अहंकार (घमंड)", "धन", "आँखें", "परिवार"],
@@ -252,6 +281,7 @@
       },
       {
         id: "h11",
+        conceptId: "h10-kabir",
         chapter: "Chapter 10 - कबीर के दोहे",
         question: "'पोथी पढ़ि पढ़ि जग मुआ, पंडित भया न कोय' — कबीरदास जी किस ज्ञान को सच्चा मानते हैं?",
         options: ["प्रेम और मानवीय संवेदना का ज्ञान", "केवल किताबें रटना", "बहुत धन कमाना", "दूसरों से लड़ना"],
@@ -260,6 +290,7 @@
       },
       {
         id: "h12",
+        conceptId: "h14-vyakaran",
         chapter: "Chapter 14 - व्याकरण",
         question: "'घोड़ा बहुत तेज़ दौड़ता है' — इस वाक्य में 'तेज़' शब्द क्या है?",
         options: ["संज्ञा", "सर्वनाम", "क्रियाविशेषण", "विस्मयादिबोधक"],
@@ -268,6 +299,7 @@
       },
       {
         id: "h13",
+        conceptId: "h14-vyakaran",
         chapter: "Chapter 14 - व्याकरण (पर्यायवाची)",
         question: "निम्नलिखित में से कौन-सा शब्द 'जल' का पर्यायवाची नहीं है?",
         options: ["पानी", "नीर", "अनल", "वारि"],
@@ -278,6 +310,7 @@
     SSC: [
       {
         id: "ssc1",
+        conceptId: "ssc1-grid",
         chapter: "Chapter 1 - Locating Places on the Earth",
         question: "The 0° Latitude line passing horizontally around the Earth is known as:",
         options: ["Equator", "Prime Meridian", "Tropic of Cancer", "Arctic Circle"],
@@ -286,6 +319,7 @@
       },
       {
         id: "ssc2",
+        conceptId: "ssc2-oceans",
         chapter: "Chapter 2 - Oceans and Continents",
         question: "Which is the largest ocean on Earth?",
         options: ["Atlantic Ocean", "Indian Ocean", "Pacific Ocean", "Arctic Ocean"],
@@ -294,6 +328,7 @@
       },
       {
         id: "ssc3",
+        conceptId: "ssc3-landforms",
         chapter: "Chapter 3 - Landforms and Life",
         question: "Which landform is known as a 'Plateau'?",
         options: ["Low land between hills", "Flat-topped elevated landform", "Vast water body", "Steep mountain peak"],
@@ -304,6 +339,7 @@
     SANSKRIT: [
       {
         id: "san1",
+        conceptId: "san1-basics",
         chapter: "Chapter 1 - दीपकम",
         question: "'बालकः पठति' वाक्यस्य हिन्दी भाषायां अर्थः कः?",
         options: ["बालक खेलता है", "बालक पढ़ता है", "बालक सोता है", "बालक दौड़ता है"],
@@ -312,6 +348,7 @@
       },
       {
         id: "san2",
+        conceptId: "san8-avyaya",
         chapter: "Chapter 8 - अव्ययपदानि",
         question: "'सः अधुना गच्छति' — अस्मिन् वाक्ये 'अधुना' पदस्य अर्थः कः?",
         options: ["कल", "यहाँ", "अब (इस समय)", "वहाँ"],
@@ -320,6 +357,7 @@
       },
       {
         id: "san3",
+        conceptId: "san10-dhaturoop",
         chapter: "Chapter 10 - धातुरूपाणि",
         question: "'अहम् विद्यालयं ___।' रिक्तस्थाने उचितं क्रियापदं चित्वा लिखत:",
         options: ["गच्छति", "गच्छसि", "गच्छामि", "गच्छन्ति"],
@@ -328,6 +366,7 @@
       },
       {
         id: "san4",
+        conceptId: "san8-avyaya",
         chapter: "Chapter 8 - अव्ययपदानि",
         question: "'श्वः' (आने वाला कल) इत्यस्य कः अर्थः?",
         options: ["Yesterday (बीता हुआ कल)", "Tomorrow (आने वाला कल)", "Today (आज)", "Now (अब)"],
@@ -336,6 +375,7 @@
       },
       {
         id: "san5",
+        conceptId: "san9-shabdroop",
         chapter: "Chapter 9 - शब्दरूपाणि",
         question: "'लता' शब्दस्य तृतीया-एकवचने किं रूपं भवति?",
         options: ["लतया", "लताम्", "लतायाः", "लतायै"],
@@ -344,6 +384,7 @@
       },
       {
         id: "san6",
+        conceptId: "san9-shabdroop",
         chapter: "Chapter 9 - शब्दरूपाणि",
         question: "'बालकेन' पदे का विभक्तिः अस्ति?",
         options: ["प्रथमा", "द्वितीया", "तृतीया", "चतुर्थी"],
@@ -352,6 +393,7 @@
       },
       {
         id: "san7",
+        conceptId: "san10-dhaturoop",
         chapter: "Chapter 10 - धातुरूपाणि",
         question: "'सह ग्रन्थं पठिष्यति' — अस्मिन् वाक्ये कः लकारः प्रयुक्तः?",
         options: ["लट् लकारः (वर्तमान)", "लृट् लकारः (भविष्यत्)", "लोट् लकारः (आज्ञा)", "लङ् लकारः (भूतकाल)"],
@@ -360,6 +402,7 @@
       },
       {
         id: "san8",
+        conceptId: "san11-sankhya",
         chapter: "Chapter 11 - संस्कृतसंख्या",
         question: "संस्कृतभाषायां 'पञ्च' (5) कति सूचयति?",
         options: ["चार", "पाँच", "सात", "दस"],
@@ -368,6 +411,7 @@
       },
       {
         id: "san9",
+        conceptId: "san11-sankhya",
         chapter: "Chapter 11 - संस्कृतसंख्या",
         question: "'विंशतिः' संख्यायाः कृते कः अङ्कः अस्ति?",
         options: ["10", "12", "15", "20"],

@@ -253,6 +253,7 @@ function buildDynamicQuizPool(subjectId, chapterNum = null) {
       (c.check || []).forEach(qItem => {
         const shuffled = shuffleWithCorrect(qItem.options, qItem.correct);
         pushUnique({
+          conceptId: c.id,
           chapterNum: chN,
           chapter: `Chapter ${chN} - ${chTitle}`,
           question: qItem.q,
@@ -274,6 +275,7 @@ function buildDynamicQuizPool(subjectId, chapterNum = null) {
       const cleanOpts = m.options.map(o => o.replace(/^(?:[A-D]\.|\([a-d]\))\s*/i, ''));
       const shuffled = shuffleWithCorrect(cleanOpts, m.correct);
       pushUnique({
+        conceptId: m.conceptId || resolveConceptIdForQuestion(m, subjectId, m.ch),
         chapterNum: m.ch,
         chapter: `Chapter ${m.ch} - ${chTitle}`,
         question: m.q,
@@ -294,6 +296,7 @@ function buildDynamicQuizPool(subjectId, chapterNum = null) {
     if (parsedCh && !matchChapterFilter(subjectId, parsedCh, chapterNum)) return;
     const shuffled = shuffleWithCorrect(qItem.options, qItem.correct);
     pushUnique({
+      conceptId: qItem.conceptId || null,
       chapterNum: parsedCh,
       chapter: qItem.chapter || (sub ? sub.name : subjectId),
       question: qItem.question,
@@ -433,7 +436,8 @@ function startQuiz(subjectId, chapterNum = null, quickCount = null) {
     score: 0,
     selectedIdx: null,
     checked: false,
-    hintOpen: false
+    hintOpen: false,
+    missedConceptIds: []
   };
 
   populateQuizSelectors(subjectId, activeQuiz.chapterNum);
@@ -475,11 +479,22 @@ function checkQuizSelection() {
   }
 
   activeQuiz.checked = true;
-  if (activeQuiz.selectedIdx === q.correct) {
+  const isCorrect = activeQuiz.selectedIdx === q.correct;
+  const resolvedCid = resolveConceptIdForQuestion(q, activeQuiz.subjectId, activeQuiz.chapterNum);
+  if (resolvedCid) {
+    recordConceptAttempt(resolvedCid, isCorrect);
+  }
+  if (isCorrect) {
     activeQuiz.score++;
   } else {
-    // Phase 2: Feed missed question & concept directly into Spaced Repetition (Box 1 Due Today)
-    recordMissedQuizToSpacedRepetition(q, activeQuiz.subjectId, activeQuiz.chapterNum);
+    // Feed missed question & exact concept into Spaced Repetition (Box 1 Due Today)
+    const missedCid = recordMissedQuizToSpacedRepetition(q, activeQuiz.subjectId, activeQuiz.chapterNum) || resolvedCid;
+    if (missedCid) {
+      activeQuiz.missedConceptIds = activeQuiz.missedConceptIds || [];
+      if (!activeQuiz.missedConceptIds.includes(missedCid)) {
+        activeQuiz.missedConceptIds.push(missedCid);
+      }
+    }
   }
   renderQuizCard();
 }
@@ -536,16 +551,45 @@ function renderQuizCard() {
   `;
 
   if (!q) {
+    const missedConcepts = (activeQuiz.missedConceptIds || [])
+      .map(cid => findConceptMetaById(cid))
+      .filter(Boolean);
+    const weakListHtml = missedConcepts.length ? `
+      <div style="text-align:left; margin: 0 auto 28px; padding: 16px 18px; border-radius: 14px; background: var(--bg-surface-2, rgba(255,255,255,0.04)); border: 1px solid var(--border-subtle, rgba(255,255,255,0.1));">
+        <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-primary); margin-bottom: 10px;">
+          🎯 Needs Practice On (${missedConcepts.length} ${missedConcepts.length === 1 ? 'Concept' : 'Concepts'})
+        </div>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          ${missedConcepts.map(meta => {
+            const sb = findSandboxForConcept(meta.subjectId, meta.chapterNum, meta.concept.id);
+            return `
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:8px 10px; border-radius:10px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06);">
+                <div>
+                  <div style="font-size:13.5px; font-weight:600; color:var(--text-primary);">${escapeHtml(meta.concept.title)}</div>
+                  <div style="font-size:11.5px; color:var(--text-tertiary);">Ch ${meta.chapterNum} · Added to Revise Box 1</div>
+                </div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button class="btn-suave primary" style="font-size:11.5px; padding:5px 10px;" onclick="jumpToConceptRevise('${meta.subjectId}', ${meta.chapterNum}, '${escapeJs(meta.concept.id)}')">Revise Concept ›</button>
+                  ${sb ? `<button class="btn-suave gemini-btn" style="font-size:11.5px; padding:5px 10px;" onclick="openReader('${escapeJs(sb.path)}', '${escapeJs(sb.title)}', 'INTERACTIVE', { subjectId: '${meta.subjectId}', chapterNum: ${meta.chapterNum} })">🧪 Launch Sandbox ›</button>` : ''}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    ` : '';
+
     container.innerHTML = `
       ${topbarHtml}
-      <div style="text-align: center; padding: 64px 20px; max-width: 520px; margin: 0 auto;">
-        <h2 class="ive-quiz-question-title" style="margin-bottom: 12px;">${activeQuiz.score} of ${total} correct</h2>
-        <p style="color: var(--text-secondary); font-size: 16px; margin-bottom: 36px;">
-          ${activeQuiz.score === total ? 'Spotless round. Every answer right.' : 'Any missed concepts have been added to Revise.'}
+      <div style="text-align: center; padding: 48px 20px; max-width: 580px; margin: 0 auto;">
+        <h2 class="ive-quiz-question-title" style="margin-bottom: 10px;">${activeQuiz.score} of ${total} correct</h2>
+        <p style="color: var(--text-secondary); font-size: 15px; margin-bottom: 24px;">
+          ${activeQuiz.score === total ? 'Spotless round. Every answer right.' : 'Targeted concepts below have been flagged in Revise for immediate practice.'}
         </p>
+        ${weakListHtml}
         <div class="ive-quiz-actions-center">
           <button class="ive-btn-check-pill" onclick="refreshActiveQuiz()">
-            Try 5 New Questions
+            Try New Questions
           </button>
           <button class="ive-quiz-hint-link" onclick="exitFocusView()">
             Done
@@ -861,9 +905,18 @@ function stepConceptSwipe(delta) {
   renderConceptHub(cat);
 }
 
-function findSandboxForConcept(subjectId, chapterNum) {
+function findSandboxForConcept(subjectId, chapterNum, conceptId = null) {
   if (!Array.isArray(WEBAPPS_DATA)) return null;
-  return WEBAPPS_DATA.find(w => w.subjectId === subjectId && Number(w.chapterNum) === Number(chapterNum)) || null;
+  const base = WEBAPPS_DATA.find(w => w.subjectId === subjectId && Number(w.chapterNum) === Number(chapterNum)) || null;
+  if (!base) return null;
+  const presetKey = (conceptId && base.presets && base.presets[conceptId]) ? base.presets[conceptId] : null;
+  const meta = (conceptId && typeof findConceptMetaById === 'function') ? findConceptMetaById(conceptId) : null;
+  const params = [];
+  if (presetKey) params.push(`preset=${encodeURIComponent(presetKey)}`);
+  if (meta && meta.concept && meta.concept.title) params.push(`concept=${encodeURIComponent(meta.concept.title)}`);
+  if (!params.length) return base;
+  const sep = base.path.includes('?') ? '&' : '?';
+  return { ...base, path: `${base.path}${sep}${params.join('&')}`, presetKey };
 }
 
 function renderConceptHub(category = 'ALL') {
@@ -951,7 +1004,7 @@ function renderConceptHub(category = 'ALL') {
     const mastered = Boolean(appState.mastery[item.id]);
     const schedBadge = formatConceptScheduleBadge(item.id);
     const matchedVideo = CURATED_VIDEOS_DATABASE.find(v => v.subjectId === item.subjectId && v.chapterNum === item.chapterNum);
-    const matchedSandbox = findSandboxForConcept(item.subjectId, item.chapterNum);
+    const matchedSandbox = findSandboxForConcept(item.subjectId, item.chapterNum, item.id);
     const answers = appState.conceptAnswers[item.id] || {};
 
     const questionsHtml = (item.check || []).map((qItem, qi) => {
@@ -1067,6 +1120,12 @@ function renderConceptHub(category = 'ALL') {
       </div>
     `;
   }).join('');
+}
+
+function jumpToConceptRevise(subjectId, chapterNum, conceptId) {
+  appState.conceptCategory = subjectId || 'ALL';
+  switchTab('concepts');
+  openConceptHubDetail(subjectId, chapterNum, conceptId);
 }
 
 function openConceptHubDetail(subjectId, chapterNum, conceptId) {

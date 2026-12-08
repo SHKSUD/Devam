@@ -376,15 +376,45 @@ function validateAndBuildReport() {
   // Gate 7: Quiz Term & Annual Syllabus Coverage (6 Subjects × 4 Terms = 24)
   // -------------------------------------------------------------------------
   const quizEngineSrc = fs.readFileSync(path.join(ROOT, 'js', 'quiz-engine.js'), 'utf8');
+  const stateSrc = fs.readFileSync(path.join(ROOT, 'js', 'state.js'), 'utf8');
   vm.runInContext(
     'var SUBJECTS = (getActiveClass().data && getActiveClass().data.subjects) || [];' +
     'var CONCEPTS = (getActiveClass().data && getActiveClass().data.concepts) || {};' +
     'var QUIZ_DATA = (getActiveClass().data && getActiveClass().data.quiz) || {};',
     sandbox
   );
+  vm.runInContext(extractJsFunction(stateSrc, 'resolveConceptIdForQuestion'), sandbox);
   ['randInt', 'shuffleWithCorrect', 'getTermChapters', 'matchChapterFilter', 'generateParametricQuestions', 'buildDynamicQuizPool'].forEach(fn => {
     vm.runInContext(extractJsFunction(quizEngineSrc, fn), sandbox);
   });
+
+  // Gate 8: Concept-Centric Integrity (quiz conceptId + webapp presets exist in CONCEPTS)
+  const allConceptIds = new Set();
+  for (const chMap of Object.values(concepts)) {
+    for (const arr of Object.values(chMap || {})) {
+      for (const c of (arr || [])) if (c && c.id) allConceptIds.add(c.id);
+    }
+  }
+  let quizTagged = 0, quizTotal = 0;
+  for (const [subId, qs] of Object.entries(quiz)) {
+    for (const q of (qs || [])) {
+      quizTotal++;
+      if (q.conceptId) {
+        quizTagged++;
+        if (!allConceptIds.has(q.conceptId)) {
+          errors.push(`[Concept Integrity quiz.js ${subId}/${q.id}] Unknown conceptId: ${q.conceptId}`);
+        }
+      }
+    }
+  }
+  for (const wa of (data.webapps || [])) {
+    if (!wa.presets) continue;
+    for (const cid of Object.keys(wa.presets)) {
+      if (!allConceptIds.has(cid)) {
+        errors.push(`[Concept Integrity curriculum.js ${wa.id}] Unknown preset conceptId: ${cid}`);
+      }
+    }
+  }
 
   let quizTermCombosPassed = 0;
   for (const subId of ['SCIENCE', 'MATH', 'SSC', 'ENGLISH', 'HINDI', 'SANSKRIT']) {

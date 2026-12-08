@@ -278,5 +278,28 @@
 
   renderPins();
 </script>
+
+<script data-devam-preset-bridge>
+(function(){
+  try {
+    const sp = new URLSearchParams(window.location.search);
+    const preset = sp.get('preset');
+    const concept = sp.get('concept');
+    if (concept || preset) {
+      const bar = document.createElement('div');
+      bar.style.cssText = 'max-width:960px;margin:0 auto 12px;padding:8px 14px;border-radius:10px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.4);color:#e0f2fe;font:600 13px/1.4 system-ui,-apple-system,sans-serif;display:flex;align-items:center;justify-content:space-between;gap:10px;';
+      const label = concept || preset.replace(/_/g, ' ');
+      bar.innerHTML = '<span>🎯 Opened for: <strong style="color:#fff;">' + label.replace(/</g,'&lt;') + '</strong></span><button type="button" onclick="this.parentNode.remove()" style="background:none;border:none;color:#bae6fd;cursor:pointer;font-size:14px;padding:0 4px;">✕</button>';
+      document.body.insertBefore(bar, document.body.firstChild);
+    }
+    const PRESETS = {
+    harappa: () => typeof setMode === 'function' && setMode('challenge')
+  };
+    if (preset && typeof PRESETS[preset] === 'function') {
+      setTimeout(() => { try { PRESETS[preset](); } catch(e) {} }, 40);
+    }
+  } catch(e) {}
+})();
+</script>
 </body>
 </html>

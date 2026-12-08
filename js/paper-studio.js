@@ -144,6 +144,16 @@ function computeAnnualExamDiagnostics() {
   let subjectiveMax = 0;
   let totalAttempted = 0;
   let totalQuestionsCount = 0;
+  const conceptAgg = {};
+  const recordPaperConcept = (item, earned, max) => {
+    if (typeof resolveConceptIdForQuestion !== 'function') return;
+    const cid = resolveConceptIdForQuestion(item, subId, item.ch);
+    if (!cid) return;
+    if (!conceptAgg[cid]) conceptAgg[cid] = { conceptId: cid, earned: 0, max: 0, missed: 0 };
+    conceptAgg[cid].earned += earned;
+    conceptAgg[cid].max += max;
+    if (earned < max * 0.6) conceptAgg[cid].missed += 1;
+  };
 
   // 1. Section A MCQs (1M each)
   (p.secAMcq || []).forEach((item, idx) => {
@@ -157,10 +167,12 @@ function computeAnnualExamDiagnostics() {
     if (pick !== undefined) {
       totalAttempted += 1;
       chStat.attempted += 1;
-      if (pick === item.correct) {
+      const got = pick === item.correct ? 1 : 0;
+      if (got) {
         objectiveEarned += 1;
         chStat.earned += 1;
       }
+      recordPaperConcept(item, got, 1);
     }
   });
 
@@ -176,10 +188,12 @@ function computeAnnualExamDiagnostics() {
     if (pick !== undefined) {
       totalAttempted += 1;
       chStat.attempted += 1;
-      if (pick === item.correct) {
+      const got = pick === item.correct ? 1 : 0;
+      if (got) {
         objectiveEarned += 1;
         chStat.earned += 1;
       }
+      recordPaperConcept(item, got, 1);
     }
   });
 
@@ -216,6 +230,7 @@ function computeAnnualExamDiagnostics() {
     subjectiveEarned += earned;
     chStat.earned += earned;
     annualPaperState.checkResults[qKey] = { matched, missed, total: keys.length, earnedMarks: earned, maxMarks };
+    recordPaperConcept(item, earned, maxMarks);
   };
 
   (p.secAFill || []).forEach((item, idx) => gradeSubjectiveItem(`fill_${idx}`, item, 1));
@@ -229,6 +244,31 @@ function computeAnnualExamDiagnostics() {
   const totalMax = objectiveMax + subjectiveMax;
   const timeSpentSec = Math.max(1, annualPaperState.examTotalSec - annualPaperState.examRemainingSec);
 
+  const weakConcepts = Object.values(conceptAgg)
+    .filter(c => c.max > 0 && (c.earned / c.max) < 0.65)
+    .map(c => {
+      const meta = typeof findConceptMetaById === 'function' ? findConceptMetaById(c.conceptId) : null;
+      if (!meta) return null;
+      return {
+        conceptId: c.conceptId,
+        subjectId: meta.subjectId,
+        chapterNum: meta.chapterNum,
+        title: meta.concept.title,
+        earned: Math.round(c.earned * 10) / 10,
+        max: c.max,
+        pct: Math.round((c.earned / c.max) * 100)
+      };
+    })
+    .filter(Boolean)
+    .sort((a, b) => a.pct - b.pct);
+
+  // Feed evaluated exam concept accuracy into global conceptStats for Parent Command Center
+  Object.values(conceptAgg).forEach(c => {
+    if (typeof recordConceptAttempt === 'function' && c.max > 0) {
+      recordConceptAttempt(c.conceptId, (c.earned / c.max) >= 0.6);
+    }
+  });
+
   return {
     totalEarned,
     totalMax,
@@ -239,7 +279,8 @@ function computeAnnualExamDiagnostics() {
     totalAttempted,
     totalQuestionsCount,
     timeSpentSec,
-    chapters: Object.values(chMap).filter(c => c.max > 0).sort((a, b) => a.num - b.num)
+    chapters: Object.values(chMap).filter(c => c.max > 0).sort((a, b) => a.num - b.num),
+    weakConcepts
   };
 }
 
@@ -1105,6 +1146,30 @@ function renderAnnualPaperStudio() {
           `;
         }).join('')}
       </div>
+      ${rep.weakConcepts && rep.weakConcepts.length ? `
+        <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border-subtle, rgba(255,255,255,0.1));">
+          <div style="font-size:11px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--accent-primary); margin-bottom:8px;">
+            🎯 Concepts to Revise from This Paper (${rep.weakConcepts.length})
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            ${rep.weakConcepts.slice(0, 5).map(wc => {
+              const sb = typeof findSandboxForConcept === 'function' ? findSandboxForConcept(wc.subjectId, wc.chapterNum, wc.conceptId) : null;
+              return `
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:8px 10px; border-radius:10px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08);">
+                  <div>
+                    <div style="font-size:13px; font-weight:600; color:var(--text-primary);">${escapeHtml(wc.title)}</div>
+                    <div style="font-size:11px; color:var(--text-tertiary);">Ch ${wc.chapterNum} · ${wc.earned}/${wc.max}M (${wc.pct}%)</div>
+                  </div>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <button class="btn-suave primary" style="font-size:11px; padding:4px 9px;" onclick="jumpToConceptRevise('${wc.subjectId}', ${wc.chapterNum}, '${escapeJs(wc.conceptId)}')">Revise Concept ›</button>
+                    ${sb ? `<button class="btn-suave gemini-btn" style="font-size:11px; padding:4px 9px;" onclick="openReader('${escapeJs(sb.path)}', '${escapeJs(sb.title)}', 'INTERACTIVE', { subjectId: '${wc.subjectId}', chapterNum: ${wc.chapterNum} })">🧪 Sandbox ›</button>` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      ` : ''}
     </div>
   ` : '';
 

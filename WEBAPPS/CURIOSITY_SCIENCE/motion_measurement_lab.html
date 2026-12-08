@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Measurement of Length & Motion Lab</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--border:rgba(148,163,184,.24);--text:#f8fafc;--muted:#94a3b8;--accent:#22c55e}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);padding:18px;line-height:1.5}
+.wrap{max-width:840px;margin:0 auto}.header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.kicker{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#4ade80;font-weight:700}h1{margin:2px 0 0;font-size:20px}
+.pill{padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(34,197,94,.14);border:1px solid rgba(34,197,94,.4);color:#86efac}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.btn{padding:8px 13px;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,.06);color:var(--text);font-size:13px;font-weight:600;cursor:pointer}
+.btn.active{background:var(--accent);color:#052e16;border-color:transparent;font-weight:700}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+.opt-btn{padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:rgba(15,23,42,.65);color:var(--text);font-size:13.5px;font-weight:600;cursor:pointer}
+.opt-btn.correct{border-color:var(--accent);background:rgba(34,197,94,.18)}.opt-btn.wrong{border-color:#ef4444;background:rgba(239,68,68,.18)}
+.feedback{margin-top:10px;font-size:13px;font-weight:600}.note{font-size:13px;color:var(--muted)}
+.lbl{font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:700}
+.ruler{position:relative;height:56px;background:#fde68a;border-radius:6px;margin:10px 0;color:#1e293b;font-size:10px}.tick{position:absolute;bottom:0;width:1px;background:#1e293b}.obj{position:absolute;top:-18px;height:14px;background:#38bdf8;border-radius:3px}.dot{width:18px;height:18px;border-radius:50%;background:#f472b6;position:relative}
+</style></head><body><div class="wrap">
+<div class="header"><div><div class="kicker">Curiosity Science · Ch 5 · Measurement of Length and Motion</div><h1>Measurement of Length & Motion Lab</h1></div><span class="pill" id="masteryPill">Mastery: 0 / 3 Challenges</span></div>
+<div class="card"><div class="lbl">1. Measure the blue bar — use the right eye position (parallax)</div>
+<div class="row"><button class="btn active" id="e_a" onclick="setEye('a')">Eye directly above</button><button class="btn" id="e_l" onclick="setEye('l')">Eye from left</button><button class="btn" id="e_r" onclick="setEye('r')">Eye from right</button><button class="btn" id="z_on" onclick="toggleZero()">Ruler starts at 1 cm (zero error)</button></div>
+<div class="ruler" id="ruler"></div><div class="out note" id="mOut"></div></div>
+<div class="card"><div class="lbl">2. Classify the motion</div>
+<div class="row"><button class="btn active" id="m_lin" onclick="setMo('lin')">Linear</button><button class="btn" id="m_cir" onclick="setMo('cir')">Circular</button><button class="btn" id="m_osc" onclick="setMo('osc')">Oscillatory</button><button class="btn" id="m_per" onclick="setMo('per')">Periodic</button></div>
+<div class="note" id="moOut"></div></div>
+<div class="card"><div class="lbl">Challenge <span id="chNo">1</span> / 3</div><div id="chQ" style="font-weight:700;margin-bottom:6px"></div><div class="opts" id="chOpts"></div><div class="feedback" id="fb"></div></div>
+</div>
+<script>
+const CH=[{"q":"To read a ruler correctly, your eye should be:","o":["To the left of the mark","Exactly above the mark","To the right of the mark","Far away"],"a":1,"why":"Reading from directly above avoids parallax error."},{"q":"A swing moving back and forth is an example of:","o":["Linear motion","Circular motion","Oscillatory motion","No motion"],"a":2,"why":"To-and-fro motion about a fixed point is oscillatory."},{"q":"If a ruler’s end is broken, the best way to measure is to:","o":["Guess","Start from the 1 cm mark and subtract 1 cm","Start from 0 anyway","Use your hand"],"a":1,"why":"Start at a clear mark and subtract the starting value."}];let ci=0,score=0;
+function renderChallenge(){const c=CH[ci];document.getElementById('chNo').textContent=ci+1;document.getElementById('chQ').textContent=c.q;
+const o=document.getElementById('chOpts');o.innerHTML='';c.o.forEach((t,i)=>{const b=document.createElement('button');b.className='opt-btn';b.textContent=t;b.onclick=()=>pick(i,b);o.appendChild(b)});document.getElementById('fb').textContent='';}
+function pick(i,btn){const c=CH[ci],fb=document.getElementById('fb');if(i===c.a){btn.classList.add('correct');fb.style.color='#4ade80';score++;
+document.getElementById('masteryPill').textContent='Mastery: '+score+' / 3 Challenges';
+if(ci<CH.length-1){fb.textContent='✓ '+c.why;ci++;setTimeout(renderChallenge,1400)}else{fb.textContent='🏆 All 3 Challenges Mastered! '+c.why;
+try{window.parent.postMessage({type:'DEVAM_LAB_PROGRESS',event:'complete',kind:'quizzes',subjectId:'SCIENCE',labId:'sci_motion_measure',score:3,total:3},'*')}catch(e){}}}
+else{btn.classList.add('wrong');fb.style.color='#fbbf24';fb.textContent='Not quite — explore the lab above and try again!'}}
+
+let eye='a',zero=false,mo='lin';
+function drawRuler(){const r=document.getElementById('ruler');r.innerHTML='';for(let i=0;i<=100;i++){const t=document.createElement('div');t.className='tick';t.style.left=(i*0.9+3)+'%';t.style.height=(i%10===0?'30px':i%5===0?'20px':'12px');r.appendChild(t);if(i%10===0){const n=document.createElement('div');n.style.cssText='position:absolute;bottom:32px;font-weight:700;left:'+(i*0.9+3)+'%;transform:translateX(-50%)';n.textContent=(i/10+(zero?1:0));r.appendChild(n)}}
+const o=document.createElement('div');o.className='obj';const shift=eye==='a'?0:eye==='l'?-2:2;o.style.left=(3+shift)+'%';o.style.width=(5.4*9)+'%';r.appendChild(o);
+const read=(eye==='a'?5.4:eye==='l'?5.1:5.7)+(zero?1:0)*0;document.getElementById('mOut').innerHTML=(eye==='a'?'✓ Reading: <b>5.4 cm</b> — correct (eye above mark).':'⚠ Parallax error! Reading looks like <b>'+read.toFixed(1)+' cm</b>, true length 5.4 cm.')+(zero?' Start mark is 1 cm, so subtract 1 cm from end reading.':'')}
+function setEye(k){eye=k;['a','l','r'].forEach(x=>document.getElementById('e_'+x).classList.toggle('active',x===k));drawRuler()}
+function toggleZero(){zero=!zero;document.getElementById('z_on').classList.toggle('active',zero);drawRuler()}
+const M={lin:'Linear: straight line — a car on a straight road.',cir:'Circular: path is a circle — a ceiling fan blade tip, Earth around the Sun.',osc:'Oscillatory: to-and-fro about a mean position — swing, pendulum.',per:'Periodic: repeats after equal time intervals — clock hands, Moon around Earth.'};
+function setMo(k){mo=k;document.getElementById('moOut').textContent=M[k];['lin','cir','osc','per'].forEach(x=>document.getElementById('m_'+x).classList.toggle('active',x===k))}
+drawRuler();setMo('lin');
+renderChallenge();
+</script><script data-devam-preset-bridge>(function(){try{const sp=new URLSearchParams(location.search),preset=sp.get('preset'),concept=sp.get('concept');if(concept||preset){const b=document.createElement('div');b.style.cssText='max-width:840px;margin:0 auto 12px;padding:8px 14px;border-radius:10px;background:rgba(56,189,248,.14);border:1px solid rgba(56,189,248,.4);color:#e0f2fe;font:600 13px system-ui';b.textContent='\u{1F3AF} Opened for: '+(concept||preset.replace(/_/g,' '));document.body.insertBefore(b,document.body.firstChild)}const P={ ruler:()=>setEye('l'), zero:()=>toggleZero(), linear:()=>setMo('lin'), circular:()=>setMo('cir'), oscillatory:()=>setMo('osc') };if(preset&&P[preset])setTimeout(()=>{try{P[preset]()}catch(e){}},40)}catch(e){}})();</script></body></html>
