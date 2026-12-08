@@ -287,12 +287,243 @@ function toggleParentMode(forceState) {
   appState.parentMode = next;
   localStorage.setItem('study_parent_mode', String(next));
   document.body.classList.toggle('parent-mode-active', next);
+  if (typeof syncAvatarSwipeSwitcher === 'function') syncAvatarSwipeSwitcher(next ? 1 : 0);
   if (next) {
     switchTab('parent');
     showToast('Parent Command Center enabled');
   } else {
     navigateToDestination('home');
     showToast('Switched back to Student Mode');
+  }
+}
+
+/* ============================================================================
+ * AvatarSwipeSwitcher — Vertical Swipe-to-Switch Account Avatar (Student ↔ Parent)
+ * ============================================================================ */
+const AVATAR_SWIPE_PROFILES = [
+  {
+    id: 'student',
+    name: 'Devam (Student Mode)',
+    src: 'data:image/svg+xml;utf8,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">' +
+      '<defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#6366f1"/></linearGradient></defs>' +
+      '<circle cx="40" cy="40" r="40" fill="url(#g1)"/>' +
+      '<text x="40" y="51" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="34" font-weight="800" fill="#ffffff">D</text>' +
+      '</svg>'
+    )
+  },
+  {
+    id: 'parent',
+    name: 'Parent (Command Center)',
+    src: 'data:image/svg+xml;utf8,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">' +
+      '<defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#0f766e"/></linearGradient></defs>' +
+      '<circle cx="40" cy="40" r="40" fill="url(#g2)"/>' +
+      '<text x="40" y="51" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="34" font-weight="800" fill="#ffffff">P</text>' +
+      '</svg>'
+    )
+  }
+];
+
+let _avatarActiveIdx = 0;
+
+function syncAvatarSwipeSwitcher(idx) {
+  const el = document.getElementById('avatarSwipeSwitcher');
+  const curImg = document.getElementById('avatarLayerCurrent');
+  const incImg = document.getElementById('avatarLayerIncoming');
+  if (!el || !curImg || !incImg) return;
+  const safeIdx = ((idx % AVATAR_SWIPE_PROFILES.length) + AVATAR_SWIPE_PROFILES.length) % AVATAR_SWIPE_PROFILES.length;
+  _avatarActiveIdx = safeIdx;
+  const prof = AVATAR_SWIPE_PROFILES[safeIdx];
+  curImg.style.transition = 'none';
+  incImg.style.transition = 'none';
+  curImg.src = prof.src;
+  curImg.style.transform = 'translateY(0)';
+  incImg.style.transform = 'translateY(-100%)';
+  incImg.style.opacity = '0';
+  el.setAttribute('aria-label', `Account switcher: ${prof.name}. Swipe up or down, or press ArrowUp / ArrowDown to switch. Press Enter for More & Settings.`);
+  el.setAttribute('title', `${prof.name} · Swipe up/down to switch · Tap for More`);
+}
+
+function initAvatarSwipeSwitcher() {
+  const el = document.getElementById('avatarSwipeSwitcher');
+  const curImg = document.getElementById('avatarLayerCurrent');
+  const incImg = document.getElementById('avatarLayerIncoming');
+  const liveEl = document.getElementById('avatarSwitcherLive');
+  if (!el || !curImg || !incImg || el.dataset.swipeReady === '1') return;
+  el.dataset.swipeReady = '1';
+
+  const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let dragging = false;
+  let settling = false;
+  let startY = 0;
+  let lastY = 0;
+  let lastT = 0;
+  let velocity = 0;
+  let currentDy = 0;
+  let previewDir = 0;
+  let pointerId = null;
+
+  const getNextIdx = (dir) => {
+    const n = AVATAR_SWIPE_PROFILES.length;
+    return dir > 0 ? (_avatarActiveIdx + 1) % n : (_avatarActiveIdx - 1 + n) % n;
+  };
+
+  const announce = (profile) => {
+    if (liveEl) liveEl.textContent = `Switched to ${profile.name}`;
+  };
+
+  const onProfileChange = (nextIdx, profile) => {
+    announce(profile);
+    const wantParent = profile.id === 'parent';
+    if (Boolean(appState.parentMode) !== wantParent) {
+      toggleParentMode(wantParent);
+    }
+  };
+
+  const commitSwitch = (dir, fromDy = 0) => {
+    if (settling) return;
+    settling = true;
+    const nextIdx = getNextIdx(dir);
+    const nextProf = AVATAR_SWIPE_PROFILES[nextIdx];
+    incImg.src = nextProf.src;
+    incImg.style.opacity = '1';
+
+    if (reducedMotion()) {
+      syncAvatarSwipeSwitcher(nextIdx);
+      settling = false;
+      onProfileChange(nextIdx, nextProf);
+      return;
+    }
+
+    // Place layers at current dragged positions before animating settle
+    curImg.style.transition = 'none';
+    incImg.style.transition = 'none';
+    curImg.style.transform = `translateY(${fromDy}px)`;
+    incImg.style.transform = `translateY(calc(${-dir * 100}% + ${fromDy}px))`;
+    void curImg.offsetHeight; // force reflow
+
+    curImg.style.transition = 'transform 0.2s ease-in';
+    incImg.style.transition = 'transform 0.34s cubic-bezier(0.22, 1, 0.36, 1)';
+    curImg.style.transform = `translateY(${dir * 100}%)`;
+    incImg.style.transform = 'translateY(0)';
+
+    setTimeout(() => {
+      syncAvatarSwipeSwitcher(nextIdx);
+      settling = false;
+      onProfileChange(nextIdx, nextProf);
+    }, 350);
+  };
+
+  const snapBack = () => {
+    if (reducedMotion()) {
+      syncAvatarSwipeSwitcher(_avatarActiveIdx);
+      return;
+    }
+    const dir = previewDir || 1;
+    curImg.style.transition = 'transform 0.2s ease-out';
+    incImg.style.transition = 'transform 0.2s ease-out';
+    curImg.style.transform = 'translateY(0)';
+    incImg.style.transform = `translateY(${-dir * 100}%)`;
+    setTimeout(() => {
+      if (!dragging && !settling) {
+        incImg.style.opacity = '0';
+      }
+    }, 210);
+  };
+
+  el.addEventListener('pointerdown', (e) => {
+    if (settling || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    dragging = true;
+    pointerId = e.pointerId;
+    startY = e.clientY;
+    lastY = e.clientY;
+    lastT = performance.now();
+    velocity = 0;
+    currentDy = 0;
+    previewDir = 0;
+    try { el.setPointerCapture(pointerId); } catch (_) {}
+    curImg.style.transition = 'none';
+    incImg.style.transition = 'none';
+  });
+
+  el.addEventListener('pointermove', (e) => {
+    if (!dragging || e.pointerId !== pointerId) return;
+    const h = el.clientHeight || 38;
+    const rawDy = e.clientY - startY;
+    const dy = Math.max(-h, Math.min(h, rawDy));
+    const now = performance.now();
+    const dt = Math.max(1, now - lastT);
+    velocity = (e.clientY - lastY) / dt; // px/ms
+    lastY = e.clientY;
+    lastT = now;
+    currentDy = dy;
+
+    if (Math.abs(dy) < 2) return;
+    const dir = dy > 0 ? 1 : -1;
+    if (dir !== previewDir) {
+      previewDir = dir;
+      incImg.src = AVATAR_SWIPE_PROFILES[getNextIdx(dir)].src;
+      incImg.style.opacity = '1';
+    }
+    curImg.style.transform = `translateY(${dy}px)`;
+    incImg.style.transform = `translateY(calc(${-dir * 100}% + ${dy}px))`;
+  });
+
+  const finishDrag = (e, cancelled = false) => {
+    if (!dragging || (pointerId !== null && e.pointerId !== pointerId)) return;
+    dragging = false;
+    try { el.releasePointerCapture(pointerId); } catch (_) {}
+    pointerId = null;
+
+    if (cancelled) {
+      snapBack();
+      return;
+    }
+
+    const h = el.clientHeight || 38;
+    const absDy = Math.abs(currentDy);
+    const absV = Math.abs(velocity);
+
+    if (absDy <= 6 && absV <= 0.5) {
+      // Plain tap / click → open Settings & More
+      snapBack();
+      if (typeof navigateToDestination === 'function') navigateToDestination('more');
+      return;
+    }
+
+    if (absDy > h * 0.35 || (absV > 0.5 && absDy > 6)) {
+      const dir = currentDy > 0 ? 1 : -1;
+      commitSwitch(dir, currentDy);
+    } else {
+      snapBack();
+    }
+  };
+
+  el.addEventListener('pointerup', (e) => finishDrag(e, false));
+  el.addEventListener('pointercancel', (e) => finishDrag(e, true));
+
+  el.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      commitSwitch(1, 0);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      commitSwitch(-1, 0);
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      if (typeof navigateToDestination === 'function') navigateToDestination('more');
+    }
+  });
+
+  syncAvatarSwipeSwitcher(appState && appState.parentMode ? 1 : 0);
+}
+
+if (typeof document !== 'undefined') {
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initAvatarSwipeSwitcher);
+  } else {
+    initAvatarSwipeSwitcher();
   }
 }
 

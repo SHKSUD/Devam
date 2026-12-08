@@ -1202,8 +1202,9 @@ function renderAnnualPaperStudio() {
             ⏱️ Start Exam
           </button>
         `}
-        <button class="btn-suave ${annualPaperState.replicaMode ? 'primary' : ''}" onclick="toggleReplicaPaperStyle()" title="Switch between Dark Studio View and White School Paper Replica">
-          ${annualPaperState.replicaMode ? '📄 Replica (ON)' : '📄 Replica'}
+        <button class="btn-suave ${annualPaperState.replicaMode ? 'primary' : ''}" role="switch" aria-checked="${annualPaperState.replicaMode ? 'true' : 'false'}" onclick="toggleReplicaPaperStyle()" title="Switch between Dark Studio View and White School Paper Replica">
+          <span>📄 Replica</span>
+          <span class="devam-pill-switch ${annualPaperState.replicaMode ? 'on' : ''}" aria-hidden="true"><span class="devam-pill-switch-knob"></span></span>
         </button>
         <span class="annual-score-pill">${isExamActive ? `<strong>${answeredCount}/${totalSecA}</strong>` : `MCQs: <strong>${correctCount}/${totalSecA}</strong>`}</span>
         <button class="btn-suave ${annualPaperState.toolsDrawerOpen ? 'primary' : ''}" onclick="annualPaperState.toolsDrawerOpen = !annualPaperState.toolsDrawerOpen; renderAnnualPaperStudio();">
@@ -1216,8 +1217,9 @@ function renderAnnualPaperStudio() {
             ↻ Reproduce New Paper
           </button>
           ${isExamActive ? '' : `
-            <button class="btn-suave ${annualPaperState.showAllAnswers ? 'primary' : ''}" onclick="toggleAnnualAnswerKey()">
-              ${annualPaperState.showAllAnswers ? '✓ All Answers Shown' : '👁️ Full Answer Key'}
+            <button class="btn-suave ${annualPaperState.showAllAnswers ? 'primary' : ''}" role="switch" aria-checked="${annualPaperState.showAllAnswers ? 'true' : 'false'}" onclick="toggleAnnualAnswerKey()">
+              <span>👁️ Full Answer Key</span>
+              <span class="devam-pill-switch ${annualPaperState.showAllAnswers ? 'on' : ''}" aria-hidden="true"><span class="devam-pill-switch-knob"></span></span>
             </button>
           `}
           <button class="btn-suave" onclick="openReader('${syllabusPath}', '${escapeJs(bp.subject)} Official Syllabus', 'SYLLABUS', { preferSplit: true, subjectId: '${subId}' })">

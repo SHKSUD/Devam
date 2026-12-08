@@ -72,9 +72,11 @@
       <button class="ive-rail-role-btn" id="railParentToggleBtn" onclick="toggleParentMode()" title="Switch between Student &amp; Parent Command Center" aria-label="Parent Command Center">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
       </button>
-      <button class="ive-rail-avatar" onclick="navigateToDestination('more')" title="Devam · Settings &amp; More" aria-label="Account and Settings">
-        D
-      </button>
+      <div class="ive-rail-avatar avatar-swipe-switcher" id="avatarSwipeSwitcher" role="button" tabindex="0" title="Swipe up/down to switch Student ↔ Parent · Tap for More &amp; Settings" aria-label="Account switcher: Devam (Student Mode). Swipe up or down, or press ArrowUp / ArrowDown to switch between Student and Parent. Press Enter for More &amp; Settings.">
+        <img class="avatar-layer current" id="avatarLayerCurrent" alt="" draggable="false" />
+        <img class="avatar-layer incoming" id="avatarLayerIncoming" alt="" draggable="false" />
+      </div>
+      <span class="sr-only" aria-live="polite" id="avatarSwitcherLive"></span>
     </div>
   </aside>
 

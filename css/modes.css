@@ -399,6 +399,44 @@ body.focus-zen-active .ive-main-stage {
   background: var(--accent-subtle);
 }
 
+/* Minimalist Pill Toggle Switch Icon (Replica, Full Answer Key, Snow) */
+.devam-pill-switch {
+  display: inline-flex;
+  align-items: center;
+  width: 26px;
+  height: 15px;
+  border-radius: 999px;
+  border: 1.8px solid currentColor;
+  padding: 2px;
+  box-sizing: border-box;
+  vertical-align: middle;
+  margin-left: 4px;
+  transition: background 0.2s ease, border-color 0.2s ease;
+  flex-shrink: 0;
+}
+
+.devam-pill-switch-knob {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1.8px solid currentColor;
+  background: transparent;
+  box-sizing: border-box;
+  transform: translateX(0);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease;
+}
+
+.devam-pill-switch.on {
+  background: var(--accent-primary, #38bdf8);
+  border-color: var(--accent-primary, #38bdf8);
+}
+
+.devam-pill-switch.on .devam-pill-switch-knob {
+  transform: translateX(11px);
+  background: #ffffff;
+  border-color: #ffffff;
+}
+
 /* v3 Navigation & Student/Parent Role UX Polish */
 .ive-rail-footer {
   display: flex;
