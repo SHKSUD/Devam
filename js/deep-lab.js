@@ -362,8 +362,11 @@ function lockDeepPrediction(missionId) {
 
   // Apply targetSimPreset to live simulator so student immediately tests their hypothesis
   if (pred.targetSimPreset && typeof pred.targetSimPreset === 'object') {
-    const vals = getDeepSimValues(m);
-    Object.keys(pred.targetSimPreset).forEach(k => { vals[k] = pred.targetSimPreset[k]; });
+    appState.deepSimState[missionId] = Object.assign(
+      {},
+      getDeepSimValues(m),
+      pred.targetSimPreset
+    );
   }
 
   if (isFirstLock && typeof recordCognitiveSignal === 'function') {
