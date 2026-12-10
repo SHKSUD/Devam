@@ -43,6 +43,32 @@
     {
       id: 'dl_spacex_staging',
       vertical: 'spacex',
+      cognitive: {
+              "primary": "logical_deduction",
+              "secondary": "systems_thinking",
+              "mentalWorkout": "Weigh competing forces from first principles before touching the throttle.",
+              "prediction": {
+                      "prompt": "If total rocket mass is 3,680 t (Weight ≈ 36.1 MN) and total thrust is set to 35 MN, what happens at T-0?",
+                      "options": [
+                              "Slow liftoff at ~1 m/s²",
+                              "Stays pinned on pad (T/W < 1.0)",
+                              "Hovers mid-air burning fuel"
+                      ],
+                      "expectedIdx": 1,
+                      "targetSimPreset": {
+                              "thrustMN": 35,
+                              "fuelTonnes": 3400,
+                              "dryTonnes": 280
+                      },
+                      "insight": "Downward gravity (36.1 MN) beats upward thrust (35 MN), so T/W = 0.97 < 1.0 and liftoff cannot begin."
+              },
+              "scaffoldSteps": [
+                      "Step 1 (Compute Weight): Multiply total mass in tonnes by 0.00981 to convert mass into downward Weight in MN.",
+                      "Step 2 (Compare Ratio): Divide upward Engine Thrust by downward Weight to find Thrust-to-Weight Ratio (T/W).",
+                      "Step 3 (Check Threshold): Only when T/W > 1.0 is net upward force positive; below 1.0, the rocket stays grounded."
+              ],
+              "reflectionPrompt": "What trade-off did you notice between carrying extra fuel vs. extra weight?"
+      },
       title: 'Why Rockets Drop Stages & Thrust-to-Weight Ratio',
       subtitle: 'Turn Science Ch 5 (Measurement, Mass & Force) into Starship liftoff physics',
       difficulty: 'Level 3 · First Principles',
@@ -91,6 +117,31 @@
     {
       id: 'dl_spacex_heatshield',
       vertical: 'spacex',
+      cognitive: {
+              "primary": "scientific_rationality",
+              "secondary": "systems_thinking",
+              "mentalWorkout": "Test how ceramic insulation thickness changes inner hull survival at 7.8 km/s.",
+              "prediction": {
+                      "prompt": "At 7.8 km/s orbital re-entry, if you thin the ceramic heat-shield tiles down to 20 mm, what happens to the steel hull?",
+                      "options": [
+                              "Hull stays cool because space is cold",
+                              "Too much heat conducts through — hull overheats",
+                              "Thin tiles radiate heat faster so it gets colder"
+                      ],
+                      "expectedIdx": 1,
+                      "targetSimPreset": {
+                              "entrySpeedKms": 7.8,
+                              "tileThicknessMm": 20
+                      },
+                      "insight": "At 20 mm, trapped air insulation is too thin for ~1,400°C shock plasma — thicker porous silica tiles drop inner hull temp safely."
+              },
+              "scaffoldSteps": [
+                      "Step 1 (Source of Heat): High entry speed compresses air ahead of the ship into ~1,400°C glowing plasma.",
+                      "Step 2 (Conduction Barrier): Porous silica ceramic traps air pockets that slow heat conduction.",
+                      "Step 3 (Compare Thickness): Increasing tile thickness widens the thermal drop so inner steel stays far below melting point."
+              ],
+              "reflectionPrompt": "Why is compressed air shockwave heating different from simple rubbing friction?"
+      },
       title: 'From −162°C Cryo-Methane to +1,400°C Plasma Re-entry',
       subtitle: 'Scale Science Ch 7 & 8 (Temperature, Kelvin & States of Matter) to thermal protection',
       difficulty: 'Level 3 · First Principles',
@@ -138,6 +189,30 @@
     {
       id: 'dl_spacex_mars_angle',
       vertical: 'spacex',
+      cognitive: {
+              "primary": "step_decomposition",
+              "secondary": "epistemic_curiosity",
+              "mentalWorkout": "Decompose moving orbital targets into lead angles instead of aiming straight at Mars.",
+              "prediction": {
+                      "prompt": "If you launch toward Mars when Earth and Mars are lined up right next to each other (0° angle), what happens?",
+                      "options": [
+                              "Shortest trip — you hit Mars directly",
+                              "Mars moves far ahead during the 8-month flight so you miss",
+                              "Gravity pulls you straight to Mars anyway"
+                      ],
+                      "expectedIdx": 1,
+                      "targetSimPreset": {
+                              "phaseAngleDeg": 0
+                      },
+                      "insight": "Mars travels along its orbit while Starship coasts for ~250 days — you must launch when Mars is ~44° ahead!"
+              },
+              "scaffoldSteps": [
+                      "Step 1 (Moving Target): Both Earth and Mars orbit the Sun continuously during the ~250-day transfer.",
+                      "Step 2 (Lead Angle): Like throwing a ball to a running teammate, aim where Mars WILL BE at arrival.",
+                      "Step 3 (Verify 44°): Test 44° vs 0° on the phase simulator to see why launch windows repeat every ~26 months."
+              ],
+              "reflectionPrompt": "What everyday sport or game uses the same \"lead angle\" thinking as a Mars launch?"
+      },
       title: 'The 44° Mars Launch Window & Planetary Angles',
       subtitle: 'Connect Maths Ch 2 (Angles) + Science Ch 4 & 12 (Earth Shield & Orbits)',
       difficulty: 'Level 2 · Systems',
@@ -188,6 +263,31 @@
     {
       id: 'dl_yc_compounding',
       vertical: 'yc',
+      cognitive: {
+              "primary": "systems_thinking",
+              "secondary": "scientific_rationality",
+              "mentalWorkout": "Contrast linear addition (+users) against geometric compounding (% weekly) over time.",
+              "prediction": {
+                      "prompt": "Starting from 100 users, if you grow at 8% per week for 52 weeks vs adding +100 users linearly every week, which wins?",
+                      "options": [
+                              "Linear (+100/wk) stays ahead all year",
+                              "Both finish nearly equal (~5,300 users)",
+                              "8% weekly compounding overtakes and explodes past linear"
+                      ],
+                      "expectedIdx": 2,
+                      "targetSimPreset": {
+                              "weeklyRatePct": 8,
+                              "weeks": 52
+                      },
+                      "insight": "Compounding looks slower early on, but by Week 52, 100 × (1.08)^52 ≈ 5,476+ — and keeps accelerating exponentially!"
+              },
+              "scaffoldSteps": [
+                      "Step 1 (Separate Rules): Linear adds a fixed constant each week; compounding multiplies the whole previous total by (1 + r).",
+                      "Step 2 (Rule of 70): Divide 70 by the weekly % rate to estimate how many weeks it takes to double.",
+                      "Step 3 (Check Time Horizon): Compare Week 10 vs Week 52 to see why patience unlocks exponential curves."
+              ],
+              "reflectionPrompt": "Where in your own learning (like revising 1 concept daily) does compounding beat cramming?"
+      },
       title: "Paul Graham's Compounding Law: Linear vs. Exponential Sequences",
       subtitle: 'Turn Maths Ch 1 (Patterns & Sequences) into Y Combinator startup growth math',
       difficulty: 'Level 3 · First Principles',
@@ -230,6 +330,31 @@
     {
       id: 'dl_yc_prime_crypto',
       vertical: 'yc',
+      cognitive: {
+              "primary": "logical_deduction",
+              "secondary": "step_decomposition",
+              "mentalWorkout": "See why multiplying two primes is effortless while reversing the product is a trapdoor.",
+              "prediction": {
+                      "prompt": "If you pick two large primes p and q from the slider (indices 8 and 9) to form public lock N = p × q, what makes N secure?",
+                      "options": [
+                              "Nobody knows how to multiply p × q",
+                              "Multiplying p × q is instant, but factoring N back into p and q is hard",
+                              "Prime numbers cannot be stored in computers"
+                      ],
+                      "expectedIdx": 1,
+                      "targetSimPreset": {
+                              "primeIndexA": 8,
+                              "primeIndexB": 9
+                      },
+                      "insight": "Unique prime factorisation guarantees only one pair (p, q) unlocks N — easy forward, astronomically hard backward at 300 digits."
+              },
+              "scaffoldSteps": [
+                      "Step 1 (Forward Path): Multiply two secret primes p × q to publish the public lock N.",
+                      "Step 2 (Uniqueness): By Maths Ch 5 Prime Factorisation, N has only ONE prime factor pair (p, q).",
+                      "Step 3 (Trapdoor Asymmetry): Scaling primes to 300 digits makes multiplication take milliseconds but factoring take centuries."
+              ],
+              "reflectionPrompt": "What other \"one-way\" processes in everyday life are easy forward but hard to reverse?"
+      },
       title: 'How Prime Numbers Lock Every UPI & Stripe Payment',
       subtitle: 'Turn Maths Ch 5 (Prime Time & Factorisation) into internet encryption',
       difficulty: 'Level 4 · Olympiad',
@@ -277,6 +402,32 @@
     {
       id: 'dl_yc_unit_economics',
       vertical: 'yc',
+      cognitive: {
+              "primary": "metacognition",
+              "secondary": "systems_thinking",
+              "mentalWorkout": "Debug the \"more volume fixes everything\" trap by checking per-unit margin first.",
+              "prediction": {
+                      "prompt": "If a startup sells a product for ₹40 that costs ₹55 to make and delivers 10 repeat orders per customer, what happens?",
+                      "options": [
+                              "Repeat orders turn the loss into profit",
+                              "Every repeat order multiplies the loss deeper (-₹150/customer)",
+                              "It breaks even after 5 orders"
+                      ],
+                      "expectedIdx": 1,
+                      "targetSimPreset": {
+                              "priceRs": 40,
+                              "costRs": 55,
+                              "repeatOrders": 10
+                      },
+                      "insight": "Negative unit margin (-₹15) multiplied by 10 orders equals -₹150 — scaling a broken unit only scales losses!"
+              },
+              "scaffoldSteps": [
+                      "Step 1 (Unit Margin): Subtract per-unit cost from selling price (Price − Cost).",
+                      "Step 2 (Check Sign): Verify whether unit margin is positive before multiplying by repeat orders.",
+                      "Step 3 (Compute Lifetime Value): Multiply Unit Margin × Repeat Orders to see true customer value."
+              ],
+              "reflectionPrompt": "Why do smart founders test unit economics on 10 customers before scaling to 10,000?"
+      },
       title: 'Startup Unit Economics & Primary → Secondary → Tertiary Value Leap',
       subtitle: 'Connect Social Science Ch 14 + Maths Ch 4 & 7 (Fractions & Data)',
       difficulty: 'Level 2 · Systems',
@@ -324,6 +475,30 @@
     {
       id: 'dl_bio_hexagon',
       vertical: 'biodesign',
+      cognitive: {
+              "primary": "divergent_creativity",
+              "secondary": "logical_deduction",
+              "mentalWorkout": "Borrow nature’s geometry (honeycombs & kingfisher beaks) to minimize wasted material.",
+              "prediction": {
+                      "prompt": "For the exact same 36 cm² storage area, which tiling shape needs the LEAST total beeswax wall perimeter?",
+                      "options": [
+                              "Equilateral Triangle",
+                              "Square",
+                              "Regular Hexagon"
+                      ],
+                      "expectedIdx": 2,
+                      "targetSimPreset": {
+                              "cellAreaCm2": 36
+                      },
+                      "insight": "Among all shapes that tile a flat plane without gaps, the regular hexagon encloses any given area with the smallest perimeter!"
+              },
+              "scaffoldSteps": [
+                      "Step 1 (Fix Area): Hold cell area constant at 36 cm² so every shape stores the exact same honey.",
+                      "Step 2 (Compare Perimeters): Measure wall length needed by Triangle vs Square vs Hexagon for 36 cm².",
+                      "Step 3 (Transfer Idea): Connect perimeter savings to real aerospace parts like JWST hexagonal mirrors."
+              ],
+              "reflectionPrompt": "What other shape or mechanism in nature could inspire a smarter human invention?"
+      },
       title: 'Shinkansen Kingfisher Beak & Why Bees Chose Hexagons',
       subtitle: 'Merge Maths Ch 6 & 9 (Area, Perimeter, Symmetry) with Science Ch 2 (Biodiversity)',
       difficulty: 'Level 3 · First Principles',
@@ -370,6 +545,31 @@
     {
       id: 'dl_bio_water_loop',
       vertical: 'biodesign',
+      cognitive: {
+              "primary": "systems_thinking",
+              "secondary": "divergent_creativity",
+              "mentalWorkout": "Trace how closed-loop recycling transforms impossible launch costs into sustainable habitats.",
+              "prediction": {
+                      "prompt": "For 7 astronauts on ISS, if water recycling drops from 98% down to 50%, what happens to annual launch supply mass?",
+                      "options": [
+                              "Almost no change",
+                              "Required water launches explode by ~25× (thousands of kg)",
+                              "Astronauts only need 2× more water"
+                      ],
+                      "expectedIdx": 1,
+                      "targetSimPreset": {
+                              "crewCount": 7,
+                              "recycleEffPct": 50
+                      },
+                      "insight": "Losing 50% instead of 2% means replacing 25× more water every year — at ~USD 10,000/kg to orbit, closed loops are mandatory!"
+              },
+              "scaffoldSteps": [
+                      "Step 1 (Daily Demand): Multiply crew count × daily water use per astronaut × 365 days.",
+                      "Step 2 (Loss Fraction): Only the unrecovered fraction (100% − Efficiency%) must be resupplied from Earth.",
+                      "Step 3 (Compare 2% vs 50%): Notice that 50% loss is 25 times larger than 2% loss!"
+              ],
+              "reflectionPrompt": "How could a 98% closed-loop separation pipeline help water-scarce cities on Earth?"
+      },
       title: 'ISS 98% Closed-Loop Water Recovery Lab',
       subtitle: 'Scale Science Ch 9 (Separation Methods) to orbital life-support engineering',
       difficulty: 'Level 2 · Systems',
@@ -421,6 +621,31 @@
     {
       id: 'dl_civ_eratosthenes',
       vertical: 'civilizations',
+      cognitive: {
+              "primary": "epistemic_curiosity",
+              "secondary": "step_decomposition",
+              "mentalWorkout": "Turn a tiny shadow observation into a full planetary measurement using ratios.",
+              "prediction": {
+                      "prompt": "If a vertical stick 800 km north of Syene casts a 7.2° shadow at noon, what fraction of Earth’s 360° circle is 800 km?",
+                      "options": [
+                              "1/10 of Earth (~8,000 km total)",
+                              "1/50 of Earth (~40,000 km total)",
+                              "1/100 of Earth (~80,000 km total)"
+                      ],
+                      "expectedIdx": 1,
+                      "targetSimPreset": {
+                              "shadowAngleDeg": 7.2,
+                              "cityDistKm": 800
+                      },
+                      "insight": "360° ÷ 7.2° = 50! Multiplying 800 km × 50 gives 40,000 km — within 1% of Earth’s real circumference using only a stick!"
+              },
+              "scaffoldSteps": [
+                      "Step 1 (Parallel Rays): Sun rays arrive parallel; alternate interior angles make the shadow angle equal Earth’s central arc angle.",
+                      "Step 2 (Find Arc Fraction): Divide a full circle (360°) by the measured shadow angle (7.2°) → 50 slices.",
+                      "Step 3 (Scale Up): Multiply the distance between the two cities (800 km) by 50 to estimate full circumference."
+              ],
+              "reflectionPrompt": "What big invisible thing around you could you measure indirectly using a simple ratio?"
+      },
       title: 'Measuring a Planet with One Stick & Shadow Geometry (240 BCE)',
       subtitle: 'Connect Social Science Ch 1 (Latitudes & Earth) + Maths Ch 2 (Angles & Circles)',
       difficulty: 'Level 4 · Olympiad',

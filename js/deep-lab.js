@@ -320,6 +320,128 @@ function renderDeepSimBodyHtml(res) {
   `;
 }
 
+function renderCognitivePillarBadgesHtml(cog, compact = false) {
+  if (!cog || typeof getCognitivePillar !== 'function') return '';
+  const p1 = getCognitivePillar(cog.primary);
+  const p2 = getCognitivePillar(cog.secondary);
+  const chips = [p1, p2].filter(Boolean).map((p, idx) => `
+    <span class="cog-pillar-chip ${idx === 0 ? 'primary' : 'secondary'}" style="--cog-col:${p.accent};" title="${escapeHtml(p.subtitle)}: ${escapeHtml(p.kidPrompt)}">
+      <span>${p.icon}</span>
+      <span>${escapeHtml(compact ? p.shortLabel : p.label)}</span>
+    </span>
+  `).join('');
+  return chips;
+}
+
+function selectDeepPrediction(missionId, optIdx) {
+  appState.deepPredictionDraft[missionId] = optIdx;
+  renderDeepLearningLab();
+}
+
+function lockDeepPrediction(missionId) {
+  const m = (DEEP_LEARNING_DATA.missions || []).find(x => x.id === missionId);
+  if (!m || !m.cognitive || !m.cognitive.prediction) return;
+  const draft = appState.deepPredictionDraft[missionId];
+  if (draft === undefined || draft === null) {
+    if (typeof showToast === 'function') showToast('Pick a quick prediction first!');
+    return;
+  }
+  const pred = m.cognitive.prediction;
+  const prev = appState.deepPredictions[missionId];
+  const isFirstLock = !(prev && prev.tested);
+
+  appState.deepPredictions[missionId] = {
+    pickedIdx: draft,
+    expectedIdx: pred.expectedIdx,
+    matched: draft === pred.expectedIdx,
+    tested: true,
+    revised: Boolean(prev && prev.revised),
+    lockedAt: Date.now()
+  };
+  idbPutProgress('deep_predictions', appState.deepPredictions);
+
+  // Apply targetSimPreset to live simulator so student immediately tests their hypothesis
+  if (pred.targetSimPreset && typeof pred.targetSimPreset === 'object') {
+    const vals = getDeepSimValues(m);
+    Object.keys(pred.targetSimPreset).forEach(k => { vals[k] = pred.targetSimPreset[k]; });
+  }
+
+  if (isFirstLock && typeof recordCognitiveSignal === 'function') {
+    recordCognitiveSignal('scientific_rationality', 2);
+  }
+  if (typeof showToast === 'function') {
+    showToast(draft === pred.expectedIdx
+      ? '🔬 Prediction matched reality! +2 Scientific Rationality'
+      : '🔬 Surprise result! Compare your prediction vs. simulator (+2 Scientific Rationality)');
+  }
+  renderDeepLearningLab();
+}
+
+function acknowledgePredictionSurprise(missionId) {
+  const entry = appState.deepPredictions[missionId];
+  if (!entry || entry.revised) return;
+  entry.revised = true;
+  idbPutProgress('deep_predictions', appState.deepPredictions);
+  if (typeof recordCognitiveSignal === 'function') recordCognitiveSignal('metacognition', 2);
+  if (typeof showToast === 'function') showToast('🪞 Mental model upgraded! +2 Metacognition');
+  renderDeepLearningLab();
+}
+
+function bypassDeepPredictionGate(missionId) {
+  appState.deepGateBypassed[missionId] = true;
+  renderDeepLearningLab();
+}
+
+function resetDeepPrediction(missionId) {
+  delete appState.deepPredictions[missionId];
+  delete appState.deepPredictionDraft[missionId];
+  delete appState.deepGateBypassed[missionId];
+  idbPutProgress('deep_predictions', appState.deepPredictions);
+  renderDeepLearningLab();
+}
+
+function advanceDeepScaffoldStep(missionId) {
+  const m = (DEEP_LEARNING_DATA.missions || []).find(x => x.id === missionId);
+  const steps = (m && m.cognitive && m.cognitive.scaffoldSteps) || [];
+  if (!steps.length) return;
+  const cur = Number(appState.deepScaffoldStep[missionId]) || 0;
+  const next = cur >= steps.length ? 0 : cur + 1;
+  appState.deepScaffoldStep[missionId] = next;
+  if (next === 1 && typeof ensureCognitiveLog === 'function') {
+    const log = ensureCognitiveLog();
+    if (!log.scaffoldedMissions[missionId]) {
+      log.scaffoldedMissions[missionId] = true;
+      recordCognitiveSignal('step_decomposition', 2);
+    }
+  }
+  renderDeepLearningLab();
+}
+
+let _deepReflTimer = null;
+function onDeepReflectionInput(missionId, rawVal) {
+  const statusEl = document.getElementById(`deepReflStatus_${missionId}`);
+  if (statusEl) statusEl.textContent = 'Saving…';
+  clearTimeout(_deepReflTimer);
+  _deepReflTimer = setTimeout(() => {
+    const prev = appState.deepReflections[missionId];
+    const wasCredited = Boolean(prev && prev.credited);
+    const text = String(rawVal || '').trim();
+    const shouldCredit = !wasCredited && text.length >= 15;
+    appState.deepReflections[missionId] = {
+      text,
+      updatedAt: Date.now(),
+      credited: wasCredited || shouldCredit
+    };
+    idbPutProgress('deep_reflections', appState.deepReflections);
+    if (shouldCredit && typeof recordCognitiveSignal === 'function') {
+      recordCognitiveSignal('epistemic_curiosity', 2);
+      recordCognitiveSignal('metacognition', 1);
+    }
+    const el = document.getElementById(`deepReflStatus_${missionId}`);
+    if (el) el.textContent = text ? '✓ Saved to Mind Log (DevamStudyDB)' : 'Auto-saves locally';
+  }, 380);
+}
+
 function toggleDeepHint(missionId) {
   appState.deepHintOpen[missionId] = !appState.deepHintOpen[missionId];
   renderDeepLearningLab();
@@ -328,11 +450,17 @@ function toggleDeepHint(missionId) {
 function pickDeepChallengeOption(missionId, optIdx) {
   const m = (DEEP_LEARNING_DATA.missions || []).find(x => x.id === missionId);
   if (!m || !m.challenge) return;
+  const wasMastered = Boolean(appState.deepMastered[missionId]);
   appState.deepChallengePicks[missionId] = optIdx;
   if (optIdx === m.challenge.correct) {
     appState.deepMastered[missionId] = true;
     idbPutProgress('deep_mastered', appState.deepMastered);
     recordStudyActivity('revisions');
+    if (!wasMastered && m.cognitive && typeof recordCognitiveSignal === 'function') {
+      if (m.cognitive.primary) recordCognitiveSignal(m.cognitive.primary, 3);
+      if (m.cognitive.secondary) recordCognitiveSignal(m.cognitive.secondary, 2);
+      recordCognitiveSignal('deep_focus', 1);
+    }
     showToast('Frontier mission mastered! +1 First-Principles insight.');
   }
   renderDeepLearningLab();
@@ -376,6 +504,14 @@ function renderDeepLearningLab() {
   const isSolved = Boolean(appState.deepMastered[current.id]);
   const hintOpen = Boolean(appState.deepHintOpen[current.id]);
   const masteredCount = missions.filter(m => appState.deepMastered[m.id]).length;
+  const cog = current.cognitive || null;
+  const predData = cog && cog.prediction ? cog.prediction : null;
+  const predState = (appState.deepPredictions && appState.deepPredictions[current.id]) || null;
+  const predDraft = appState.deepPredictionDraft ? appState.deepPredictionDraft[current.id] : undefined;
+  const gateOpen = Boolean(!predData || (predState && predState.tested) || (appState.deepGateBypassed && appState.deepGateBypassed[current.id]));
+  const scaffoldSteps = (cog && Array.isArray(cog.scaffoldSteps)) ? cog.scaffoldSteps : [];
+  const scaffoldShown = Number(appState.deepScaffoldStep && appState.deepScaffoldStep[current.id]) || 0;
+  const savedRefl = (appState.deepReflections && appState.deepReflections[current.id] && appState.deepReflections[current.id].text) || '';
 
   el.innerHTML = `
     <div class="ive-page-wrap">
@@ -423,6 +559,14 @@ function renderDeepLearningLab() {
 
         <h2 class="deep-wb-title">${escapeHtml(current.title)}</h2>
         <p class="deep-wb-sub">${escapeHtml(current.subtitle)}</p>
+        ${cog ? `
+          <div class="cog-workout-banner">
+            <div class="cog-workout-chips">
+              ${renderCognitivePillarBadgesHtml(cog, false)}
+            </div>
+            <div class="cog-workout-text"><strong>🏋️ Mental Workout:</strong> ${escapeHtml(cog.mentalWorkout || '')}</div>
+          </div>
+        ` : ''}
         <div class="deep-why-box">
           <strong>Why top engineers &amp; founders care:</strong> ${escapeHtml(current.whyItMatters)}
         </div>
@@ -438,11 +582,50 @@ function renderDeepLearningLab() {
           `).join('')}
         </div>
 
+        <!-- Think-First 10-Second Prediction Gate -->
+        ${predData ? `
+          <div class="cog-predict-card ${predState && predState.tested ? 'tested' : ''}">
+            <div class="cog-predict-head">
+              <div>
+                <div class="cog-predict-kicker">🔬 STEP 0 · THINK FIRST (10-SECOND PREDICTION GATE)</div>
+                <div class="cog-predict-q">${escapeHtml(predData.prompt)}</div>
+              </div>
+              ${predState && predState.tested ? `<button class="btn-suave" style="font-size:11px;padding:4px 10px;" onclick="resetDeepPrediction('${current.id}')">↻ Re-test</button>` : ''}
+            </div>
+            ${predState && predState.tested ? `
+              <div class="cog-predict-result ${predState.matched ? 'matched' : 'surprised'}">
+                <div>
+                  <strong>${predState.matched ? '✓ Prediction Matched Reality!' : '⚡ Interesting Surprise — Scientists Love This!'}</strong>
+                  <div style="font-size:12.5px;margin-top:4px;color:var(--text-secondary);">
+                    Your bet: <em>${escapeHtml(predData.options[predState.pickedIdx] || '')}</em> · Reality: <strong>${escapeHtml(predData.insight)}</strong>
+                  </div>
+                </div>
+                ${!predState.matched && !predState.revised ? `
+                  <button class="btn-suave primary" style="font-size:11.5px;padding:5px 11px;white-space:nowrap;" onclick="acknowledgePredictionSurprise('${current.id}')">🪞 Aha — I See Why!</button>
+                ` : (predState.revised ? '<span class="cog-revised-tag">✓ Mental Model Upgraded</span>' : '')}
+              </div>
+            ` : `
+              <div class="cog-predict-opts">
+                ${predData.options.map((opt, oi) => `
+                  <button type="button" class="cog-predict-opt ${predDraft === oi ? 'selected' : ''}" onclick="selectDeepPrediction('${current.id}', ${oi})">
+                    <span class="cog-predict-radio">${predDraft === oi ? '●' : '○'}</span>
+                    <span>${escapeHtml(opt)}</span>
+                  </button>
+                `).join('')}
+              </div>
+              <div class="cog-predict-actions">
+                <button type="button" class="btn-suave primary" onclick="lockDeepPrediction('${current.id}')">🔒 Lock Prediction &amp; Test on Simulator</button>
+                ${!gateOpen ? `<button type="button" class="link-btn-minimal" onclick="bypassDeepPredictionGate('${current.id}')">Skip to Free Explore ›</button>` : ''}
+              </div>
+            `}
+          </div>
+        ` : ''}
+
         <!-- Live Parameter Simulator -->
-        <div class="deep-sim-card">
+        <div class="deep-sim-card ${gateOpen ? '' : 'cog-sim-softlocked'}">
           <div class="deep-sim-head">
             <h3>🎛️ ${escapeHtml(current.sim.title)}</h3>
-            <span class="deep-sim-badge">Live Interactive Physics / Math</span>
+            <span class="deep-sim-badge">${gateOpen ? 'Live Interactive Physics / Math' : '🔒 Lock a 10s Prediction Above (or Skip)'}</span>
           </div>
 
           <div class="deep-sim-controls">
@@ -480,11 +663,24 @@ function renderDeepLearningLab() {
         <div class="deep-challenge-card">
           <div class="deep-sim-head">
             <h3>🧠 First-Principles Deduction Check</h3>
-            <button class="btn-suave" onclick="toggleDeepHint('${current.id}')">
-              ${hintOpen ? 'Hide Hint' : '💡 Socratic Hint'}
-            </button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              ${scaffoldSteps.length ? `
+                <button class="btn-suave ${scaffoldShown > 0 ? 'primary' : ''}" onclick="advanceDeepScaffoldStep('${current.id}')">
+                  🪜 ${scaffoldShown === 0 ? `Break Into Steps (${scaffoldSteps.length})` : (scaffoldShown < scaffoldSteps.length ? `Next Step (${scaffoldShown}/${scaffoldSteps.length}) ›` : `Hide Steps (${scaffoldSteps.length}/${scaffoldSteps.length})`)}
+                </button>
+              ` : ''}
+              <button class="btn-suave" onclick="toggleDeepHint('${current.id}')">
+                ${hintOpen ? 'Hide Hint' : '💡 Socratic Hint'}
+              </button>
+            </div>
           </div>
           <p class="deep-challenge-q">${escapeHtml(current.challenge.q)}</p>
+          ${scaffoldShown > 0 ? `
+            <div class="cog-scaffold-drawer">
+              <div class="cog-scaffold-kicker">🪜 STEP-WISE DECOMPOSITION (${scaffoldShown} of ${scaffoldSteps.length})</div>
+              ${scaffoldSteps.slice(0, scaffoldShown).map(st => `<div class="cog-scaffold-step">${escapeHtml(st)}</div>`).join('')}
+            </div>
+          ` : ''}
           ${hintOpen ? `<div class="deep-hint-box"><strong>Hint:</strong> ${escapeHtml(current.challenge.hint)}</div>` : ''}
           <div class="deep-options-grid">
             ${current.challenge.options.map((opt, idx) => {
@@ -509,15 +705,31 @@ function renderDeepLearningLab() {
           ` : ''}
         </div>
 
-        <!-- Builder / Founder Synthesis Prompt -->
-        <div class="deep-builder-box">
-          <div>
-            <div class="deep-fp-step">04 · SYNTHESIZE &amp; BUILD</div>
-            <p class="deep-builder-text">${escapeHtml(current.builderPrompt)}</p>
+        <!-- Builder / Founder Synthesis + 1-Line Curiosity Reflection Log -->
+        <div class="deep-builder-box cog-builder-stack">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;width:100%;">
+            <div style="flex:1;min-width:240px;">
+              <div class="deep-fp-step">04 · SYNTHESIZE &amp; BUILD</div>
+              <p class="deep-builder-text">${escapeHtml(current.builderPrompt)}</p>
+            </div>
+            <button class="btn-suave primary" onclick="sendDeepPromptToScratchpad('${current.id}')">
+              ✍️ Write Answer in Scratchpad ›
+            </button>
           </div>
-          <button class="btn-suave primary" onclick="sendDeepPromptToScratchpad('${current.id}')">
-            ✍️ Write Answer in Scratchpad ›
-          </button>
+          <div class="cog-reflection-box">
+            <div class="cog-reflection-head">
+              <label for="deepReflInput_${current.id}">🔭 1-Line Curiosity / Reflection Note: <span>${escapeHtml((cog && cog.reflectionPrompt) || 'What pattern did you notice?')}</span></label>
+              <span class="cog-reflection-status" id="deepReflStatus_${current.id}">${savedRefl ? '✓ Saved to Mind Log (DevamStudyDB)' : 'Auto-saves locally'}</span>
+            </div>
+            <input
+              type="text"
+              class="cog-reflection-input"
+              id="deepReflInput_${current.id}"
+              value="${escapeHtml(savedRefl)}"
+              placeholder="Write 1 sentence on the pattern, trade-off, or 'what-if' question you noticed…"
+              oninput="onDeepReflectionInput('${current.id}', this.value)"
+            />
+          </div>
         </div>
       </div>
     </div>

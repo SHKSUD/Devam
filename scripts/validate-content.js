@@ -416,6 +416,52 @@ function validateAndBuildReport() {
     }
   }
 
+  // Gate 9: Cognitive Mind-Building Architecture Parity (8 Pillars, 9 Missions, 21 Labs)
+  const cogPillars = vm.runInContext('typeof COGNITIVE_PILLARS !== "undefined" ? COGNITIVE_PILLARS : []', sandbox);
+  const validPillarIds = new Set(cogPillars.map(p => p.id));
+  if (validPillarIds.size !== 8) {
+    errors.push(`[Cognitive Gate] Expected exactly 8 COGNITIVE_PILLARS in classes/registry.js, found ${validPillarIds.size}`);
+  }
+  const trainedPillarIds = new Set();
+  for (const m of (dl.missions || [])) {
+    const cg = m.cognitive;
+    if (!cg) {
+      errors.push(`[Cognitive DeepLearning ${m.id}] Missing cognitive metadata block`);
+      continue;
+    }
+    if (!validPillarIds.has(cg.primary)) errors.push(`[Cognitive DeepLearning ${m.id}] Invalid primary pillar: ${cg.primary}`);
+    if (!validPillarIds.has(cg.secondary)) errors.push(`[Cognitive DeepLearning ${m.id}] Invalid secondary pillar: ${cg.secondary}`);
+    if (cg.primary === cg.secondary) errors.push(`[Cognitive DeepLearning ${m.id}] Primary and secondary pillars must differ`);
+    trainedPillarIds.add(cg.primary);
+    trainedPillarIds.add(cg.secondary);
+    if (!cg.mentalWorkout || cg.mentalWorkout.length < 10) errors.push(`[Cognitive DeepLearning ${m.id}] Missing mentalWorkout framing`);
+    if (!Array.isArray(cg.scaffoldSteps) || cg.scaffoldSteps.length < 3) errors.push(`[Cognitive DeepLearning ${m.id}] Expected >= 3 scaffoldSteps`);
+    const pr = cg.prediction;
+    if (!pr || !pr.prompt || !Array.isArray(pr.options) || pr.options.length < 3 || pr.expectedIdx < 0 || pr.expectedIdx >= pr.options.length) {
+      errors.push(`[Cognitive DeepLearning ${m.id}] Invalid prediction gate config`);
+    } else if (pr.targetSimPreset && m.sim && Array.isArray(m.sim.controls)) {
+      for (const [k, v] of Object.entries(pr.targetSimPreset)) {
+        const ctrl = m.sim.controls.find(c => c.key === k);
+        if (!ctrl) errors.push(`[Cognitive DeepLearning ${m.id}] Unknown prediction targetSimPreset key: ${k}`);
+        else if (v < ctrl.min || v > ctrl.max) errors.push(`[Cognitive DeepLearning ${m.id}] targetSimPreset ${k}=${v} outside [${ctrl.min}, ${ctrl.max}]`);
+      }
+    }
+  }
+  for (const wa of (data.webapps || [])) {
+    const cg = wa.cognitive;
+    if (!cg || !validPillarIds.has(cg.primary) || !validPillarIds.has(cg.secondary) || cg.primary === cg.secondary) {
+      errors.push(`[Cognitive Webapp ${wa.id}] Missing or invalid primary/secondary cognitive pillars`);
+    } else {
+      trainedPillarIds.add(cg.primary);
+      trainedPillarIds.add(cg.secondary);
+    }
+  }
+  for (const pid of validPillarIds) {
+    if (!trainedPillarIds.has(pid)) {
+      errors.push(`[Cognitive Gate] Pillar "${pid}" is not trained by any Deep Learning mission or Interactive Lab`);
+    }
+  }
+
   let quizTermCombosPassed = 0;
   for (const subId of ['SCIENCE', 'MATH', 'SSC', 'ENGLISH', 'HINDI', 'SANSKRIT']) {
     for (const tk of termKeys) {

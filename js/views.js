@@ -274,6 +274,7 @@ function renderIveHome() {
                 </div>
                 <div class="deep-card-title">${escapeHtml(m.title)}</div>
                 <div class="deep-card-sub">${escapeHtml(m.ncert.label)}</div>
+                ${m.cognitive && typeof renderCognitivePillarBadgesHtml === 'function' ? `<div class="cog-workout-chips" style="margin-top:6px;">${renderCognitivePillarBadgesHtml(m.cognitive, true)}</div>` : ''}
                 <div class="deep-card-foot">
                   <span>🎛️ ${escapeHtml(m.sim.title)}</span>
                   <span class="deep-card-go">Explore ›</span>

@@ -566,6 +566,135 @@ function parentLaunchPaper(printNow = false) {
   }
 }
 
+function renderCognitiveRadarSvg(pillars) {
+  if (!pillars || !pillars.length) return '';
+  const cx = 120, cy = 120, maxR = 74;
+  const n = pillars.length;
+  const pt = (idx, r) => {
+    const a = (Math.PI * 2 * idx) / n - Math.PI / 2;
+    return [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
+  };
+  const rings = [0.33, 0.66, 1].map(f => {
+    const pts = pillars.map((_, i) => pt(i, maxR * f).map(v => v.toFixed(1)).join(',')).join(' ');
+    return `<polygon points="${pts}" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="1"/>`;
+  }).join('');
+  const axes = pillars.map((_, i) => {
+    const [x, y] = pt(i, maxR);
+    return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(148,163,184,0.18)" stroke-width="1"/>`;
+  }).join('');
+  const dataPts = pillars.map((p, i) => {
+    const r = maxR * Math.max(0.14, (Number(p.pct) || 0) / 100);
+    return pt(i, r).map(v => v.toFixed(1)).join(',');
+  }).join(' ');
+  const dots = pillars.map((p, i) => {
+    const r = maxR * Math.max(0.14, (Number(p.pct) || 0) / 100);
+    const [x, y] = pt(i, r);
+    const [lx, ly] = pt(i, maxR + 22);
+    return `
+      <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="${p.accent || '#38bdf8'}" stroke="#0f172a" stroke-width="1.2"/>
+      <text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="middle" font-size="9.2" font-weight="700" fill="currentColor" opacity="0.88">${escapeHtml(p.shortLabel)}</text>
+    `;
+  }).join('');
+  return `
+    <svg viewBox="0 0 240 240" width="230" height="230" role="img" aria-label="8 Cognitive Pillars Radar Chart" style="max-width:100%;height:auto;color:var(--text-secondary);">
+      ${rings}
+      ${axes}
+      <polygon points="${dataPts}" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round"/>
+      ${dots}
+    </svg>
+  `;
+}
+
+function renderParentCognitivePanelHtml() {
+  if (typeof computeCognitiveProfile !== 'function') return '';
+  const prof = computeCognitiveProfile();
+  if (!prof || !prof.pillars || !prof.pillars.length) return '';
+
+  const strengthsHtml = prof.strengths.length
+    ? prof.strengths.map(s => `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;border-radius:9px;background:rgba(52,211,153,0.08);border:1px solid rgba(52,211,153,0.24);margin-top:6px;">
+          <div>
+            <div style="font-size:12.5px;font-weight:700;color:var(--text-primary);">${s.icon} ${escapeHtml(s.label)}</div>
+            <div style="font-size:11px;color:var(--text-tertiary);">${escapeHtml(s.evidence)}</div>
+          </div>
+          <span class="parent-cog-tier" style="color:#34d399;">${escapeHtml(s.tier)}</span>
+        </div>
+      `).join('')
+    : '<div style="font-size:12.5px;color:var(--text-tertiary);margin-top:6px;">Complete a Deep Learning prediction or Interactive Lab to populate strengths.</div>';
+
+  const growthHtml = prof.growthOps.map(g => {
+    const onclickCode = g.actionType === 'deep'
+      ? `openDeepMission('${escapeJs(g.id)}')`
+      : (g.actionType === 'lab'
+        ? `openReader('${escapeJs(g.path)}', '${escapeJs(g.title)}', 'INTERACTIVE')`
+        : `switchTab('focus')`);
+    return `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 10px;border-radius:9px;background:rgba(168,85,247,0.08);border:1px solid rgba(168,85,247,0.24);margin-top:6px;">
+        <div style="min-width:150px;flex:1;">
+          <div style="font-size:12px;font-weight:700;color:var(--text-primary);">${g.pillar.icon} Build ${escapeHtml(g.pillar.label)}</div>
+          <div style="font-size:11px;color:var(--text-tertiary);">Next Lab: ${escapeHtml(g.title)}</div>
+        </div>
+        <button class="btn-suave primary" style="font-size:11px;padding:4px 9px;" onclick="${onclickCode}">Launch Lab ›</button>
+      </div>
+    `;
+  }).join('');
+
+  const reflHtml = prof.reflections.length
+    ? prof.reflections.map(r => `
+        <div class="parent-cog-refl-item">
+          <div style="font-size:11px;font-weight:700;color:#fbbf24;">🔭 ${escapeHtml(r.missionTitle)}</div>
+          <div style="color:var(--text-primary);margin-top:2px;">“${escapeHtml(r.text)}”</div>
+        </div>
+      `).join('')
+    : '<div style="font-size:12px;color:var(--text-tertiary);margin-top:6px;">No curiosity reflections saved yet — Devam’s 1-line lab takeaways will appear here automatically.</div>';
+
+  return `
+    <div class="parent-panel" style="margin-bottom:18px;">
+      <div class="parent-panel-title">
+        <span>🧠 Cognitive Mind-Building Profile (8 Thinking Pillars)</span>
+        <span style="font-size:11px;color:var(--text-tertiary);">${prof.totals.predCount} predictions · ${prof.totals.reflCount} reflections · ${prof.totals.masteredMissions} frontier labs</span>
+      </div>
+
+      <div class="parent-cog-grid">
+        <div class="parent-cog-radar-wrap">
+          ${renderCognitiveRadarSvg(prof.pillars)}
+          <div style="font-size:11px;color:var(--text-tertiary);text-align:center;">Transferable thinking muscles across Deep Learning &amp; Labs</div>
+        </div>
+
+        <div class="parent-cog-bars">
+          ${prof.pillars.map(p => `
+            <div class="parent-cog-bar-item">
+              <div class="parent-cog-bar-top">
+                <span style="color:var(--text-primary);">${p.icon} ${escapeHtml(p.label)}</span>
+                <span class="parent-cog-tier">${escapeHtml(p.tier)}</span>
+              </div>
+              <div class="parent-bar-track" style="height:6px;margin-bottom:4px;">
+                <div class="parent-bar-fill" style="width:${Math.max(4, p.pct)}%;background:${p.accent};"></div>
+              </div>
+              <div style="font-size:10.5px;color:var(--text-tertiary);">${escapeHtml(p.evidence)}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="parent-cog-insights-row">
+        <div>
+          <div style="font-size:11px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#34d399;">Top Thinking Strengths</div>
+          ${strengthsHtml}
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#c084fc;">Actionable Next-Step Labs</div>
+          ${growthHtml}
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#fbbf24;">Recent Curiosity &amp; Reflection Notes</div>
+          ${reflHtml}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
 function renderParentMode() {
   const el = document.getElementById('iveParentPage');
   if (!el) return;
@@ -663,6 +792,8 @@ function renderParentMode() {
           <span class="parent-kpi-sub">Frontier missions mastered</span>
         </div>
       </div>
+
+      ${renderParentCognitivePanelHtml()}
 
       <div class="parent-two-col">
         <div class="parent-panel">

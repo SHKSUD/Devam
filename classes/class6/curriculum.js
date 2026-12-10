@@ -235,6 +235,7 @@
   const webapps = [
     {
       id: 'math_patterns',
+      cognitive: {"primary":"epistemic_curiosity","secondary":"divergent_creativity","mentalWorkout":"Spot hidden visual growth rules inside dot sequences."},
       subjectId: 'MATH',
       chapterNum: 1,
       title: 'Dot-Pattern & Sequence Visualizer',
@@ -245,6 +246,7 @@
     },
     {
       id: 'math_angles',
+      cognitive: {"primary":"logical_deduction","secondary":"scientific_rationality","mentalWorkout":"Predict angle types before rotating the protractor ray."},
       subjectId: 'MATH',
       chapterNum: 2,
       title: 'Lines & Angles Interactive Protractor Lab',
@@ -255,6 +257,7 @@
     },
     {
       id: 'math_numbers',
+      cognitive: {"primary":"logical_deduction","secondary":"metacognition","mentalWorkout":"Debug number-sense traps using mental estimation."},
       subjectId: 'MATH',
       chapterNum: 3,
       title: '50-Question Master Number Play Challenge',
@@ -265,6 +268,7 @@
     },
     {
       id: 'math_datahandling',
+      cognitive: {"primary":"systems_thinking","secondary":"step_decomposition","mentalWorkout":"Turn raw tallies into visual patterns and comparisons."},
       subjectId: 'MATH',
       chapterNum: 4,
       title: 'Data Handling Interactive Sandbox',
@@ -275,6 +279,7 @@
     },
     {
       id: 'math_primes',
+      cognitive: {"primary":"step_decomposition","secondary":"logical_deduction","mentalWorkout":"Eliminate composites systematically and factor numbers into prime atoms."},
       subjectId: 'MATH',
       chapterNum: 5,
       title: 'Prime Sieve & Factor Tree Lab',
@@ -285,6 +290,7 @@
     },
     {
       id: 'math_perimeter_area',
+      cognitive: {"primary":"divergent_creativity","secondary":"systems_thinking","mentalWorkout":"Reshape equal-area tiles to discover how perimeter changes."},
       subjectId: 'MATH',
       chapterNum: 6,
       title: 'Perimeter & Area Grid Tile Builder',
@@ -295,6 +301,7 @@
     },
     {
       id: 'math_fractions',
+      cognitive: {"primary":"step_decomposition","secondary":"logical_deduction","mentalWorkout":"Align unlike denominators step-by-step using visual LCM slices."},
       subjectId: 'MATH',
       chapterNum: 7,
       title: 'Fractions Visual Slicer & LCM Lab',
@@ -305,6 +312,7 @@
     },
     {
       id: 'math_constructions',
+      cognitive: {"primary":"step_decomposition","secondary":"deep_focus","mentalWorkout":"Execute exact geometric compass constructions in strict sequence."},
       subjectId: 'MATH',
       chapterNum: 8,
       title: 'Virtual Compass & Constructions Studio',
@@ -315,6 +323,7 @@
     },
     {
       id: 'math_symmetry',
+      cognitive: {"primary":"divergent_creativity","secondary":"epistemic_curiosity","mentalWorkout":"Predict mirror reflections across 1-line and 4-way axes."},
       subjectId: 'MATH',
       chapterNum: 9,
       title: 'Line Symmetry & Mirror Folding Studio',
@@ -325,6 +334,7 @@
     },
     {
       id: 'math_integers',
+      cognitive: {"primary":"logical_deduction","secondary":"metacognition","mentalWorkout":"Visualise negative jumps to eliminate sign-flip mistakes."},
       subjectId: 'MATH',
       chapterNum: 10,
       title: 'Integers Number-Line Elevator',
@@ -335,6 +345,7 @@
     },
     {
       id: 'sci_food_test',
+      cognitive: {"primary":"scientific_rationality","secondary":"epistemic_curiosity","mentalWorkout":"Predict chemical color reactions before testing each food sample."},
       subjectId: 'SCIENCE',
       chapterNum: 3,
       title: 'Food Nutrient Test Bench',
@@ -345,6 +356,7 @@
     },
     {
       id: 'sci_magnets',
+      cognitive: {"primary":"scientific_rationality","secondary":"logical_deduction","mentalWorkout":"Use repulsion — never attraction alone — as the sure test of magnetism."},
       subjectId: 'SCIENCE',
       chapterNum: 4,
       title: 'Magnetic Poles & Repulsion Test Lab',
@@ -355,6 +367,7 @@
     },
     {
       id: 'sci_thermometer',
+      cognitive: {"primary":"systems_thinking","secondary":"scientific_rationality","mentalWorkout":"Compare Celsius, Fahrenheit, and Kelvin scales across physical limits."},
       subjectId: 'SCIENCE',
       chapterNum: 7,
       title: 'Thermometer & Temperature Scale Lab',
@@ -365,6 +378,7 @@
     },
     {
       id: 'sci_separation',
+      cognitive: {"primary":"step_decomposition","secondary":"scientific_rationality","mentalWorkout":"Sequence magnet, filtration, and evaporation in the only order that works."},
       subjectId: 'SCIENCE',
       chapterNum: 9,
       title: 'Separation Methods Virtual Bench',
@@ -375,6 +389,7 @@
     },
     {
       id: 'sci_living_world',
+      cognitive: {"primary":"epistemic_curiosity","secondary":"systems_thinking","mentalWorkout":"Link leaf venation, roots, and habitat traits into living patterns."},
       subjectId: 'SCIENCE',
       chapterNum: 2,
       title: 'Diversity in the Living World Lab',
@@ -385,6 +400,7 @@
     },
     {
       id: 'sci_motion_measure',
+      cognitive: {"primary":"metacognition","secondary":"scientific_rationality","mentalWorkout":"Catch parallax and zero-error measurement mistakes calmly."},
       subjectId: 'SCIENCE',
       chapterNum: 5,
       title: 'Measurement of Length & Motion Lab',
@@ -395,6 +411,7 @@
     },
     {
       id: 'sci_living_creatures',
+      cognitive: {"primary":"scientific_rationality","secondary":"systems_thinking","mentalWorkout":"Isolate one germination variable at a time (water, air, warmth)."},
       subjectId: 'SCIENCE',
       chapterNum: 10,
       title: 'Living Creatures & Germination Lab',
@@ -405,6 +422,7 @@
     },
     {
       id: 'sci_beyond_earth',
+      cognitive: {"primary":"epistemic_curiosity","secondary":"divergent_creativity","mentalWorkout":"Compare planetary classes and navigate night skies via pointer stars."},
       subjectId: 'SCIENCE',
       chapterNum: 12,
       title: 'Beyond Earth: Planets & Sky Finder',
@@ -415,6 +433,7 @@
     },
     {
       id: 'eng_voice',
+      cognitive: {"primary":"step_decomposition","secondary":"metacognition","mentalWorkout":"Track Subject-Verb-Object swaps cleanly between Active and Passive Voice."},
       subjectId: 'ENGLISH',
       chapterNum: 4,
       title: 'Active ↔ Passive Voice Sentence Transformer',
@@ -425,6 +444,7 @@
     },
     {
       id: 'ssc_india_map',
+      cognitive: {"primary":"deep_focus","secondary":"epistemic_curiosity","mentalWorkout":"Build spatial recall of Harappan sites, IST meridian, and coastlines."},
       subjectId: 'SSC',
       chapterNum: 6,
       title: 'Interactive India Map Skill Lab',
@@ -435,6 +455,7 @@
     },
     {
       id: 'ncert_sandbox',
+      cognitive: {"primary":"metacognition","secondary":"deep_focus","mentalWorkout":"Self-test across chapters and review explanations calmly."},
       title: 'NCERT Interactive Multi-Subject Lab',
       subject: 'General',
       path: 'WEBAPPS/Sandboxes_Quiz_MS/ncert-learning-app/index.html',

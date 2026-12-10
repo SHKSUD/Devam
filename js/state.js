@@ -71,8 +71,14 @@ let appState = {
   activeDeepMissionId: 'dl_spacex_staging',
   deepSimState: {},
   deepMastered: JSON.parse(localStorage.getItem(classStorageKey('deep_mastered', ACTIVE_CLASS.id)) || '{}'),
+  deepPredictions: JSON.parse(localStorage.getItem(classStorageKey('deep_predictions', ACTIVE_CLASS.id)) || '{}'),
+  deepReflections: JSON.parse(localStorage.getItem(classStorageKey('deep_reflections', ACTIVE_CLASS.id)) || '{}'),
+  cognitiveLog: JSON.parse(localStorage.getItem(classStorageKey('cognitive_log', ACTIVE_CLASS.id)) || '{"pillarCounts":{},"completedLabs":{},"scaffoldedMissions":{}}'),
   deepChallengePicks: {},
   deepHintOpen: {},
+  deepScaffoldStep: {},
+  deepPredictionDraft: {},
+  deepGateBypassed: {},
   examHomeTerm: null,
   parentMode: localStorage.getItem('study_parent_mode') === 'true',
   parentAssigned: JSON.parse(localStorage.getItem(classStorageKey('parent_assigned', ACTIVE_CLASS.id)) || 'null'),
@@ -255,6 +261,9 @@ async function hydrateFromIndexedDB() {
     ['activity_log', 'activityLog'],
     ['last_studied', 'lastStudied'],
     ['deep_mastered', 'deepMastered'],
+    ['deep_predictions', 'deepPredictions'],
+    ['deep_reflections', 'deepReflections'],
+    ['cognitive_log', 'cognitiveLog'],
     ['focus_sessions', 'focusSessions'],
     ['parent_assigned', 'parentAssigned'],
     ['today_tasks_' + todayIsoKey(), 'todayTasks']
@@ -561,6 +570,9 @@ function handleLabPostMessage(event) {
   if (!msg || msg.type !== 'DEVAM_LAB_PROGRESS') return;
 
   recordStudyActivity(msg.kind || 'quizzes');
+  if (msg.labId && typeof recordLabCognitiveCompletion === 'function') {
+    recordLabCognitiveCompletion(msg.labId);
+  }
   if ((msg.subjectId || msg.labId) && appState.todayTasks && !appState.todayTasks.quiz) {
     appState.todayTasks.quiz = true;
     saveTodayTasks();
@@ -569,6 +581,153 @@ function handleLabPostMessage(event) {
     showToast(`Lab completed${typeof msg.score === 'number' ? ` (${msg.score}/${msg.total})` : ''}! Progress saved to your study streak.`);
   }
   if (appState.activeTab === 'home') renderIveHome();
+}
+
+/* ============================================================================
+ * COGNITIVE MIND-BUILDING ENGINE (8 Pillars Persistence + Profile Analytics)
+ * ============================================================================ */
+function ensureCognitiveLog() {
+  if (!appState.cognitiveLog || typeof appState.cognitiveLog !== 'object') {
+    appState.cognitiveLog = { pillarCounts: {}, completedLabs: {}, scaffoldedMissions: {} };
+  }
+  if (!appState.cognitiveLog.pillarCounts) appState.cognitiveLog.pillarCounts = {};
+  if (!appState.cognitiveLog.completedLabs) appState.cognitiveLog.completedLabs = {};
+  if (!appState.cognitiveLog.scaffoldedMissions) appState.cognitiveLog.scaffoldedMissions = {};
+  return appState.cognitiveLog;
+}
+
+function recordCognitiveSignal(pillarId, weight = 1) {
+  if (!pillarId || typeof COGNITIVE_PILLARS === 'undefined') return;
+  if (!COGNITIVE_PILLARS.some(p => p.id === pillarId)) return;
+  const log = ensureCognitiveLog();
+  log.pillarCounts[pillarId] = (Number(log.pillarCounts[pillarId]) || 0) + Number(weight || 1);
+  log.lastUpdated = Date.now();
+  idbPutProgress('cognitive_log', log);
+}
+
+function recordLabCognitiveCompletion(labId) {
+  if (!labId) return;
+  const log = ensureCognitiveLog();
+  log.completedLabs[labId] = (Number(log.completedLabs[labId]) || 0) + 1;
+  const wa = Array.isArray(WEBAPPS_DATA) ? WEBAPPS_DATA.find(w => w.id === labId) : null;
+  if (wa && wa.cognitive) {
+    if (wa.cognitive.primary) recordCognitiveSignal(wa.cognitive.primary, 2);
+    if (wa.cognitive.secondary) recordCognitiveSignal(wa.cognitive.secondary, 1);
+  } else {
+    idbPutProgress('cognitive_log', log);
+  }
+}
+
+function computeCognitiveProfile() {
+  const pillarsDef = (typeof COGNITIVE_PILLARS !== 'undefined' && Array.isArray(COGNITIVE_PILLARS)) ? COGNITIVE_PILLARS : [];
+  const log = ensureCognitiveLog();
+  const missions = (typeof DEEP_LEARNING_DATA !== 'undefined' && DEEP_LEARNING_DATA.missions) || [];
+  const webapps = Array.isArray(WEBAPPS_DATA) ? WEBAPPS_DATA : [];
+  const preds = appState.deepPredictions || {};
+  const refls = appState.deepReflections || {};
+  const masteredMap = appState.deepMastered || {};
+
+  const pts = {};
+  const ev = {};
+  pillarsDef.forEach(p => { pts[p.id] = Number(log.pillarCounts[p.id]) || 0; ev[p.id] = []; });
+
+  // Retroactive / organic signals so existing study activity is reflected fairly
+  const masteredMissions = missions.filter(m => masteredMap[m.id]);
+  masteredMissions.forEach(m => {
+    if (m.cognitive && m.cognitive.primary && pts[m.cognitive.primary] !== undefined) {
+      pts[m.cognitive.primary] = Math.max(pts[m.cognitive.primary], 3);
+    }
+    if (m.cognitive && m.cognitive.secondary && pts[m.cognitive.secondary] !== undefined) {
+      pts[m.cognitive.secondary] = Math.max(pts[m.cognitive.secondary], 2);
+    }
+  });
+
+  const predCount = Object.values(preds).filter(p => p && p.tested).length;
+  const revisedCount = Object.values(preds).filter(p => p && p.revised).length;
+  const reflEntries = Object.entries(refls)
+    .filter(([, r]) => r && typeof r.text === 'string' && r.text.trim().length >= 5)
+    .map(([mid, r]) => {
+      const m = missions.find(x => x.id === mid);
+      return { missionId: mid, missionTitle: m ? m.title : mid, text: r.text.trim(), updatedAt: Number(r.updatedAt) || 0 };
+    })
+    .sort((a, b) => b.updatedAt - a.updatedAt);
+
+  const focusBlocks = Number(appState.focusSessions) || 0;
+  const masteredConceptsCount = Object.keys(appState.mastery || {}).filter(k => appState.mastery[k]).length;
+
+  if (focusBlocks > 0 && pts.deep_focus !== undefined) {
+    pts.deep_focus += focusBlocks * 2;
+    ev.deep_focus.push(`${focusBlocks} focus block${focusBlocks === 1 ? '' : 's'}`);
+  }
+  if (masteredConceptsCount > 0 && pts.logical_deduction !== undefined) {
+    pts.logical_deduction += Math.min(8, Math.floor(masteredConceptsCount / 3));
+    ev.logical_deduction.push(`${masteredConceptsCount} concepts mastered`);
+  }
+  if (predCount > 0 && ev.scientific_rationality) {
+    ev.scientific_rationality.push(`${predCount} prediction${predCount === 1 ? '' : 's'} tested`);
+  }
+  if (revisedCount > 0 && ev.metacognition) {
+    ev.metacognition.push(`${revisedCount} mental-model update${revisedCount === 1 ? '' : 's'}`);
+  }
+  if (reflEntries.length > 0 && ev.epistemic_curiosity) {
+    ev.epistemic_curiosity.push(`${reflEntries.length} reflection${reflEntries.length === 1 ? '' : 's'} logged`);
+  }
+  const scaffoldCount = Object.keys(log.scaffoldedMissions || {}).length;
+  if (scaffoldCount > 0 && ev.step_decomposition) {
+    ev.step_decomposition.push(`${scaffoldCount} step-wise scaffold${scaffoldCount === 1 ? '' : 's'}`);
+  }
+  const labsDoneCount = Object.keys(log.completedLabs || {}).length;
+  if (masteredMissions.length > 0 && ev.systems_thinking) {
+    ev.systems_thinking.push(`${masteredMissions.length}/${missions.length} frontier missions`);
+  }
+
+  const tierFor = (pct) => {
+    if (pct >= 75) return 'First-Principles';
+    if (pct >= 45) return 'Transferring';
+    if (pct >= 15) return 'Practicing';
+    return 'Emerging';
+  };
+
+  const pillars = pillarsDef.map(p => {
+    const raw = Math.round(pts[p.id] || 0);
+    // Target ~14 points per pillar for 100% Class VI Mastery Band
+    const pct = Math.min(100, Math.round((raw / 14) * 100));
+    return {
+      ...p,
+      points: raw,
+      pct,
+      tier: tierFor(pct),
+      evidence: ev[p.id].length ? ev[p.id].join(' · ') : (raw > 0 ? `${raw} mind-workout pts` : 'Ready to train')
+    };
+  });
+
+  const sortedHigh = [...pillars].sort((a, b) => b.points - a.points || a.order - b.order);
+  const strengths = sortedHigh.filter(p => p.points > 0).slice(0, 2);
+
+  const sortedLow = [...pillars].sort((a, b) => a.points - b.points || a.order - b.order);
+  const usedIds = new Set();
+  const growthOps = sortedLow.slice(0, 2).map(p => {
+    const recMission = missions.find(m => !masteredMap[m.id] && !usedIds.has(m.id) && m.cognitive && (m.cognitive.primary === p.id || m.cognitive.secondary === p.id))
+      || missions.find(m => !usedIds.has(m.id) && m.cognitive && (m.cognitive.primary === p.id || m.cognitive.secondary === p.id));
+    if (recMission) {
+      usedIds.add(recMission.id);
+      return { pillar: p, actionType: 'deep', id: recMission.id, title: recMission.title, subtitle: recMission.ncert.label };
+    }
+    const recLab = webapps.find(w => !usedIds.has(w.id) && w.cognitive && (w.cognitive.primary === p.id || w.cognitive.secondary === p.id));
+    if (recLab) {
+      usedIds.add(recLab.id);
+      return { pillar: p, actionType: 'lab', id: recLab.id, title: recLab.title, path: recLab.path, subtitle: recLab.subject };
+    }
+    return { pillar: p, actionType: 'focus', id: 'focus', title: '25-Min Deep Focus Session', subtitle: 'Pomodoro Stamina Builder' };
+  });
+
+  return {
+    pillars,
+    strengths,
+    growthOps,
+    reflections: reflEntries.slice(0, 3),
+    totals: { predCount, reflCount: reflEntries.length, labsDoneCount, masteredMissions: masteredMissions.length }
+  };
 }
 
 

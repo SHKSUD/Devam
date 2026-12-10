@@ -973,7 +973,14 @@ function renderWebapps() {
   const container = document.getElementById('webappsContainer');
   if (!container) return;
 
-  container.innerHTML = WEBAPPS_DATA.map(app => `
+  container.innerHTML = WEBAPPS_DATA.map(app => {
+    const cogChips = (app.cognitive && typeof renderCognitivePillarBadgesHtml === 'function')
+      ? `<div class="cog-workout-chips" style="margin-top:8px;">${renderCognitivePillarBadgesHtml(app.cognitive, true)}</div>`
+      : '';
+    const workoutLine = (app.cognitive && app.cognitive.mentalWorkout)
+      ? `<div style="font-size:11.5px;color:var(--text-tertiary);margin-top:6px;">🏋️ ${escapeHtml(app.cognitive.mentalWorkout)}</div>`
+      : '';
+    return `
     <div class="subject-card-suave">
       <div>
         <div class="card-top">
@@ -983,9 +990,11 @@ function renderWebapps() {
           </div>
           <span class="subject-badge">Interactive</span>
         </div>
+        ${cogChips}
         <p style="font-size: 12px; color: var(--text-secondary); margin-top: 6px; line-height: 1.45;">
           ${app.description}
         </p>
+        ${workoutLine}
       </div>
 
       <div class="card-actions-row" style="margin-top: 18px;">
@@ -997,7 +1006,8 @@ function renderWebapps() {
         </button>
       </div>
     </div>
-  `).join('');
+  `;
+  }).join('');
 }
 
 // ---------------------------------------------------------------------------
