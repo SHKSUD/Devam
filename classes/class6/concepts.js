@@ -607,7 +607,7 @@
       ],
       4: [
         {
-          id: 'e4-friends', section: 'Unit 2 / PA-2', title: 'The Unlikely Best Friends & Grammar: Voice/Adverbs',
+          id: 'e4-friends', section: 'Unit 4 · PA-2', title: 'Unit 4: Change of Heart, The Winner, Yoga & Active/Passive Voice',
           idea: 'True friendship crosses boundaries of species and background through kindness and loyalty.',
           explain: 'Gajaraj the royal elephant and Buntee the stray dog form a deep bond in the royal stables, refusing to eat when separated. In PA-2 Grammar, Active Voice focuses on the doer ("Gajaraj ate the food"), while Passive Voice focuses on the receiver ("The food was eaten by Gajaraj").',
           example: 'Adverbs modify verbs/adjectives (e.g., "quietly", "always"); Prepositions show relation ("under the tree", "beside Buntee").',
@@ -619,7 +619,7 @@
       ],
       5: [
         {
-          id: 'e5-prayer', section: 'Unit 2 / PA-2', title: "A Friend's Prayer & Prepositions / Conjunctions",
+          id: 'e5-prayer', section: 'Unit 5 · PA-2', title: 'Unit 5: Hamara Bharat, Prepositions & Conjunctions',
           idea: 'Gratitude and empathy make friendships meaningful — caring for friends in both joy and sorrow.',
           explain: 'The poet wishes to be the kind of friend who understands unspoken feelings and stands beside friends without judging. Conjunctions (and, but, because, although) join clauses smoothly.',
           example: 'Interjections express sudden emotion: "Hurrah!", "Alas!", "Oh!"',
@@ -631,7 +631,7 @@
       ],
       6: [
         {
-          id: 'e6-chair', section: 'Unit 2 / PA-2', title: 'The Chair & Unit 4–5 PA-2 Literature + Grammar',
+          id: 'e6-chair', section: 'Unit 5 · PA-2 / Annual', title: 'Unit 5: The Kites, Clauses & Diary/Essay Writing',
           idea: 'True friends stand by you during hard times; fair-mindedness and sportsmanship matter more than winning.',
           explain: 'Mario discovers with an invisible magic chair who his real friends are when he falls—only Goga, Julio, and Teresa catch him. In PA-2 Poorvi Unit 4 (Change of Heart, The Winner, Yoga) & Unit 5 (Hamara Bharat), we celebrate inner strength, mindfulness, and India’s diverse heritage.',
           example: 'Diary Entry format starts with Date, Day, Time, Salutation ("Dear Diary"), and first-person reflection.',

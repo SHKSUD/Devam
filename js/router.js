@@ -257,8 +257,139 @@ function buildRouteHashForState(tabId) {
   return `#/${dest}`;
 }
 
+const SECTION_ACCESS_PASSCODE = '7799';
+const DEEP_LEARNING_PASSCODE = 'Madhav_99';
+
+function isSectionAccessUnlocked() {
+  try { return sessionStorage.getItem('devam_section_unlocked') === '1'; } catch (e) { return false; }
+}
+
+function isDeepLearningUnlocked() {
+  try { return sessionStorage.getItem('devam_deep_unlocked') === '1'; } catch (e) { return false; }
+}
+
+function lockDevamSections() {
+  try {
+    sessionStorage.removeItem('devam_section_unlocked');
+    sessionStorage.removeItem('devam_deep_unlocked');
+  } catch (e) {}
+  if (appState.activeTab !== 'home') {
+    switchTab('home');
+  }
+  if (typeof showToast === 'function') showToast('🔒 App locked — passcode required to enter sections');
+}
+
+function promptDevamLock({ title, subtitle, placeholder, inputMode, expectedCode, storageKey, onUnlock, onCancel }) {
+  const existing = document.getElementById('devamLockBackdrop');
+  if (existing) existing.remove();
+
+  const backdrop = document.createElement('div');
+  backdrop.id = 'devamLockBackdrop';
+  backdrop.className = 'devam-lock-backdrop';
+  backdrop.innerHTML = `
+    <div class="devam-lock-modal" role="dialog" aria-modal="true" aria-labelledby="devamLockTitle">
+      <div class="devam-lock-icon">🔒</div>
+      <h3 class="devam-lock-title" id="devamLockTitle">${escapeHtml(title)}</h3>
+      <p class="devam-lock-sub">${escapeHtml(subtitle)}</p>
+      <input type="password" class="devam-lock-input" id="devamLockInput" autocomplete="off" inputmode="${inputMode || 'text'}" placeholder="${escapeHtml(placeholder || 'Enter passcode')}" />
+      <div class="devam-lock-err" id="devamLockErr"></div>
+      <div class="devam-lock-actions">
+        <button type="button" class="btn-suave" id="devamLockCancelBtn">Cancel</button>
+        <button type="button" class="btn-suave primary" id="devamLockSubmitBtn">Unlock ›</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(backdrop);
+
+  const modal = backdrop.querySelector('.devam-lock-modal');
+  const input = document.getElementById('devamLockInput');
+  const errEl = document.getElementById('devamLockErr');
+
+  const closeModal = (cancelled) => {
+    backdrop.remove();
+    if (cancelled && typeof onCancel === 'function') onCancel();
+  };
+
+  const tryUnlock = () => {
+    const val = (input.value || '').trim();
+    if (val === expectedCode) {
+      try { sessionStorage.setItem(storageKey, '1'); } catch (e) {}
+      closeModal(false);
+      if (typeof onUnlock === 'function') onUnlock();
+    } else {
+      errEl.textContent = 'Incorrect passcode. Please try again.';
+      modal.classList.remove('shake');
+      void modal.offsetWidth;
+      modal.classList.add('shake');
+      input.select();
+    }
+  };
+
+  document.getElementById('devamLockSubmitBtn').addEventListener('click', tryUnlock);
+  document.getElementById('devamLockCancelBtn').addEventListener('click', () => closeModal(true));
+  backdrop.addEventListener('click', (e) => {
+    if (e.target === backdrop) closeModal(true);
+  });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      tryUnlock();
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      closeModal(true);
+    }
+  });
+  setTimeout(() => { if (input) input.focus(); }, 30);
+}
+
 function switchTab(tabId, skipHashUpdate = false) {
-  if (appState.activeTab && appState.activeTab !== tabId && !FOCUS_MODE_TABS.has(appState.activeTab)) {
+  if (tabId !== 'home' && !isSectionAccessUnlocked()) {
+    if (!appState.activeTab) {
+      appState.activeTab = 'home';
+      document.getElementById('view-home')?.classList.add('active');
+      renderViewForTab('home', true);
+    }
+    promptDevamLock({
+      title: 'Section Access Locked',
+      subtitle: 'Enter the 4-digit access PIN to leave Home and open this section.',
+      placeholder: 'Enter PIN',
+      inputMode: 'numeric',
+      expectedCode: SECTION_ACCESS_PASSCODE,
+      storageKey: 'devam_section_unlocked',
+      onUnlock: () => switchTab(tabId, skipHashUpdate),
+      onCancel: () => {
+        if (!appState.activeTab || appState.activeTab !== 'home') {
+          switchTab('home', true);
+        }
+      }
+    });
+    return;
+  }
+
+  if (tabId === 'deep' && !isDeepLearningUnlocked()) {
+    if (!appState.activeTab) {
+      appState.activeTab = 'home';
+      document.getElementById('view-home')?.classList.add('active');
+      renderViewForTab('home', true);
+    }
+    promptDevamLock({
+      title: 'Deep Learning Lab Locked',
+      subtitle: 'Enter the Deep Learning passcode to access advanced aerospace & AI missions.',
+      placeholder: 'Enter passcode',
+      inputMode: 'text',
+      expectedCode: DEEP_LEARNING_PASSCODE,
+      storageKey: 'devam_deep_unlocked',
+      onUnlock: () => switchTab(tabId, skipHashUpdate),
+      onCancel: () => {
+        if (!appState.activeTab || appState.activeTab === 'deep') {
+          switchTab('home', true);
+        }
+      }
+    });
+    return;
+  }
+
+  if (appState.activeTab && appState.activeTab !== tabId && !FOCUS_MODE_TABS.has(tabId)) {
     appState.previousTab = appState.activeTab;
     appState.previousDest = TAB_TO_DEST[appState.activeTab] || 'home';
   }

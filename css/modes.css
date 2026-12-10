@@ -437,6 +437,95 @@ body.focus-zen-active .ive-main-stage {
   border-color: #ffffff;
 }
 
+/* Passcode Lock Modal (Home -> Sections: 7799 | Deep Learning: Madhav_99) */
+.devam-lock-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(6, 10, 20, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.devam-lock-modal {
+  width: 100%;
+  max-width: 360px;
+  border-radius: 20px;
+  background: var(--bg-surface, #141824);
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.14));
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  padding: 24px 22px 20px;
+  text-align: center;
+  color: var(--text-primary, #f8fafc);
+}
+
+.devam-lock-modal.shake {
+  animation: devamLockShake 0.32s ease;
+}
+
+@keyframes devamLockShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-7px); }
+  50% { transform: translateX(7px); }
+  75% { transform: translateX(-4px); }
+}
+
+.devam-lock-icon {
+  font-size: 30px;
+  margin-bottom: 8px;
+}
+
+.devam-lock-title {
+  margin: 0 0 6px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.devam-lock-sub {
+  margin: 0 0 16px;
+  font-size: 13px;
+  color: var(--text-secondary, #94a3b8);
+  line-height: 1.45;
+}
+
+.devam-lock-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border-subtle, rgba(255, 255, 255, 0.16));
+  background: rgba(15, 23, 42, 0.65);
+  color: var(--text-primary, #f8fafc);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+  letter-spacing: 0.08em;
+  outline: none;
+  margin-bottom: 8px;
+}
+
+.devam-lock-input:focus {
+  border-color: var(--accent-primary, #38bdf8);
+}
+
+.devam-lock-err {
+  min-height: 18px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #f87171;
+  margin-bottom: 12px;
+}
+
+.devam-lock-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
 /* v3 Navigation & Student/Parent Role UX Polish */
 .ive-rail-footer {
   display: flex;

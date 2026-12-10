@@ -29,13 +29,13 @@
       { num: 1, title: 'Unit 1: A Bottle of Dew', weightMarks: 10 },
       { num: 2, title: 'Unit 1: The Raven and the Fox', weightMarks: 10 },
       { num: 3, title: 'Unit 2: Rama to the Rescue', weightMarks: 10 },
-      { num: 4, title: 'Unit 4: Change of Heart & The Winner', weightMarks: 10 },
-      { num: 5, title: 'Unit 4: Yoga — A Way of Life', weightMarks: 10 },
-      { num: 6, title: 'Unit 5: Hamara Bharat — Incredible India!', weightMarks: 10 }
+      { num: 4, title: 'Unit 4: Sports & Wellness (Change of Heart, The Winner, Yoga)', weightMarks: 10 },
+      { num: 5, title: 'Unit 5: Culture & Tradition (Hamara Bharat, The Kites, Ila Sachani)', weightMarks: 10 },
+      { num: 6, title: 'Unit 5 & Grammar: Essay, Diary, Voice, Conjunctions', weightMarks: 10 }
     ],
     excludedChapters: [],
     termSyllabi: {
-      PA1: { label: 'PA-1', title: 'PERIODIC ASSESSMENT – I (2026–27)', chapters: [1, 2, 4], maxMarks: 25, duration: '1 Hour', durationSec: 3600 },
+      PA1: { label: 'PA-1', title: 'PERIODIC ASSESSMENT – I (2026–27)', chapters: [1, 2, 3], maxMarks: 25, duration: '1 Hour', durationSec: 3600 },
       MIDTERM: { label: 'Mid-Term', title: 'MID-TERM EXAMINATION SAMPLE PAPER (2026–27)', chapters: [1, 2, 3, 4, 5, 6], maxMarks: 60, duration: '2.30 Hr', durationSec: 9000 },
       PA2: { label: 'PA-2', title: 'PERIODIC ASSESSMENT – II (2026–27)', chapters: [4, 5, 6], maxMarks: 25, duration: '1 Hour', durationSec: 3600 },
       ANNUAL: { label: 'Annual', title: 'ANNUAL EXAMINATION SAMPLE PAPER (2026–27)', chapters: [1, 2, 3, 4, 5, 6], maxMarks: 60, duration: '2.30 Hr', durationSec: 9000 }

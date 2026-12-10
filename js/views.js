@@ -490,6 +490,7 @@ function renderIveHome() {
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <button class="ive-home-mode-pill" onclick="switchTab('focus')" title="Distraction-free Pomodoro + Split PDF + Notes">⏱ Focus</button>
           <button class="ive-home-mode-pill ${typeof isSnowfallActive === 'function' && isSnowfallActive() ? 'active' : ''}" role="switch" aria-checked="${typeof isSnowfallActive === 'function' && isSnowfallActive() ? 'true' : 'false'}" onclick="toggleSnowfall()" title="Toggle gentle winter snowfall"><span>❄️ Snow</span><span class="devam-pill-switch ${typeof isSnowfallActive === 'function' && isSnowfallActive() ? 'on' : ''}" aria-hidden="true"><span class="devam-pill-switch-knob"></span></span></button>
+          ${(typeof isSectionAccessUnlocked === 'function' && (isSectionAccessUnlocked() || isDeepLearningUnlocked())) ? '<button class="ive-home-mode-pill" onclick="lockDevamSections()" title="Lock sections &amp; Deep Learning again">🔒 Lock</button>' : ''}
           ${compactSkinChipHtml}
           <span class="ive-home-streak-text">${displayStreak}-day streak &nbsp;·&nbsp; ${escapeHtml(topCountdownText)}</span>
         </div>

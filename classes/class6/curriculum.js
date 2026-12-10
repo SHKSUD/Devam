@@ -100,12 +100,12 @@
         'A Bottle of Dew',
         'The Raven and the Fox',
         'Rama to the Rescue',
-        'The Unlikely Best Friends',
-        "A Friend's Prayer",
-        'The Chair'
+        'Unit 4: Sports & Wellness (Change of Heart, The Winner, Yoga)',
+        'Unit 5: Culture & Tradition (Hamara Bharat, The Kites, Ila Sachani)',
+        'Unit 5 & Grammar Practice (Voice, Adverbs, Conjunctions)'
       ],
       termSyllabi: {
-        PA1: { label: 'PA-1', chapters: [1, 2, 4] },
+        PA1: { label: 'PA-1', chapters: [1, 2, 3] },
         MIDTERM: { label: 'Mid-Term', chapters: [1, 2, 3, 4, 5, 6] },
         PA2: { label: 'PA-2', chapters: [4, 5, 6] },
         ANNUAL: { label: 'Annual', chapters: [1, 2, 3, 4, 5, 6] }
