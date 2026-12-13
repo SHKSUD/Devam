@@ -80,9 +80,23 @@ let appState = {
   deepPredictionDraft: {},
   deepGateBypassed: {},
   examHomeTerm: null,
-  parentMode: localStorage.getItem('study_parent_mode') === 'true',
+  parentMode: (function () {
+    try {
+      return sessionStorage.getItem('devam_parent_unlocked') === '1' && localStorage.getItem('study_parent_mode') === 'true';
+    } catch (e) { return false; }
+  })(),
   parentAssigned: JSON.parse(localStorage.getItem(classStorageKey('parent_assigned', ACTIVE_CLASS.id)) || 'null'),
-  focusSessions: Number(localStorage.getItem(classStorageKey('focus_sessions', ACTIVE_CLASS.id)) || 0)
+  focusSessions: Number(localStorage.getItem(classStorageKey('focus_sessions', ACTIVE_CLASS.id)) || 0),
+  scratchpad: (function () {
+    try {
+      const k = classStorageKey('scratchpad', ACTIVE_CLASS.id);
+      const cur = localStorage.getItem(k);
+      if (cur !== null) return cur;
+      const legacy = localStorage.getItem('study_scratchpad_notes') || '';
+      if (legacy) localStorage.setItem(k, legacy);
+      return legacy;
+    } catch (e) { return ''; }
+  })()
 };
 
 const SUBJECT_SHORT_NAMES = {
@@ -265,6 +279,7 @@ async function hydrateFromIndexedDB() {
     ['deep_reflections', 'deepReflections'],
     ['cognitive_log', 'cognitiveLog'],
     ['focus_sessions', 'focusSessions'],
+    ['scratchpad', 'scratchpad'],
     ['parent_assigned', 'parentAssigned'],
     ['today_tasks_' + todayIsoKey(), 'todayTasks']
   ];
@@ -728,6 +743,158 @@ function computeCognitiveProfile() {
     reflections: reflEntries.slice(0, 3),
     totals: { predCount, reflCount: reflEntries.length, labsDoneCount, masteredMissions: masteredMissions.length }
   };
+}
+
+/* ============================================================================
+ * LOCAL STORAGE HARDENING — EXPORT / RESTORE BACKUP (JSON & .TXT NOTES)
+ * ============================================================================ */
+function getScratchpadText() {
+  try {
+    const k = classStorageKey('scratchpad', ACTIVE_CLASS.id);
+    const val = localStorage.getItem(k);
+    if (val !== null) return val;
+    return localStorage.getItem('study_scratchpad_notes') || appState.scratchpad || '';
+  } catch (e) {
+    return appState.scratchpad || '';
+  }
+}
+
+function saveScratchpadText(text) {
+  const clean = String(text || '');
+  appState.scratchpad = clean;
+  try {
+    localStorage.setItem(classStorageKey('scratchpad', ACTIVE_CLASS.id), clean);
+    localStorage.setItem('study_scratchpad_notes', clean);
+  } catch (e) {}
+  idbPutProgress('scratchpad', clean);
+  const mainPad = document.getElementById('scratchpadInput');
+  if (mainPad && mainPad.value !== clean) mainPad.value = clean;
+  const focusPad = document.getElementById('focusNotesArea');
+  if (focusPad && focusPad.value !== clean) focusPad.value = clean;
+  const countEl = document.getElementById('scratchpadCharCount');
+  if (countEl) countEl.innerText = `${clean.length} characters`;
+}
+
+function triggerFileDownload(filename, content, mimeType) {
+  const blob = new Blob([content], { type: mimeType || 'application/octet-stream' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => {
+    a.remove();
+    URL.revokeObjectURL(url);
+  }, 200);
+}
+
+function exportDevamBackupJson() {
+  const payload = {
+    schema: 'devam-study-backup-v1',
+    exportedAt: new Date().toISOString(),
+    classId: ACTIVE_CLASS.id,
+    data: {
+      scratchpad: getScratchpadText(),
+      completedChapters: appState.completedChapters || {},
+      mastery: appState.mastery || {},
+      conceptStats: appState.conceptStats || {},
+      srSchedule: appState.srSchedule || {},
+      missedQuizCards: appState.missedQuizCards || [],
+      quizAttempts: appState.quizAttempts || [],
+      activityLog: appState.activityLog || {},
+      lastStudied: appState.lastStudied || null,
+      notebookUrls: appState.notebookUrls || {},
+      deepMastered: appState.deepMastered || {},
+      deepPredictions: appState.deepPredictions || {},
+      deepReflections: appState.deepReflections || {},
+      cognitiveLog: appState.cognitiveLog || {},
+      focusSessions: Number(appState.focusSessions) || 0,
+      parentAssigned: appState.parentAssigned || null
+    }
+  };
+  const dateTag = todayIsoKey();
+  triggerFileDownload(`devam-class${ACTIVE_CLASS.id}-backup-${dateTag}.json`, JSON.stringify(payload, null, 2), 'application/json');
+  if (typeof showToast === 'function') showToast('✓ Full study backup (.json) downloaded!');
+}
+
+function exportScratchpadTxt() {
+  const notes = getScratchpadText().trim();
+  const refls = Object.entries(appState.deepReflections || {})
+    .filter(([, r]) => r && r.text && r.text.trim())
+    .map(([mid, r]) => `- [${mid}] ${r.text.trim()}`);
+  if (!notes && !refls.length) {
+    if (typeof showToast === 'function') showToast('Scratchpad and reflections are empty.');
+    return;
+  }
+  const lines = [
+    `Devam Study — Class ${ACTIVE_CLASS.roman} Notes Export (${todayIsoKey()})`,
+    '============================================================',
+    '',
+    '## Scratchpad Notes',
+    notes || '(none)',
+    ''
+  ];
+  if (refls.length) {
+    lines.push('## Deep Learning Curiosity & Reflection Notes', ...refls, '');
+  }
+  triggerFileDownload(`devam-notes-${todayIsoKey()}.txt`, lines.join('\n'), 'text/plain;charset=utf-8');
+  if (typeof showToast === 'function') showToast('✓ Study notes (.txt) downloaded!');
+}
+
+function triggerDevamBackupRestore() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.json,application/json';
+  input.onchange = () => {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || ''));
+        if (!parsed || parsed.schema !== 'devam-study-backup-v1' || !parsed.data || typeof parsed.data !== 'object') {
+          if (typeof showToast === 'function') showToast('Invalid backup file — please select a Devam .json backup.');
+          return;
+        }
+        const d = parsed.data;
+        const map = [
+          ['completed', 'completedChapters', d.completedChapters],
+          ['mastery', 'mastery', d.mastery],
+          ['concept_stats', 'conceptStats', d.conceptStats],
+          ['sr_schedule', 'srSchedule', d.srSchedule],
+          ['missed_quiz_cards', 'missedQuizCards', d.missedQuizCards],
+          ['quiz_attempts', 'quizAttempts', d.quizAttempts],
+          ['activity_log', 'activityLog', d.activityLog],
+          ['last_studied', 'lastStudied', d.lastStudied],
+          ['notebook_urls', 'notebookUrls', d.notebookUrls],
+          ['deep_mastered', 'deepMastered', d.deepMastered],
+          ['deep_predictions', 'deepPredictions', d.deepPredictions],
+          ['deep_reflections', 'deepReflections', d.deepReflections],
+          ['cognitive_log', 'cognitiveLog', d.cognitiveLog],
+          ['focus_sessions', 'focusSessions', d.focusSessions],
+          ['parent_assigned', 'parentAssigned', d.parentAssigned]
+        ];
+        map.forEach(([shortKey, prop, val]) => {
+          if (val !== undefined && val !== null) {
+            appState[prop] = val;
+            idbPutProgress(shortKey, val);
+          }
+        });
+        if (typeof d.scratchpad === 'string') {
+          saveScratchpadText(d.scratchpad);
+        }
+        if (typeof renderViewForTab === 'function' && appState.activeTab) {
+          renderViewForTab(appState.activeTab, true);
+        }
+        if (typeof showToast === 'function') showToast('✓ Study notes & Revise mastery restored from backup!');
+      } catch (err) {
+        if (typeof showToast === 'function') showToast('Could not read backup file (invalid JSON).');
+      }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
 }
 
 

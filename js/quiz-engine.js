@@ -1153,11 +1153,13 @@ function openConceptHubDetail(subjectId, chapterNum, conceptId) {
     metaEl.textContent = `${sub.name} (${sub.book}) • Chapter ${chapterNum}: ${chapterName} • Section ${concept.section}`;
   }
 
-  // 1. PDF Preview & Actions
-  const pdfFrame = document.getElementById('conceptPdfFrame');
-  if (pdfFrame && pdfFrame.getAttribute('data-src') !== pdfPath) {
-    pdfFrame.src = pdfPath;
-    pdfFrame.setAttribute('data-src', pdfPath);
+  // 1. PDF Preview & Actions (mounted dynamically to save memory when panel is closed)
+  const pdfMount = document.getElementById('conceptPdfMount');
+  if (pdfMount) {
+    const existing = document.getElementById('conceptPdfFrame');
+    if (!existing || existing.getAttribute('data-src') !== pdfPath) {
+      pdfMount.innerHTML = `<iframe id="conceptPdfFrame" src="${escapeHtml(pdfPath)}" data-src="${escapeHtml(pdfPath)}" title="Chapter ${chapterNum} PDF Preview"></iframe>`;
+    }
   }
   const openPdfBtn = document.getElementById('conceptOpenPdfBtn');
   if (openPdfBtn) {
@@ -1281,13 +1283,10 @@ function closeConceptPanel() {
   appState.activeConceptDetail = null;
   const panel = document.getElementById('conceptDetailPanel');
   const grid = document.getElementById('conceptCardsGrid');
-  const pdfFrame = document.getElementById('conceptPdfFrame');
+  const pdfMount = document.getElementById('conceptPdfMount');
   if (panel) panel.style.display = 'none';
   if (grid) grid.style.display = 'grid';
-  if (pdfFrame) {
-    pdfFrame.src = '';
-    pdfFrame.removeAttribute('data-src');
-  }
+  if (pdfMount) pdfMount.innerHTML = '';
 }
 
 // ---------------------------------------------------------------------------

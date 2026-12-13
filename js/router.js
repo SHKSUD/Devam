@@ -74,16 +74,40 @@ function navigateToDestination(dest) {
 }
 
 function syncParentAndBackUI(tabId) {
-  const banner = document.getElementById('parentContextBanner');
-  if (banner) {
-    banner.hidden = !(appState.parentMode && tabId !== 'parent' && !FOCUS_MODE_TABS.has(tabId));
+  const isParentAuth = Boolean(typeof isParentModeUnlocked === 'function' && isParentModeUnlocked() && appState.parentMode);
+  if (!isParentAuth && appState.parentMode) {
+    appState.parentMode = false;
+    document.body.classList.remove('parent-mode-active');
+  }
+  const mount = document.getElementById('parentContextMount');
+  if (mount) {
+    const shouldShowBanner = isParentAuth && tabId !== 'parent' && !FOCUS_MODE_TABS.has(tabId);
+    if (shouldShowBanner) {
+      if (!document.getElementById('parentContextBanner')) {
+        mount.innerHTML = `
+          <div id="parentContextBanner" class="parent-context-banner" role="region" aria-label="Parent view active">
+            <div class="parent-context-left">
+              <span class="parent-context-dot" aria-hidden="true"></span>
+              <span><strong>Parent View Active</strong> · Inspecting student workspace</span>
+            </div>
+            <div class="parent-context-actions">
+              <button class="btn-suave" style="padding:4px 10px;font-size:12px;" onclick="switchTab('parent')">← Command Center</button>
+              <button class="btn-suave primary" style="padding:4px 10px;font-size:12px;" onclick="toggleParentMode(false)">Exit to Student</button>
+            </div>
+          </div>
+        `;
+      }
+    } else if (mount.innerHTML) {
+      mount.innerHTML = '';
+    }
   }
   const railRoleBtn = document.getElementById('railParentToggleBtn');
   if (railRoleBtn) {
-    railRoleBtn.classList.toggle('active', Boolean(appState.parentMode));
+    railRoleBtn.classList.toggle('active', isParentAuth);
+    railRoleBtn.setAttribute('aria-pressed', isParentAuth ? 'true' : 'false');
   }
   document.querySelectorAll('.ive-back-link[data-back-default]').forEach(btn => {
-    if (appState.previousTab === 'parent') {
+    if (isParentAuth && appState.previousTab === 'parent') {
       btn.textContent = '‹ Command Center';
     } else if (appState.previousTab === 'home') {
       btn.textContent = '‹ Home';
@@ -259,6 +283,7 @@ function buildRouteHashForState(tabId) {
 
 const SECTION_ACCESS_PASSCODE = '7799';
 const DEEP_LEARNING_PASSCODE = 'Madhav_99';
+const PARENT_MODE_PASSCODE = 'Madhav_99';
 
 function isSectionAccessUnlocked() {
   try { return sessionStorage.getItem('devam_section_unlocked') === '1'; } catch (e) { return false; }
@@ -268,15 +293,78 @@ function isDeepLearningUnlocked() {
   try { return sessionStorage.getItem('devam_deep_unlocked') === '1'; } catch (e) { return false; }
 }
 
+function isParentModeUnlocked() {
+  try { return sessionStorage.getItem('devam_parent_unlocked') === '1'; } catch (e) { return false; }
+}
+
 function lockDevamSections() {
   try {
     sessionStorage.removeItem('devam_section_unlocked');
     sessionStorage.removeItem('devam_deep_unlocked');
+    sessionStorage.removeItem('devam_parent_unlocked');
+    localStorage.setItem('study_parent_mode', 'false');
   } catch (e) {}
+  appState.parentMode = false;
+  document.body.classList.remove('parent-mode-active');
+  const parentMount = document.getElementById('parentContextMount');
+  if (parentMount) parentMount.innerHTML = '';
+  const parentPage = document.getElementById('iveParentPage');
+  if (parentPage) parentPage.innerHTML = '';
+  if (typeof syncAvatarSwipeSwitcher === 'function') syncAvatarSwipeSwitcher(0);
   if (appState.activeTab !== 'home') {
     switchTab('home');
+  } else {
+    renderViewForTab('home', true);
   }
   if (typeof showToast === 'function') showToast('🔒 App locked — passcode required to enter sections');
+}
+
+const VIEW_UNMOUNT_TARGETS = {
+  home: ['iveHomePage'],
+  learn: ['iveLearnPage'],
+  practice: ['ivePracticePage'],
+  deep: ['deepLearningPage'],
+  more: ['iveMorePage'],
+  focus: ['iveFocusPage'],
+  parent: ['iveParentPage'],
+  curriculum: ['subjectsContainer'],
+  lessons: ['lessonsGrid'],
+  quest: ['questPage'],
+  chapter: ['chapterPage'],
+  videos: ['videosContainer'],
+  formulas: ['formulasMasterContainer'],
+  papers: ['annualPaperStudioWrap', 'samplePapersContainer'],
+  webapps: ['webappsContainer'],
+  exams: ['examScheduleContainer'],
+  quiz: ['quizCardContainer'],
+  concepts: ['conceptCardsGrid', 'conceptPdfMount', 'conceptVideoContent']
+};
+
+function unmountInactiveViews(activeTabId) {
+  if (typeof stopStudySpeech === 'function') stopStudySpeech();
+  if (activeTabId !== 'focus') {
+    window._focusYtOpen = false;
+  }
+  if (activeTabId !== 'chapter') {
+    appState.chapterVideoPlaying = false;
+  }
+  if (activeTabId !== 'concepts') {
+    const panel = document.getElementById('conceptDetailPanel');
+    if (panel) panel.style.display = 'none';
+    appState.activeConceptDetail = null;
+  }
+  Object.keys(VIEW_UNMOUNT_TARGETS).forEach(tabKey => {
+    if (tabKey === activeTabId) return;
+    renderedTabs.delete(tabKey);
+    if (tabKey === 'papers') renderedTabs.delete('samplePapers');
+    VIEW_UNMOUNT_TARGETS[tabKey].forEach(elId => {
+      const node = document.getElementById(elId);
+      if (!node || !node.innerHTML) return;
+      // Pause any embedded HTML5 media before removing nodes
+      node.querySelectorAll('video, audio').forEach(m => { try { m.pause(); m.removeAttribute('src'); m.load(); } catch (_) {} });
+      node.innerHTML = '';
+    });
+  });
 }
 
 function promptDevamLock({ title, subtitle, placeholder, inputMode, expectedCode, storageKey, onUnlock, onCancel }) {
@@ -389,6 +477,39 @@ function switchTab(tabId, skipHashUpdate = false) {
     return;
   }
 
+  if (tabId === 'parent' && !isParentModeUnlocked()) {
+    if (!appState.activeTab) {
+      appState.activeTab = 'home';
+      const homeSec = document.getElementById('view-home');
+      if (homeSec) { homeSec.hidden = false; homeSec.classList.add('active'); }
+      renderViewForTab('home', true);
+    }
+    promptDevamLock({
+      title: 'Parent Command Center Locked',
+      subtitle: 'Enter the Parent passcode to access academic diagnostics and controls.',
+      placeholder: 'Enter parent passcode',
+      inputMode: 'text',
+      expectedCode: PARENT_MODE_PASSCODE,
+      storageKey: 'devam_parent_unlocked',
+      onUnlock: () => {
+        appState.parentMode = true;
+        try { localStorage.setItem('study_parent_mode', 'true'); } catch (e) {}
+        document.body.classList.add('parent-mode-active');
+        if (typeof syncAvatarSwipeSwitcher === 'function') syncAvatarSwipeSwitcher(1);
+        switchTab('parent', skipHashUpdate);
+      },
+      onCancel: () => {
+        appState.parentMode = false;
+        document.body.classList.remove('parent-mode-active');
+        if (typeof syncAvatarSwipeSwitcher === 'function') syncAvatarSwipeSwitcher(0);
+        if (!appState.activeTab || appState.activeTab === 'parent') {
+          switchTab('home', true);
+        }
+      }
+    });
+    return;
+  }
+
   if (appState.activeTab && appState.activeTab !== tabId && !FOCUS_MODE_TABS.has(tabId)) {
     appState.previousTab = appState.activeTab;
     appState.previousDest = TAB_TO_DEST[appState.activeTab] || 'home';
@@ -396,6 +517,9 @@ function switchTab(tabId, skipHashUpdate = false) {
   appState.activeTab = tabId;
   const dest = TAB_TO_DEST[tabId] || 'home';
   appState.activeDest = dest;
+
+  // Unmount inactive views, iframes & media embeds to save memory and prevent background playback
+  unmountInactiveViews(tabId);
 
   // Auto-clear Zen fullscreen whenever leaving Focus Mode so navigation rail never gets stuck hidden
   if (tabId !== 'focus') {
@@ -413,12 +537,18 @@ function switchTab(tabId, skipHashUpdate = false) {
   });
 
   document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
-  document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.view-section').forEach(s => {
+    s.classList.remove('active');
+    s.hidden = true;
+  });
 
   const tabBtn = document.getElementById(`nav-tab-${tabId}`);
   const viewSec = document.getElementById(`view-${tabId}`);
   if (tabBtn) tabBtn.classList.add('active');
-  if (viewSec) viewSec.classList.add('active');
+  if (viewSec) {
+    viewSec.hidden = false;
+    viewSec.classList.add('active');
+  }
 
   renderViewForTab(tabId, true);
 

@@ -300,7 +300,9 @@ function submitExamSimulation(autoExpired = false) {
 
 function openAnnualPaperStudio(subjectId = 'SCIENCE') {
   let targetSub = 'SCIENCE';
-  if (subjectId && EXAM_BLUEPRINTS[subjectId]) targetSub = subjectId;
+  if (subjectId && (EXAM_BLUEPRINTS[subjectId] || SUBJECTS.some(s => s.id === subjectId))) {
+    targetSub = subjectId;
+  }
 
   const changedSub = annualPaperState.subjectId !== targetSub;
   annualPaperState.subjectId = targetSub;
@@ -317,7 +319,7 @@ function openAnnualPaperStudio(subjectId = 'SCIENCE') {
     annualPaperState.hintIds = {};
     annualPaperState.solveOpenIds = {};
     annualPaperState.checkResults = {};
-    annualPaperState.paper = buildAnnualPaper(targetSub, 'A', annualPaperState.termMode);
+    annualPaperState.paper = EXAM_BLUEPRINTS[targetSub] ? buildAnnualPaper(targetSub, 'A', annualPaperState.termMode) : null;
   }
   switchTab('papers');
   setPaperStudioView('annual');
@@ -328,7 +330,9 @@ function setPaperStudioView(viewMode) {
   const btnSci = document.getElementById('paperTabBtnScience');
   const btnMath = document.getElementById('paperTabBtnMath');
   const btnSsc = document.getElementById('paperTabBtnSsc');
+  const btnHindi = document.getElementById('paperTabBtnHindi');
   const btnEng = document.getElementById('paperTabBtnEnglish');
+  const btnSan = document.getElementById('paperTabBtnSanskrit');
   const btnMidterm = document.getElementById('paperTabBtnMidterm');
   const annualWrap = document.getElementById('annualPaperStudioWrap');
   const midtermWrap = document.getElementById('samplePapersContainer');
@@ -336,13 +340,17 @@ function setPaperStudioView(viewMode) {
   if (btnSci) btnSci.classList.toggle('active', annualPaperState.view === 'annual' && annualPaperState.subjectId === 'SCIENCE');
   if (btnMath) btnMath.classList.toggle('active', annualPaperState.view === 'annual' && annualPaperState.subjectId === 'MATH');
   if (btnSsc) btnSsc.classList.toggle('active', annualPaperState.view === 'annual' && annualPaperState.subjectId === 'SSC');
+  if (btnHindi) btnHindi.classList.toggle('active', annualPaperState.view === 'annual' && annualPaperState.subjectId === 'HINDI');
   if (btnEng) btnEng.classList.toggle('active', annualPaperState.view === 'annual' && annualPaperState.subjectId === 'ENGLISH');
+  if (btnSan) btnSan.classList.toggle('active', annualPaperState.view === 'annual' && annualPaperState.subjectId === 'SANSKRIT');
   if (btnMidterm) btnMidterm.classList.toggle('active', annualPaperState.view === 'midterm');
   if (annualWrap) annualWrap.style.display = annualPaperState.view === 'annual' ? 'block' : 'none';
   if (midtermWrap) midtermWrap.style.display = annualPaperState.view === 'midterm' ? 'grid' : 'none';
 
   if (annualPaperState.view === 'annual') {
     renderAnnualPaperStudio();
+  } else if (annualPaperState.view === 'midterm') {
+    renderSamplePapers();
   }
 }
 
@@ -896,14 +904,43 @@ function renderAnnualPaperStudio() {
   const wrap = document.getElementById('annualPaperStudioWrap');
   const subId = annualPaperState.subjectId || 'SCIENCE';
   const bp = getAnnualBlueprint(subId);
-  if (!wrap || !bp) return;
+  if (!wrap) return;
 
   const btnSci = document.getElementById('paperTabBtnScience');
   const btnMath = document.getElementById('paperTabBtnMath');
   const btnSsc = document.getElementById('paperTabBtnSsc');
+  const btnHindi = document.getElementById('paperTabBtnHindi');
+  const btnEng = document.getElementById('paperTabBtnEnglish');
+  const btnSan = document.getElementById('paperTabBtnSanskrit');
   if (btnSci) btnSci.classList.toggle('active', annualPaperState.view === 'annual' && subId === 'SCIENCE');
   if (btnMath) btnMath.classList.toggle('active', annualPaperState.view === 'annual' && subId === 'MATH');
   if (btnSsc) btnSsc.classList.toggle('active', annualPaperState.view === 'annual' && subId === 'SSC');
+  if (btnHindi) btnHindi.classList.toggle('active', annualPaperState.view === 'annual' && subId === 'HINDI');
+  if (btnEng) btnEng.classList.toggle('active', annualPaperState.view === 'annual' && subId === 'ENGLISH');
+  if (btnSan) btnSan.classList.toggle('active', annualPaperState.view === 'annual' && subId === 'SANSKRIT');
+
+  if (!bp) {
+    const subObj = SUBJECTS.find(s => s.id === subId);
+    const subName = subObj ? subObj.name : subId;
+    const samplePdf = subObj && subObj.samplePaper ? subObj.samplePaper : null;
+    const syllabusPdf = subObj && subObj.syllabus ? subObj.syllabus : null;
+    wrap.innerHTML = `
+      <div style="max-width:620px;margin:28px auto;padding:32px 24px;text-align:center;border-radius:18px;border:1px solid var(--border-subtle);background:var(--bg-surface);">
+        <div style="font-size:30px;margin-bottom:8px;">📝</div>
+        <h2 style="margin:0 0 8px;font-size:20px;color:var(--text-primary);">${escapeHtml(subName)} Interactive Mock Paper Studio Coming Soon</h2>
+        <p style="font-size:13.5px;color:var(--text-secondary);line-height:1.5;margin:0 auto 20px;">
+          The automated 25M / 60M generator for ${escapeHtml(subName)} is being authored. Meanwhile, you can practice with the official Bloom Public School Sample Paper PDF, syllabus, and timed term quizzes below.
+        </p>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+          ${samplePdf ? `<button class="ive-btn-primary-pill" style="padding:9px 18px;font-size:13px;" onclick="openReader('${escapeJs(samplePdf)}', '${escapeJs(subName)} Official Sample Paper', 'PAPER', { subjectId: '${subId}' })">📄 Open School Sample Paper PDF</button>` : ''}
+          <button class="btn-suave primary" onclick="startQuiz('${subId}', 'PA2')">⚡ Start ${escapeHtml(subName)} PA-2 Quiz ›</button>
+          <button class="btn-suave" onclick="startQuiz('${subId}', 'ANNUAL')">⚡ Annual Quiz</button>
+          ${syllabusPdf ? `<button class="btn-suave" onclick="openReader('${escapeJs(syllabusPdf)}', '${escapeJs(subName)} Syllabus', 'SYLLABUS', { subjectId: '${subId}' })">📋 Syllabus PDF</button>` : ''}
+        </div>
+      </div>
+    `;
+    return;
+  }
 
   if (!annualPaperState.paper) {
     annualPaperState.paper = buildAnnualPaper(subId, annualPaperState.setMode);
@@ -1640,7 +1677,9 @@ function printAnnualPaper() {
 }
 
 function renderSamplePapers() {
-  renderAnnualPaperStudio();
+  if (annualPaperState.view === 'annual') {
+    renderAnnualPaperStudio();
+  }
   const container = document.getElementById('samplePapersContainer');
   if (!container) return;
 

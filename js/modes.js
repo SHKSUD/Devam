@@ -125,7 +125,9 @@ function openFocusSplitPdf() {
   const sub = SUBJECTS.find(s => s.id === focusState.subjectId) || SUBJECTS[0];
   if (!sub) return;
   const chNum = Math.min(Math.max(1, focusState.chapterNum), sub.count);
-  const pdfUrl = `${sub.folder}/ch${String(chNum).padStart(2, '0')}.pdf`;
+  const pdfUrl = typeof sub.filePattern === 'function'
+    ? sub.filePattern(chNum)
+    : `${sub.folder}/ch${chNum}.pdf`;
   const chTitle = sub.chapters[chNum - 1] || `Chapter ${chNum}`;
   openReader(pdfUrl, `${sub.name} — Ch ${chNum}: ${chTitle}`, 'TEXTBOOK', { subjectId: sub.id, chapterNum: chNum });
   if (typeof toggleReaderSplitView === 'function') {
@@ -134,13 +136,15 @@ function openFocusSplitPdf() {
 }
 
 function onFocusNotesInput(val) {
-  localStorage.setItem('study_scratchpad_notes', val);
-  const mainPad = document.getElementById('scratchpadTextarea');
-  if (mainPad && mainPad.value !== val) mainPad.value = val;
+  if (typeof saveScratchpadText === 'function') {
+    saveScratchpadText(val);
+  } else {
+    localStorage.setItem(classStorageKey('scratchpad', ACTIVE_CLASS.id), val);
+  }
 }
 
 function copyFocusNotes() {
-  const notes = localStorage.getItem('study_scratchpad_notes') || '';
+  const notes = typeof getScratchpadText === 'function' ? getScratchpadText() : (localStorage.getItem('study_scratchpad_notes') || '');
   if (!notes.trim()) {
     showToast('Notes are empty.');
     return;
@@ -164,7 +168,7 @@ function renderFocusMode() {
     return `<option value="${num}" ${num === focusState.chapterNum ? 'selected' : ''}>Ch ${num}: ${escapeHtml(c)}</option>`;
   }).join('') : '';
 
-  const savedNotes = localStorage.getItem('study_scratchpad_notes') || '';
+  const savedNotes = typeof getScratchpadText === 'function' ? getScratchpadText() : (localStorage.getItem('study_scratchpad_notes') || '');
   const activeChannel = (typeof musicState !== 'undefined' && musicState.currentChannel) ? musicState.currentChannel : 'lofi';
   const isPlayingMusic = typeof musicState !== 'undefined' && musicState.isPlaying;
 
@@ -215,17 +219,17 @@ function renderFocusMode() {
           <div class="focus-ambient-box">
             <div style="display:flex;justify-content:space-between;align-items:center;">
               <span style="font-size:12px;font-weight:700;color:var(--text-secondary);">Ambient Sound</span>
-              <button class="btn-suave" style="padding:4px 10px;font-size:12px;" onclick="toggleMusicPlayback(); renderFocusMode();">
+              <button class="btn-suave" style="padding:4px 10px;font-size:12px;" aria-label="${isPlayingMusic ? 'Mute ambient focus audio' : 'Play ambient focus audio'}" onclick="toggleMusicPlayback(); renderFocusMode();">
                 ${isPlayingMusic ? '❚❚ Mute Audio' : '▶ Play Audio'}
               </button>
             </div>
             <div class="focus-ambient-pills">
               ${Object.entries(typeof FOCUS_CHANNELS !== 'undefined' ? FOCUS_CHANNELS : {}).map(([cid, ch]) => `
-                <button class="focus-preset-btn ${activeChannel === cid ? 'active' : ''}" onclick="selectMusicChannel('${cid}'); renderFocusMode();">
+                <button class="focus-preset-btn ${activeChannel === cid ? 'active' : ''}" aria-label="Select ${escapeHtml(ch.name)} ambient sound" onclick="selectMusicChannel('${cid}'); renderFocusMode();">
                   ${escapeHtml(ch.name.split(' ')[0])}
                 </button>
               `).join('')}
-              <button class="focus-preset-btn ${window._focusYtOpen ? 'active' : ''}" onclick="window._focusYtOpen = !window._focusYtOpen; renderFocusMode();" title="Stream relaxing study piano from YouTube (requires internet)">
+              <button class="focus-preset-btn ${window._focusYtOpen ? 'active' : ''}" aria-label="Toggle relaxing study piano player" onclick="window._focusYtOpen = !window._focusYtOpen; renderFocusMode();" title="Stream relaxing study piano from YouTube (requires internet)">
                 🎵 YT Relaxing
               </button>
             </div>
@@ -284,14 +288,39 @@ const parentPaperState = {
 
 function toggleParentMode(forceState) {
   const next = typeof forceState === 'boolean' ? forceState : !appState.parentMode;
+  if (next && typeof isParentModeUnlocked === 'function' && !isParentModeUnlocked()) {
+    if (typeof promptDevamLock === 'function') {
+      promptDevamLock({
+        title: 'Parent Command Center Locked',
+        subtitle: 'Enter the Parent passcode to switch into Parent View.',
+        placeholder: 'Enter parent passcode',
+        inputMode: 'text',
+        expectedCode: typeof PARENT_MODE_PASSCODE !== 'undefined' ? PARENT_MODE_PASSCODE : 'Madhav_99',
+        storageKey: 'devam_parent_unlocked',
+        onUnlock: () => toggleParentMode(true),
+        onCancel: () => {
+          appState.parentMode = false;
+          document.body.classList.remove('parent-mode-active');
+          if (typeof syncAvatarSwipeSwitcher === 'function') syncAvatarSwipeSwitcher(0);
+        }
+      });
+    }
+    return;
+  }
+
   appState.parentMode = next;
-  localStorage.setItem('study_parent_mode', String(next));
+  try { localStorage.setItem('study_parent_mode', String(next)); } catch (e) {}
   document.body.classList.toggle('parent-mode-active', next);
   if (typeof syncAvatarSwipeSwitcher === 'function') syncAvatarSwipeSwitcher(next ? 1 : 0);
   if (next) {
     switchTab('parent');
     showToast('Parent Command Center enabled');
   } else {
+    try { sessionStorage.removeItem('devam_parent_unlocked'); } catch (e) {}
+    const parentMount = document.getElementById('parentContextMount');
+    if (parentMount) parentMount.innerHTML = '';
+    const parentPage = document.getElementById('iveParentPage');
+    if (parentPage) parentPage.innerHTML = '';
     navigateToDestination('home');
     showToast('Switched back to Student Mode');
   }
@@ -335,9 +364,13 @@ function syncAvatarSwipeSwitcher(idx) {
   const safeIdx = ((idx % AVATAR_SWIPE_PROFILES.length) + AVATAR_SWIPE_PROFILES.length) % AVATAR_SWIPE_PROFILES.length;
   _avatarActiveIdx = safeIdx;
   const prof = AVATAR_SWIPE_PROFILES[safeIdx];
+  const altProf = AVATAR_SWIPE_PROFILES[(safeIdx + 1) % AVATAR_SWIPE_PROFILES.length];
   curImg.style.transition = 'none';
   incImg.style.transition = 'none';
   curImg.src = prof.src;
+  curImg.alt = prof.name;
+  incImg.src = altProf.src;
+  incImg.alt = altProf.name;
   curImg.style.transform = 'translateY(0)';
   incImg.style.transform = 'translateY(-100%)';
   incImg.style.opacity = '0';
@@ -516,7 +549,7 @@ function initAvatarSwipeSwitcher() {
     }
   });
 
-  syncAvatarSwipeSwitcher(appState && appState.parentMode ? 1 : 0);
+  syncAvatarSwipeSwitcher(appState && appState.parentMode && typeof isParentModeUnlocked === 'function' && isParentModeUnlocked() ? 1 : 0);
 }
 
 if (typeof document !== 'undefined') {

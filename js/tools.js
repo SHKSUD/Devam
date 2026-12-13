@@ -398,9 +398,21 @@ function renderVideos(category = 'ALL') {
   const filtered = CURATED_VIDEOS_DATABASE.filter(v => category === 'ALL' || v.subjectId === category);
 
   if (filtered.length === 0) {
+    const subObj = SUBJECTS.find(s => s.id === category);
+    const subLabel = subObj ? subObj.name : category;
     container.innerHTML = `
-      <div style="grid-column: 1/-1; padding: 40px; text-align: center; color: var(--text-tertiary);">
-        No video masterclasses found for this subject filter.
+      <div style="grid-column: 1/-1; padding: 36px 24px; text-align: center; border-radius: 16px; border: 1px solid var(--border-subtle); background: var(--bg-surface);">
+        <div style="font-size: 26px; margin-bottom: 8px;">🎬</div>
+        <div style="font-size: 16px; font-weight: 700; color: var(--text-primary); margin-bottom: 6px;">${escapeHtml(subLabel)} Video Lessons Coming Soon</div>
+        <p style="font-size: 13px; color: var(--text-secondary); max-width: 420px; margin: 0 auto 16px;">
+          Curated ad-free video playlists for ${escapeHtml(subLabel)} are being added. You can study every NCERT chapter PDF or take a chapter quiz right now.
+        </p>
+        ${subObj ? `
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+            <button class="btn-suave primary" onclick="openSubjectLessons('${subObj.id}')">📖 Open ${escapeHtml(subLabel)} Chapters ›</button>
+            <button class="btn-suave" onclick="startQuiz('${subObj.id}', null)">⚡ Practice ${escapeHtml(subLabel)} Quiz</button>
+          </div>
+        ` : ''}
       </div>
     `;
     return;
@@ -485,7 +497,7 @@ function openGeminiVideoModal(videoId, topicIdx = 0) {
   if (!video) return;
 
   const modal = document.getElementById('geminiVideoModal');
-  const frame = document.getElementById('theatreVideoFrame');
+  const mount = document.getElementById('theatreVideoMount');
   const titleElem = document.getElementById('theatreVideoTitle');
   const metaElem = document.getElementById('theatreVideoMeta');
   const pdfBtn = document.getElementById('theatrePdfBtn');
@@ -508,15 +520,14 @@ function openGeminiVideoModal(videoId, topicIdx = 0) {
     metaElem.innerText = `${video.subjectName} • Chapter ${video.chapterNum}: ${video.chapterTitle} (${video.source}${activeTopic && activeTopic.section ? ' • ' + activeTopic.section : ''})`;
   }
 
-  // Distraction-free playback; if topics exist, queue remaining topics in playlist param
-  if (frame) {
+  // Dynamically mount iframe only when theatre modal opens
+  if (mount) {
+    let embedUrl = `https://www.youtube-nocookie.com/embed/${currentEmbedId}?autoplay=1&rel=0&modestbranding=1`;
     if (topics && topics.length > 1) {
       const remainingIds = topics.slice(safeIdx + 1).map(t => t.embedId).join(',');
-      const playlistParam = remainingIds ? `&playlist=${remainingIds}` : '';
-      frame.src = `https://www.youtube-nocookie.com/embed/${currentEmbedId}?autoplay=1&rel=0&modestbranding=1${playlistParam}`;
-    } else {
-      frame.src = `https://www.youtube-nocookie.com/embed/${currentEmbedId}?autoplay=1&rel=0&modestbranding=1`;
+      if (remainingIds) embedUrl += `&playlist=${remainingIds}`;
     }
+    mount.innerHTML = `<iframe id="theatreVideoFrame" src="${embedUrl}" title="${escapeHtml(video.title || 'Video Masterclass')}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
   }
 
   // Render or update the Stitched Topic Switcher Bar inside the Theatre Modal
@@ -575,6 +586,7 @@ function openGeminiVideoModal(videoId, topicIdx = 0) {
   }
 
   if (modal) {
+    modal.hidden = false;
     modal.classList.add('active');
     document.body.style.overflow = 'hidden';
   }
@@ -582,9 +594,12 @@ function openGeminiVideoModal(videoId, topicIdx = 0) {
 
 function closeGeminiVideoModal() {
   const modal = document.getElementById('geminiVideoModal');
-  const frame = document.getElementById('theatreVideoFrame');
-  if (modal) modal.classList.remove('active');
-  if (frame) frame.src = '';
+  const mount = document.getElementById('theatreVideoMount');
+  if (modal) {
+    modal.classList.remove('active');
+    modal.hidden = true;
+  }
+  if (mount) mount.innerHTML = '';
   document.body.style.overflow = 'auto';
 }
 
@@ -609,7 +624,7 @@ function renderFormulas(category = 'ALL', query = '') {
 
   const q = query.toLowerCase().trim();
   const filtered = FORMULA_DATABASE.filter(card => {
-    const matchesCategory = category === 'ALL' || card.subject === category;
+    const matchesCategory = category === 'ALL' || card.subject === category || (category === 'HINDI' && card.subject === 'SANSKRIT' && /hindi|व्याकरण/i.test(`${card.title} ${card.subjectName || ''}`));
     if (!matchesCategory) return false;
 
     if (!q) return true;
@@ -625,9 +640,25 @@ function renderFormulas(category = 'ALL', query = '') {
   });
 
   if (filtered.length === 0) {
-    container.innerHTML = `
+    const subObj = SUBJECTS.find(s => s.id === category);
+    const subLabel = subObj ? subObj.name : category;
+    container.innerHTML = q ? `
       <div style="grid-column: 1/-1; padding: 40px; text-align: center; color: var(--text-tertiary);">
         No reference formulas or grammar rules match "<strong>${escapeHtml(query)}</strong>".
+      </div>
+    ` : `
+      <div style="grid-column: 1/-1; padding: 36px 24px; text-align: center; border-radius: 16px; border: 1px solid var(--border-subtle); background: var(--bg-surface);">
+        <div style="font-size: 26px; margin-bottom: 8px;">📘</div>
+        <div style="font-size: 16px; font-weight: 700; color: var(--text-primary); margin-bottom: 6px;">${escapeHtml(subLabel)} Quick-Reference Sheets Coming Soon</div>
+        <p style="font-size: 13px; color: var(--text-secondary); max-width: 420px; margin: 0 auto 16px;">
+          Dedicated ${escapeHtml(subLabel)} summary cards are being expanded. Meanwhile, revise key concepts or browse all chapters directly.
+        </p>
+        ${subObj ? `
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+            <button class="btn-suave primary" onclick="appState.conceptCategory='${subObj.id}'; switchTab('concepts');">🎯 Revise ${escapeHtml(subLabel)} Concepts ›</button>
+            <button class="btn-suave" onclick="openSubjectLessons('${subObj.id}')">📖 Open Chapters</button>
+          </div>
+        ` : ''}
       </div>
     `;
     return;
@@ -759,14 +790,17 @@ function openReader(docUrl, title, badge = 'DOCUMENT', preferSplitOrOpts = false
   }
 
   const modal = document.getElementById('readerModal');
-  const frame = document.getElementById('readerFrame');
+  const mount = document.getElementById('readerFrameMount');
   const titleElem = document.getElementById('readerDocTitle');
   const badgeElem = document.getElementById('readerBadge');
 
   if (titleElem) titleElem.innerText = title;
   if (badgeElem) badgeElem.innerText = badge;
-  if (frame && frame.getAttribute('src') !== docUrl) {
-    frame.src = docUrl;
+  if (mount) {
+    const existingFrame = document.getElementById('readerFrame');
+    if (!existingFrame || existingFrame.getAttribute('data-src') !== docUrl) {
+      mount.innerHTML = `<iframe id="readerFrame" src="${escapeHtml(docUrl)}" data-src="${escapeHtml(docUrl)}" title="${escapeHtml(title || 'Document Content')}"></iframe>`;
+    }
   }
 
   // Contextual Watch Video Button (structured subjectId + chapterNum lookup)
@@ -815,6 +849,7 @@ function openReader(docUrl, title, badge = 'DOCUMENT', preferSplitOrOpts = false
   }
 
   if (modal) {
+    modal.hidden = false;
     modal.classList.add('active');
     applyReaderSplitState();
   }
@@ -822,13 +857,14 @@ function openReader(docUrl, title, badge = 'DOCUMENT', preferSplitOrOpts = false
 
 function closeReaderModal() {
   const modal = document.getElementById('readerModal');
-  const frame = document.getElementById('readerFrame');
+  const mount = document.getElementById('readerFrameMount');
   if (modal) {
     modal.classList.remove('active');
     modal.classList.remove('split-docked');
+    modal.hidden = true;
   }
   document.body.classList.remove('reader-split-active');
-  if (frame) frame.src = '';
+  if (mount) mount.innerHTML = '';
   document.body.style.overflow = 'auto';
   appState.currentReaderDoc = null;
 }
@@ -927,42 +963,52 @@ function copyNotebookPrompt(buttonElem, text) {
   });
 }
 
-// Scratchpad
+// Scratchpad (unified with Focus Mode notes & persisted to DevamStudyDB)
 function initScratchpad() {
   const pad = document.getElementById('scratchpadInput');
   const count = document.getElementById('scratchpadCharCount');
   if (!pad) return;
 
-  pad.value = localStorage.getItem(classStorageKey('scratchpad', ACTIVE_CLASS.id)) || '';
+  pad.value = typeof getScratchpadText === 'function'
+    ? getScratchpadText()
+    : (localStorage.getItem(classStorageKey('scratchpad', ACTIVE_CLASS.id)) || '');
   if (count) count.innerText = `${pad.value.length} characters`;
 
-  pad.addEventListener('input', () => {
-    localStorage.setItem(classStorageKey('scratchpad', ACTIVE_CLASS.id), pad.value);
-    if (count) count.innerText = `${pad.value.length} characters`;
-  });
+  if (!pad.dataset.boundScratchpad) {
+    pad.dataset.boundScratchpad = '1';
+    pad.addEventListener('input', () => {
+      if (typeof saveScratchpadText === 'function') {
+        saveScratchpadText(pad.value);
+      } else {
+        localStorage.setItem(classStorageKey('scratchpad', ACTIVE_CLASS.id), pad.value);
+        if (count) count.innerText = `${pad.value.length} characters`;
+      }
+    });
+  }
 }
 
 function copyScratchpadNotes() {
   const pad = document.getElementById('scratchpadInput');
-  if (!pad || !pad.value.trim()) {
+  const val = pad ? pad.value : (typeof getScratchpadText === 'function' ? getScratchpadText() : '');
+  if (!val.trim()) {
     showToast('Scratchpad is empty.');
     return;
   }
-  navigator.clipboard.writeText(pad.value).then(() => {
+  navigator.clipboard.writeText(val).then(() => {
     showToast('Notes copied! Ready to paste into NotebookLM.');
   });
 }
 
 function clearScratchpadNotes() {
   if (confirm('Clear scratchpad notes?')) {
-    const pad = document.getElementById('scratchpadInput');
-    if (pad) {
-      pad.value = '';
+    if (typeof saveScratchpadText === 'function') {
+      saveScratchpadText('');
+    } else {
+      const pad = document.getElementById('scratchpadInput');
+      if (pad) pad.value = '';
       localStorage.removeItem(classStorageKey('scratchpad', ACTIVE_CLASS.id));
-      const count = document.getElementById('scratchpadCharCount');
-      if (count) count.innerText = '0 characters';
-      showToast('Scratchpad cleared');
     }
+    showToast('Scratchpad cleared');
   }
 }
 

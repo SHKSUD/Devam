@@ -491,7 +491,7 @@ function renderIveHome() {
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <button class="ive-home-mode-pill" onclick="switchTab('focus')" title="Distraction-free Pomodoro + Split PDF + Notes">⏱ Focus</button>
           <button class="ive-home-mode-pill ${typeof isSnowfallActive === 'function' && isSnowfallActive() ? 'active' : ''}" role="switch" aria-checked="${typeof isSnowfallActive === 'function' && isSnowfallActive() ? 'true' : 'false'}" onclick="toggleSnowfall()" title="Toggle gentle winter snowfall"><span>❄️ Snow</span><span class="devam-pill-switch ${typeof isSnowfallActive === 'function' && isSnowfallActive() ? 'on' : ''}" aria-hidden="true"><span class="devam-pill-switch-knob"></span></span></button>
-          ${(typeof isSectionAccessUnlocked === 'function' && (isSectionAccessUnlocked() || isDeepLearningUnlocked())) ? '<button class="ive-home-mode-pill" onclick="lockDevamSections()" title="Lock sections &amp; Deep Learning again">🔒 Lock</button>' : ''}
+          ${(typeof isSectionAccessUnlocked === 'function' && (isSectionAccessUnlocked() || isDeepLearningUnlocked() || (typeof isParentModeUnlocked === 'function' && isParentModeUnlocked()))) ? '<button class="ive-home-mode-pill" onclick="lockDevamSections()" aria-label="Lock app sections" title="Lock sections, Deep Learning &amp; Parent View again">🔒 Lock</button>' : ''}
           ${compactSkinChipHtml}
           <span class="ive-home-streak-text">${displayStreak}-day streak &nbsp;·&nbsp; ${escapeHtml(topCountdownText)}</span>
         </div>
@@ -938,6 +938,21 @@ function renderIveMore() {
 
       <div class="ive-today-label">AMBIENT FOCUS SOUND &amp; APPEARANCE</div>
       <div class="ive-hairline-table">
+        <div class="ive-hairline-row" style="cursor:default;">
+          <div class="ive-row-left">
+            <span class="ive-row-num">💾</span>
+            <div>
+              <div class="ive-row-title">Study Notes &amp; Mastery Backup</div>
+              <div class="ive-row-sub">Export Scratchpad notes &amp; Revise mastery so clearing browser cache never loses progress</div>
+            </div>
+          </div>
+          <div class="ive-row-right" style="gap:8px;flex-wrap:wrap;">
+            <button class="btn-suave primary" onclick="exportDevamBackupJson()" aria-label="Export full study backup as JSON" style="min-height:36px;">⬇ Export JSON</button>
+            <button class="btn-suave" onclick="exportScratchpadTxt()" aria-label="Download scratchpad notes as text file" style="min-height:36px;">⬇ Notes .txt</button>
+            <button class="btn-suave" onclick="triggerDevamBackupRestore()" aria-label="Restore backup from JSON file" style="min-height:36px;">⬆ Restore Backup</button>
+          </div>
+        </div>
+
         <div class="ive-hairline-row" style="cursor:default;">
           <div class="ive-row-left">
             <span class="ive-row-num">♪</span>

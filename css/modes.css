@@ -832,6 +832,39 @@ body.focus-zen-active .ive-main-stage {
   margin-top: 6px;
 }
 
+/* Guarantee hidden views & unmounted modals never leak into layout */
+.view-section[hidden],
+.reader-modal-suave[hidden],
+.gemini-theatre-modal[hidden] {
+  display: none !important;
+}
+
+/* Accessibility & Touch Target Floor for Interactive Icon Controls */
+.music-play-btn,
+.music-dismiss-btn,
+.ive-focus-close,
+.ive-rail-role-btn {
+  min-width: 38px;
+  min-height: 38px;
+}
+
+.reader-actions-group .btn-suave,
+.gemini-theatre-header .btn-suave {
+  min-height: 36px;
+}
+
+@media (pointer: coarse) {
+  .music-play-btn,
+  .music-dismiss-btn,
+  .ive-focus-close,
+  .ive-rail-role-btn,
+  .reader-actions-group .btn-suave,
+  .gemini-theatre-header .btn-suave {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
 /* v3 Navigation & Student/Parent Role UX Polish */
 .ive-rail-footer {
   display: flex;
