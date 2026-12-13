@@ -281,19 +281,23 @@ function buildRouteHashForState(tabId) {
   return `#/${dest}`;
 }
 
+const DEVAM_LOCKS_ENABLED = false;
 const SECTION_ACCESS_PASSCODE = '7799';
 const DEEP_LEARNING_PASSCODE = 'Madhav_99';
 const PARENT_MODE_PASSCODE = 'Madhav_99';
 
 function isSectionAccessUnlocked() {
+  if (!DEVAM_LOCKS_ENABLED) return true;
   try { return sessionStorage.getItem('devam_section_unlocked') === '1'; } catch (e) { return false; }
 }
 
 function isDeepLearningUnlocked() {
+  if (!DEVAM_LOCKS_ENABLED) return true;
   try { return sessionStorage.getItem('devam_deep_unlocked') === '1'; } catch (e) { return false; }
 }
 
 function isParentModeUnlocked() {
+  if (!DEVAM_LOCKS_ENABLED) return true;
   try { return sessionStorage.getItem('devam_parent_unlocked') === '1'; } catch (e) { return false; }
 }
 
