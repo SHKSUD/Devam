@@ -384,14 +384,15 @@ function buildAnnualPaper(subjectId = 'SCIENCE', setMode = 'A', termMode = annua
   const isEnglish = subjectId === 'ENGLISH';
   const isPeriodic = termCfg.maxMarks === 25;
 
-  const mcqCount = isPeriodic ? (isEnglish ? 6 : 5) : (isMath ? 8 : (isSsc ? 10 : (isEnglish ? 17 : 15)));
-  const arCount = (isEnglish) ? 0 : (isPeriodic ? 1 : 2);
-  const fillCount = isPeriodic ? 0 : (isMath ? 6 : 0);
-  const secBCount = isPeriodic ? 2 : (isMath ? 4 : 5);
-  const secCCount = isPeriodic ? 2 : (isMath ? 3 : (isSsc ? 4 : 5));
-  const secDCount = isPeriodic ? 1 : ((isMath || isSsc) ? 3 : 2);
-  const secECount = isPeriodic ? 1 : (isMath ? 3 : 2);
-  const secFCount = isPeriodic ? 0 : (isSsc ? 1 : 0);
+  const sc = termCfg.sectionCounts || null;
+  const mcqCount = sc ? (sc.mcq || 0) : (isPeriodic ? (isEnglish ? 6 : 5) : (isMath ? 8 : (isSsc ? 10 : (isEnglish ? 17 : 15))));
+  const arCount = sc ? (sc.ar || 0) : ((isEnglish) ? 0 : (isPeriodic ? 1 : 2));
+  const fillCount = sc ? (sc.fill || 0) : (isPeriodic ? 0 : (isMath ? 6 : 0));
+  const secBCount = sc ? (sc.secB || 0) : (isPeriodic ? 2 : (isMath ? 4 : 5));
+  const secCCount = sc ? (sc.secC || 0) : (isPeriodic ? 2 : (isMath ? 3 : (isSsc ? 4 : 5)));
+  const secDCount = sc ? (sc.secD || 0) : (isPeriodic ? 1 : ((isMath || isSsc) ? 3 : 2));
+  const secECount = sc ? (sc.secE || 0) : (isPeriodic ? 1 : (isMath ? 3 : 2));
+  const secFCount = sc ? (sc.secF || 0) : (isPeriodic ? 0 : (isSsc ? 1 : 0));
 
   if (setMode === 'A' || setMode === 'B') {
     const filterSet = (pool, cnt) => {
@@ -1214,7 +1215,7 @@ function renderAnnualPaperStudio() {
   const termChaptersSet = new Set(termCfg.chapters || []);
   const termChapters = bp.assessedChapters.filter(c => termChaptersSet.has(c.num));
   const totalPaperQs = p.secAMcq.length + p.secAAr.length + (p.secAFill ? p.secAFill.length : 0) + p.secB.length + p.secC.length + p.secD.length + p.secE.length + (p.secF ? p.secF.length : 0);
-  const examDurationShort = termCfg.maxMarks === 25 ? '1h 00m' : '2h 30m';
+  const examDurationShort = termCfg.durationSec === 10800 ? '3h 00m' : (termCfg.maxMarks === 25 ? '1h 00m' : '2h 30m');
   const dateInfo = getSubjectExamDateInfo(subId, annualPaperState.termMode);
 
   wrap.innerHTML = `

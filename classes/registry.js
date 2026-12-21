@@ -10,7 +10,8 @@
  */
 const CLASS_REGISTRY = [
   { id: '6', label: 'Class 6', roman: 'VI', session: '2026–2027', available: true },
-  { id: '7', label: 'Class 7', roman: 'VII', session: '2027–2028', available: false }
+  { id: '7', label: 'Class 7', roman: 'VII', session: '2027–2028', available: false },
+  { id: '10', label: 'Class 10 (Board)', roman: 'X', session: '2026–2027', available: true }
 ];
 
 const CLASS_DATA = {};
