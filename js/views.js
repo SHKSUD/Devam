@@ -600,8 +600,12 @@ function renderIveLearn() {
           const m = chapterMasteryCount(sub.id, chNum);
           const metaParts = [];
           if (vid) metaParts.push(vid.duration || 'Video');
-          if (cs.length) metaParts.push(`${m}/${cs.length} concepts`);
-          else metaParts.push('NCERT PDF');
+          if (cs.length) {
+            metaParts.push(`${m}/${cs.length} concepts`);
+            if (!vid && cs[0].idea) metaParts.push(cs[0].idea.slice(0, 68) + (cs[0].idea.length > 68 ? '…' : ''));
+          } else {
+            metaParts.push('NCERT PDF');
+          }
 
           return `
             <button class="ive-hairline-row" onclick="openChapter('${sub.id}', ${chNum})">

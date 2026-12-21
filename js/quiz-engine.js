@@ -757,23 +757,25 @@ function renderConceptPanel(sub, chapterNum) {
     }).join('');
 
     return `
-      <div class="concept-card ${mastered ? 'mastered' : ''}" id="concept-${c.id}">
-        <div class="concept-head">
+      <div class="concept-card ${mastered ? 'mastered' : ''}" id="concept-${c.id}" style="padding:18px 20px;">
+        <div class="concept-head" style="margin-bottom:10px;">
           <span class="concept-section">Sec ${escapeHtml(c.section)}</span>
           <span class="concept-title">${idx + 1}. ${escapeHtml(c.title)}</span>
-          <span class="concept-badge">${escapeHtml(schedBadge)}</span>
+          <div style="display:flex;align-items:center;gap:8px;margin-left:auto;">
+            <button class="btn-suave" style="font-size:11px;padding:3px 9px;" data-idle-label="🔊 Listen" onclick="speakStudyText('${escapeJs(`${c.title}. ${c.idea}. ${c.explain}`)}', '${sub.id}', this)" title="Offline Read-Aloud">🔊 Listen</button>
+            <span class="concept-badge">${escapeHtml(schedBadge)}</span>
+          </div>
         </div>
-        <div class="concept-idea">${escapeHtml(c.idea)}</div>
-        <div class="concept-explain">${escapeHtml(c.explain)}</div>
-        <div class="concept-example"><strong>Example:</strong> ${escapeHtml(c.example)}</div>
-        <div class="concept-check-label">Check yourself</div>
+        <div class="concept-idea" style="margin-bottom:8px;">${escapeHtml(c.idea)}</div>
+        <div class="concept-explain" style="margin-bottom:10px;">${escapeHtml(c.explain)}</div>
+        ${c.example ? `<div class="concept-example" style="margin-bottom:12px;"><strong>Example:</strong> ${escapeHtml(c.example)}</div>` : ''}
+        <div class="concept-check-label">Quick Check</div>
         ${questions}
-        <div class="concept-actions">
-          <button class="btn-card ai-highlight" onclick="askNotebookAboutConcept('${sub.id}', ${chapterNum}, '${c.id}')">Ask NotebookLM</button>
-          <a class="btn-card" href="${videoUrl}" target="_blank" rel="noopener">Find a video</a>
-          <button class="btn-card highlight" onclick="openReader('${escapeJs(pdf)}', '${escapeJs(`${sub.name} — Chapter ${chapterNum}: ${sub.chapters[chapterNum - 1]}`)}', '${sub.code}', { subjectId: '${sub.id}', chapterNum: ${chapterNum} })">Read Sec ${escapeHtml(c.section)} in book</button>
-          ${mastered ? `<button class="btn-card" onclick="resetConcept('${sub.id}', ${chapterNum}, '${c.id}')">Practise again</button>` : ''}
-        </div>
+        ${mastered ? `
+          <div class="concept-actions" style="margin-top:10px;">
+            <button class="btn-card" onclick="resetConcept('${sub.id}', ${chapterNum}, '${c.id}')">Practise again</button>
+          </div>
+        ` : ''}
       </div>`;
   }).join('');
 
@@ -955,26 +957,34 @@ function renderConceptHub(category = 'ALL') {
     summary.textContent = `${dueNowCount + missedQuizList.length} due today · ${masteredCount} of ${filtered.length} concepts mastered · ${streakVal}-day streak${attemptsCount ? ` · ${attemptsCount} quiz rounds logged` : ''}`;
   }
 
-  // Missed Quiz Questions Queue (Spaced Repetition Box 1 — Immediate Review)
+  // Missed Quiz Questions Queue (Collapsible so Revise cards stay uncluttered)
+  const missedQueueOpen = Boolean(appState.missedQueueOpen);
   const missedQueueHtml = missedQuizList.length > 0 ? `
-    <div style="grid-column: 1/-1; margin-bottom: 24px;">
-      <div class="ive-today-label" style="color: var(--accent-primary);">MISSED IN QUIZ — DUE NOW (${missedQuizList.length})</div>
-      <div class="ive-hairline-table">
-        ${missedQuizList.slice(0, 4).map(mq => `
-          <div style="padding: 16px 4px; border-bottom: 1px solid var(--border-subtle);">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-              <span style="font-size:12px; color:var(--text-secondary);">${escapeHtml(SUBJECT_SHORT_NAMES[mq.subjectId] || mq.subjectName)} · Ch ${mq.chapterNum} · Box 1 (Missed ${mq.misses || 1}x)</span>
-              <button class="ive-quiet-accent-link" style="min-height:28px;font-size:12px;" onclick="openChapter('${mq.subjectId}', ${mq.chapterNum})">Read Ch ${mq.chapterNum} ›</button>
-            </div>
-            <div style="font-size:16px; font-weight:700; color:var(--text-primary); margin-bottom:12px;">${escapeHtml(mq.question)}</div>
-            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:8px;">
-              ${(mq.options || []).map((opt, oi) => `
-                <button class="concept-option" onclick="answerMissedQuizCard('${escapeJs(mq.id)}', ${oi})">${escapeHtml(opt)}</button>
-              `).join('')}
-            </div>
-          </div>
-        `).join('')}
+    <div style="grid-column: 1/-1; margin-bottom: 16px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:12px;background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.25);">
+        <span style="font-size:12.5px;font-weight:700;color:var(--accent-primary);">🎯 ${missedQuizList.length} Missed Quiz ${missedQuizList.length === 1 ? 'Question' : 'Questions'} Due</span>
+        <button class="btn-suave" style="font-size:11.5px;padding:4px 10px;" onclick="appState.missedQueueOpen = !appState.missedQueueOpen; renderConceptHub('${category}');">
+          ${missedQueueOpen ? 'Hide ▴' : 'Review Now ▾'}
+        </button>
       </div>
+      ${missedQueueOpen ? `
+        <div class="ive-hairline-table" style="margin-top:8px;">
+          ${missedQuizList.slice(0, 4).map(mq => `
+            <div style="padding: 14px 4px; border-bottom: 1px solid var(--border-subtle);">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <span style="font-size:12px; color:var(--text-secondary);">${escapeHtml(SUBJECT_SHORT_NAMES[mq.subjectId] || mq.subjectName)} · Ch ${mq.chapterNum} · Box 1</span>
+                <button class="ive-quiet-accent-link" style="min-height:28px;font-size:12px;" onclick="openChapter('${mq.subjectId}', ${mq.chapterNum})">Open Ch ${mq.chapterNum} ›</button>
+              </div>
+              <div style="font-size:15px; font-weight:700; color:var(--text-primary); margin-bottom:10px;">${escapeHtml(mq.question)}</div>
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:8px;">
+                ${(mq.options || []).map((opt, oi) => `
+                  <button class="concept-option" onclick="answerMissedQuizCard('${escapeJs(mq.id)}', ${oi})">${escapeHtml(opt)}</button>
+                `).join('')}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      ` : ''}
     </div>
   ` : '';
 
@@ -1036,10 +1046,11 @@ function renderConceptHub(category = 'ALL') {
         <div class="swipe-focus-card concept-flashcard ${mastered ? 'mastered' : ''}">
           <div class="swipe-card-header">
             <div>
-              <div class="swipe-kicker">${escapeHtml(item.subjectName)} · Ch ${item.chapterNum}: ${escapeHtml(item.chapterTitle)} · Sec ${escapeHtml(item.section)}</div>
+              <div class="swipe-kicker">${escapeHtml(item.subjectName)} · Ch ${item.chapterNum}</div>
               <h3 class="swipe-subject-title">${escapeHtml(item.title)}</h3>
             </div>
-            <div style="display:flex; align-items:center; gap:8px;">
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <button class="btn-suave" style="font-size:11px;padding:3px 9px;" data-idle-label="🔊 Listen" onclick="speakStudyText('${escapeJs(`${item.title}. ${item.idea}. ${item.explain}`)}', '${item.subjectId}', this)" title="Offline Read-Aloud">🔊 Listen</button>
               <span class="swipe-counter-pill">${idx + 1} / ${filtered.length}</span>
               <span class="concept-status-pill ${mastered ? 'done' : 'pending'}">
                 ${escapeHtml(schedBadge)}
@@ -1052,30 +1063,24 @@ function renderConceptHub(category = 'ALL') {
           ${item.example ? `<div class="flashcard-example"><strong>Example:</strong> ${escapeHtml(item.example)}</div>` : ''}
 
           <div class="flashcard-checks">
-            <div class="concept-check-label">Self-Check — answer all correctly to advance Spaced Repetition Box</div>
+            <div class="concept-check-label">Self-Check</div>
             ${questionsHtml}
           </div>
 
-          <div class="swipe-card-actions" style="margin-top: 16px;">
+          <div class="swipe-card-actions" style="margin-top: 14px;">
             <button class="btn-card highlight" onclick="openChapter('${item.subjectId}', ${item.chapterNum}, '${item.id}')">
-              Open in Chapter ${item.chapterNum} →
-            </button>
-            <button class="btn-card" data-idle-label="🔊 Listen" onclick="speakStudyText('${escapeJs(`${item.title}. ${item.idea}. ${item.explain}`)}', '${item.subjectId}', this)" title="Offline Audio Read-Aloud">
-              🔊 Listen
+              Open Ch ${item.chapterNum} →
             </button>
             ${matchedSandbox ? `
               <button class="btn-card gemini-highlight" onclick="openReader('${escapeJs(matchedSandbox.path)}', '${escapeJs(matchedSandbox.title)}', 'INTERACTIVE', { subjectId: '${item.subjectId}', chapterNum: ${item.chapterNum} })">
-                🧪 Launch Sandbox ›
+                🧪 Sandbox ›
               </button>
             ` : ''}
             ${matchedVideo ? `
-              <button class="btn-card gemini-highlight" onclick="openGeminiVideoModal('${matchedVideo.id}', 0)">
-                ▶ Watch Video
+              <button class="btn-card" onclick="openGeminiVideoModal('${matchedVideo.id}', 0)">
+                ▶ Watch
               </button>
             ` : ''}
-            <button class="btn-card ai-highlight" onclick="askNotebookAboutConcept('${item.subjectId}', ${item.chapterNum}, '${item.id}')">
-              ✦ Ask NotebookLM
-            </button>
           </div>
         </div>
 
@@ -1109,11 +1114,8 @@ function renderConceptHub(category = 'ALL') {
 
         <div class="concept-hub-footer">
           <div class="concept-resource-tags">
-            <span class="res-tag">Book Sec ${escapeHtml(item.section)}</span>
-            ${hasSandbox ? '<span class="res-tag gemini">🧪 Sandbox</span>' : ''}
-            ${hasVideo ? '<span class="res-tag gemini">✦ Video</span>' : ''}
-            ${hasFormulas ? '<span class="res-tag">Formulas</span>' : ''}
             <span class="res-tag">${(item.check || []).length} Check Qs</span>
+            ${hasSandbox ? '<span class="res-tag gemini">🧪 Sandbox</span>' : ''}
           </div>
           <span class="concept-open-arrow">${mastered ? 'Review' : 'Study'} →</span>
         </div>

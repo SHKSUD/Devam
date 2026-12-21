@@ -1474,7 +1474,10 @@ function renderChapterPage() {
   const name = sub.chapters[n - 1] || `Chapter ${n}`;
   const concepts = getChapterConcepts(sub.id, n);
   const video = chapterVideo(sub.id, n);
-  const subFormulas = FORMULA_DATABASE.filter(f => f.subject === sub.id);
+  const subFormulas = FORMULA_DATABASE.filter(f =>
+    f.subject === sub.id ||
+    (sub.id === 'HINDI' && f.subject === 'SANSKRIT' && /hindi|व्याकरण|मुहावरे/i.test(`${f.title} ${f.subjectName || ''}`))
+  );
   const pdf = sub.filePattern(n);
   const readTitle = `${sub.name} — Chapter ${n}: ${name}`;
   const shortSubName = SUBJECT_SHORT_NAMES[sub.id] || sub.name;
@@ -1482,12 +1485,11 @@ function renderChapterPage() {
   // Build available tabs dynamically — never show tabs that would leak empty states
   const availableTabs = [];
   if (video) availableTabs.push({ id: 'watch', label: 'Watch' });
+  if (concepts.length > 0) availableTabs.push({ id: 'revise', label: 'Concepts & Revise' });
   availableTabs.push({ id: 'read', label: 'Read' });
-  if (subFormulas.length > 0) availableTabs.push({ id: 'formulas', label: 'Formulas' });
-  availableTabs.push({ id: 'quiz', label: 'Quiz' });
-  if (concepts.length > 0) availableTabs.push({ id: 'revise', label: 'Revise' });
+  if (subFormulas.length > 0) availableTabs.push({ id: 'formulas', label: sub.id === 'HINDI' || sub.id === 'SANSKRIT' || sub.id === 'ENGLISH' ? 'Grammar' : 'Formulas' });
 
-  let activeTab = appState.chapterTab || (video ? 'watch' : 'read');
+  let activeTab = appState.chapterTab || (video ? 'watch' : (concepts.length > 0 ? 'revise' : 'read'));
   if (!availableTabs.some(t => t.id === activeTab)) {
     activeTab = availableTabs[0].id;
   }
@@ -1529,20 +1531,26 @@ function renderChapterPage() {
       `;
     }
   } else {
+    const primaryConcept = concepts[0] || null;
+    const listenPayload = primaryConcept ? `${name}. ${primaryConcept.idea}. ${primaryConcept.explain}` : `${sub.name}, Chapter ${n}: ${name}`;
     heroStageHtml = `
-      <div class="ive-video-stage" style="padding:32px;text-align:center;">
-        <div style="color:#BEC2D7;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:10px;">
+      <div class="ive-video-stage" style="padding:28px 24px;text-align:center;">
+        <div style="color:#BEC2D7;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:8px;">
           NCERT ${escapeHtml(sub.book)} &nbsp;·&nbsp; Chapter ${n}
         </div>
-        <div style="color:#FFFFFF;font-size:24px;font-weight:700;max-width:520px;margin-bottom:24px;">
+        <div style="color:#FFFFFF;font-size:23px;font-weight:700;max-width:560px;margin:0 auto 10px;">
           ${escapeHtml(name)}
         </div>
-        <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
-          <button class="ive-btn-primary-pill" style="height:48px;min-width:176px;font-size:14px;" onclick="openReader('${escapeJs(pdf)}', '${escapeJs(readTitle)}', '${sub.code}', { preferSplit: false, subjectId: '${sub.id}', chapterNum: ${n} })">
+        ${primaryConcept ? `<p style="color:#CBD5E1;font-size:14px;line-height:1.5;max-width:560px;margin:0 auto 20px;">${escapeHtml(primaryConcept.idea)}</p>` : '<div style="height:12px;"></div>'}
+        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+          <button class="ive-btn-primary-pill" style="height:44px;min-width:160px;font-size:13.5px;" onclick="openReader('${escapeJs(pdf)}', '${escapeJs(readTitle)}', '${sub.code}', { preferSplit: false, subjectId: '${sub.id}', chapterNum: ${n} })">
             Read Chapter PDF
           </button>
           <button class="ive-btn-outline-pill" style="background:transparent;color:#FFFFFF;border-color:rgba(255,255,255,0.35);" onclick="openReader('${escapeJs(pdf)}', '${escapeJs(readTitle)}', '${sub.code}', { preferSplit: true, subjectId: '${sub.id}', chapterNum: ${n} })">
             Split-View PDF
+          </button>
+          <button class="ive-btn-outline-pill" data-idle-label="🔊 Listen" style="background:rgba(255,255,255,0.08);color:#FFFFFF;border-color:rgba(255,255,255,0.3);" onclick="speakStudyText('${escapeJs(listenPayload)}', '${sub.id}', this)">
+            🔊 Listen
           </button>
         </div>
       </div>
