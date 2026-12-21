@@ -1222,11 +1222,11 @@ function renderAnnualPaperStudio() {
     <!-- Top Studio Control Bar (Single-Row Compact + Collapsible Tools) -->
     <div class="annual-studio-toolbar">
       <div class="annual-studio-swipe-row">
+        <select class="focus-select annual-term-select" aria-label="Select Class" onchange="setActiveClass(this.value)">
+          ${CLASS_REGISTRY.filter(c => c.available).map(c => `<option value="${c.id}" ${c.id === ACTIVE_CLASS.id ? 'selected' : ''}>${escapeHtml(c.label)}</option>`).join('')}
+        </select>
         <select class="focus-select annual-term-select" aria-label="Select Term Exam" onchange="selectAnnualPaperTerm(this.value)">
-          <option value="PA1" ${annualPaperState.termMode === 'PA1' ? 'selected' : ''}>PA-1 (25M)</option>
-          <option value="MIDTERM" ${annualPaperState.termMode === 'MIDTERM' ? 'selected' : ''}>Mid-Term (60M)</option>
-          <option value="PA2" ${annualPaperState.termMode === 'PA2' ? 'selected' : ''}>PA-2 (25M)</option>
-          <option value="ANNUAL" ${annualPaperState.termMode === 'ANNUAL' ? 'selected' : ''}>Annual (60M)</option>
+          ${Object.entries(bp.termSyllabi || {}).map(([tKey, tVal]) => `<option value="${tKey}" ${annualPaperState.termMode === tKey ? 'selected' : ''}>${escapeHtml(tVal.label || tKey)}${tVal.maxMarks ? ` (${tVal.maxMarks}M)` : ''}</option>`).join('')}
         </select>
         <button class="btn-suave" onclick="selectAnnualPaperSet('${annualPaperState.setMode === 'A' ? 'B' : 'A'}')" title="Tap to switch between Set A and Set B">
           ${annualPaperState.setMode === 'RANDOM' ? `Mix #${annualPaperState.reproNumber}` : `Set ${annualPaperState.setMode} ⇄`}
