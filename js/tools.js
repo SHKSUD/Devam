@@ -1779,27 +1779,103 @@ function askNotebookAboutChapter(subjectId, n) {
 // ---------------------------------------------------------------------------
 let personalLibFormOpen = false;
 
+function extractYouTubeVideoId(rawUrl) {
+  const s = String(rawUrl || '').trim();
+  if (!s) return null;
+  const m = s.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/i);
+  return m ? m[1] : null;
+}
+
+function playYouTubeEmbedInTheatre(ytId, title = 'My YouTube Video', meta = 'Personal Chapter Library') {
+  if (!ytId) return;
+  const modal = document.getElementById('geminiVideoModal');
+  const mount = document.getElementById('theatreVideoMount');
+  const titleElem = document.getElementById('theatreVideoTitle');
+  const metaElem = document.getElementById('theatreVideoMeta');
+  if (titleElem) titleElem.innerText = title;
+  if (metaElem) metaElem.innerText = meta;
+  if (mount) {
+    mount.innerHTML = `<iframe id="theatreVideoFrame" src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(ytId)}?autoplay=1&rel=0&modestbranding=1" title="${escapeHtml(title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+  }
+  const stitchBar = document.getElementById('theatreStitchBar');
+  if (stitchBar) stitchBar.innerHTML = '';
+  if (modal) {
+    modal.hidden = false;
+    modal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+}
+
+async function handlePersonalLibDrop(event, subjectId, chapterNum) {
+  event.preventDefault();
+  const dz = event.currentTarget;
+  if (dz) dz.style.borderColor = 'var(--border-subtle)';
+  const dt = event.dataTransfer;
+  if (!dt) return;
+
+  if (dt.files && dt.files.length > 0) {
+    const file = dt.files[0];
+    await addStudentLibraryItem({
+      subjectId,
+      chapterNum,
+      kind: 'file',
+      title: file.name,
+      text: '',
+      url: '',
+      mimeType: file.type || '',
+      fileName: file.name,
+      blob: file
+    });
+    if (typeof showToast === 'function') showToast(`✓ Attached "${file.name}" to Chapter ${chapterNum}!`);
+    loadChapterPersonalLibrary(subjectId, chapterNum);
+    return;
+  }
+
+  const droppedUrl = (dt.getData('text/uri-list') || dt.getData('text/plain') || '').split(/\r?\n/)[0].trim();
+  if (/^https?:\/\//i.test(droppedUrl)) {
+    const ytId = extractYouTubeVideoId(droppedUrl);
+    await addStudentLibraryItem({
+      subjectId,
+      chapterNum,
+      kind: 'link',
+      title: ytId ? `YouTube Lesson · Ch ${chapterNum}` : `Saved Link · Ch ${chapterNum}`,
+      text: '',
+      url: droppedUrl,
+      mimeType: '',
+      fileName: '',
+      blob: null
+    });
+    if (typeof showToast === 'function') {
+      showToast(ytId ? `✓ YouTube video wired to Chapter ${chapterNum}!` : `✓ Link saved to Chapter ${chapterNum}!`);
+    }
+    loadChapterPersonalLibrary(subjectId, chapterNum);
+  }
+}
+
 async function loadChapterPersonalLibrary(subjectId, chapterNum) {
   const box = document.getElementById('chapterPersonalLibrary');
   if (!box) return;
 
-  // Render shell & form immediately without waiting on IndexedDB
+  // Render shell, drag-drop zone & form immediately without waiting on IndexedDB
   box.innerHTML = `
-    <div style="border-top:1px solid var(--border-subtle);padding-top:18px;">
+    <div style="border-top:1px solid var(--border-subtle);padding-top:18px;"
+         ondragover="event.preventDefault(); this.style.borderColor='var(--accent-primary)';"
+         ondragleave="this.style.borderColor='var(--border-subtle)';"
+         ondrop="handlePersonalLibDrop(event, '${subjectId}', ${chapterNum})">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
         <div>
           <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--accent-primary);">My Personal Library (Saved Offline)</div>
-          <div style="font-size:14px;font-weight:700;">Attach Notes, Experiment Videos, or Links to Ch ${chapterNum}</div>
+          <div style="font-size:14px;font-weight:700;">Drag a YouTube link or attach Notes / Videos to Ch ${chapterNum}</div>
         </div>
         <button class="btn-suave" onclick="personalLibFormOpen = !personalLibFormOpen; loadChapterPersonalLibrary('${subjectId}', ${chapterNum});">
-          ${personalLibFormOpen ? '✕ Cancel' : '+ Attach Note / Video'}
+          ${personalLibFormOpen ? '✕ Cancel' : '+ Attach Note / YouTube'}
         </button>
       </div>
 
       ${personalLibFormOpen ? `
         <div style="margin-top:12px;padding:14px;border:1px solid var(--border-subtle);border-radius:12px;background:var(--bg-surface);display:flex;flex-direction:column;gap:8px;">
-          <input id="libTitleInput" type="text" placeholder="Title (e.g., My Evaporation Notes or Kitchen Experiment)" style="padding:8px 10px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-app);color:var(--text-primary);font-size:13px;" />
-          <textarea id="libTextInput" rows="2" placeholder="Write quick notes or paste a video link (optional)..." style="padding:8px 10px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-app);color:var(--text-primary);font-size:13px;"></textarea>
+          <input id="libTitleInput" type="text" placeholder="Title (e.g., Hindi Ch ${chapterNum} Explanation or Notes)" style="padding:8px 10px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-app);color:var(--text-primary);font-size:13px;" />
+          <textarea id="libTextInput" rows="2" placeholder="Paste a YouTube link (youtube.com / youtu.be) or write notes..." style="padding:8px 10px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-app);color:var(--text-primary);font-size:13px;"></textarea>
           <input id="libFileInput" type="file" accept="video/*,image/*,.pdf" style="font-size:12px;color:var(--text-secondary);" />
           <div style="display:flex;gap:8px;justify-content:flex-end;">
             <button class="ive-btn-primary-pill" style="padding:8px 16px;font-size:13px;" onclick="saveChapterPersonalLibraryItem('${subjectId}', ${chapterNum})">Save to My Library</button>
@@ -1817,6 +1893,7 @@ async function loadChapterPersonalLibrary(subjectId, chapterNum) {
 
   listEl.innerHTML = items.length ? items.map(it => {
     let previewHtml = '';
+    let icon = it.kind === 'file' ? '🎬' : (it.kind === 'link' ? '🔗' : '📝');
     if (it.kind === 'file' && it.blob) {
       const url = URL.createObjectURL(it.blob);
       if ((it.mimeType || '').startsWith('video/')) {
@@ -1827,19 +1904,32 @@ async function loadChapterPersonalLibrary(subjectId, chapterNum) {
         previewHtml = `<a href="${url}" target="_blank" rel="noopener" class="btn-card" style="display:inline-block;margin-top:6px;">Open ${escapeHtml(it.fileName || 'File')} ↗</a>`;
       }
     } else if (it.kind === 'link' && it.url) {
-      previewHtml = `<a href="${escapeHtml(it.url)}" target="_blank" rel="noopener" class="link-btn-minimal" style="display:inline-block;margin-top:6px;">${escapeHtml(it.url)} ↗</a>`;
+      const ytId = extractYouTubeVideoId(it.url);
+      if (ytId) {
+        icon = '▶';
+        previewHtml = `
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;">
+            <button class="btn-suave primary" onclick="playYouTubeEmbedInTheatre('${escapeJs(ytId)}', '${escapeJs(it.title)}', '${escapeJs(subjectId)} · Ch ${chapterNum} · Personal Library')">
+              ▶ Watch in Ad-Free Theatre
+            </button>
+            <a href="${escapeHtml(it.url)}" target="_blank" rel="noopener" class="link-btn-minimal">Open on YouTube ↗</a>
+          </div>
+        `;
+      } else {
+        previewHtml = `<a href="${escapeHtml(it.url)}" target="_blank" rel="noopener" class="link-btn-minimal" style="display:inline-block;margin-top:6px;">${escapeHtml(it.url)} ↗</a>`;
+      }
     }
     return `
       <div style="padding:12px 14px;border:1px solid var(--border-subtle);border-radius:12px;background:var(--bg-surface);margin-top:10px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
-          <div style="font-weight:700;font-size:14px;">${it.kind === 'file' ? '🎬' : (it.kind === 'link' ? '🔗' : '📝')} ${escapeHtml(it.title)}</div>
+          <div style="font-weight:700;font-size:14px;">${icon} ${escapeHtml(it.title)}</div>
           <button class="btn-card" style="padding:4px 10px;font-size:11px;" onclick="removePersonalLibraryItem('${escapeJs(it.id)}', '${subjectId}', ${chapterNum})">Delete</button>
         </div>
         ${it.text ? `<div style="font-size:13px;color:var(--text-secondary);margin-top:6px;white-space:pre-wrap;">${escapeHtml(it.text)}</div>` : ''}
         ${previewHtml}
       </div>
     `;
-  }).join('') : `<div style="font-size:12.5px;color:var(--text-tertiary);margin-top:8px;">No personal notes or videos attached to Chapter ${chapterNum} yet.</div>`;
+  }).join('') : `<div style="font-size:12.5px;color:var(--text-tertiary);margin-top:8px;">Tip: Drag any YouTube link here from your browser, or click <strong>+ Attach Note / YouTube</strong>.</div>`;
 }
 
 async function saveChapterPersonalLibraryItem(subjectId, chapterNum) {
