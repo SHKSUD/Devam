@@ -1488,6 +1488,7 @@ function renderChapterPage() {
   if (concepts.length > 0) availableTabs.push({ id: 'revise', label: 'Concepts & Revise' });
   availableTabs.push({ id: 'read', label: 'Read' });
   if (subFormulas.length > 0) availableTabs.push({ id: 'formulas', label: sub.id === 'HINDI' || sub.id === 'SANSKRIT' || sub.id === 'ENGLISH' ? 'Grammar' : 'Formulas' });
+  availableTabs.push({ id: 'quiz', label: 'Quiz' });
 
   let activeTab = appState.chapterTab || (video ? 'watch' : (concepts.length > 0 ? 'revise' : 'read'));
   if (!availableTabs.some(t => t.id === activeTab)) {
