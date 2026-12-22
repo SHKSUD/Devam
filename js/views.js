@@ -344,13 +344,18 @@ function renderIveHome() {
     middleSectionHtml = `
       <div class="ive-today-section">
         <div class="deep-cockpit-head">
-          <div class="ive-today-label" style="margin:0;">OFFICIAL CLASS VI DATESHEET &amp; 1-CLICK MOCK PAPERS</div>
-          <div class="mode-seg-pill" role="group" aria-label="Select exam term">
-            ${['PA1', 'MIDTERM', 'PA2', 'ANNUAL'].map(k => {
-              const td = DATESHEETS_DATA[k];
-              if (!td) return '';
-              return `<button class="mode-seg-btn ${activeTermKey === k ? 'active' : ''}" onclick="selectExamHomeTerm('${k}')">${escapeHtml(td.shortLabel)} · ${td.maxMarks}M</button>`;
-            }).join('')}
+          <div class="ive-today-label" style="margin:0;">OFFICIAL CLASS ${escapeHtml(ACTIVE_CLASS.roman)} DATESHEET &amp; 1-CLICK MOCK PAPERS</div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div class="mode-seg-pill" role="group" aria-label="Select class">
+              ${CLASS_REGISTRY.filter(c => c.available).map(c => `<button class="mode-seg-btn ${c.id === ACTIVE_CLASS.id ? 'active' : ''}" onclick="setActiveClass('${c.id}')">Class ${escapeHtml(c.roman)}${c.id === '10' ? ' Board' : ''}</button>`).join('')}
+            </div>
+            <div class="mode-seg-pill" role="group" aria-label="Select exam term">
+              ${Object.keys(DATESHEETS_DATA).map(k => {
+                const td = DATESHEETS_DATA[k];
+                if (!td) return '';
+                return `<button class="mode-seg-btn ${activeTermKey === k ? 'active' : ''}" onclick="selectExamHomeTerm('${k}')">${escapeHtml(td.shortLabel)} · ${td.maxMarks}M</button>`;
+              }).join('')}
+            </div>
           </div>
         </div>
 
