@@ -643,11 +643,11 @@ function renderIvePractice() {
       <div class="ive-page-header">
         <div>
           <h1 class="ive-page-title">Practice</h1>
-          <p class="ive-page-sub">10-question chapter quizzes, 25–30 question term quizzes, 60-mark school exam papers, and interactive labs.</p>
+          <p class="ive-page-sub">15-question chapter quizzes, 25–30 question term quizzes, 60-mark school exam papers, and interactive labs.</p>
         </div>
       </div>
 
-      <div class="ive-today-label" style="margin-top:8px;">TERM &amp; CHAPTER QUIZZES (25–30 EXAM · 10+ REGULAR)</div>
+      <div class="ive-today-label" style="margin-top:8px;">TERM &amp; CHAPTER QUIZZES (25–30 EXAM · 15+ REGULAR)</div>
       <div class="ive-hairline-table" style="margin-bottom:40px;">
         ${['SCIENCE', 'MATH', 'SSC', 'HINDI', 'ENGLISH', 'SANSKRIT'].map((id) => {
           const s = SUBJECTS.find(x => x.id === id);

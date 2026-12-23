@@ -1768,8 +1768,8 @@ function renderChapterPage() {
           <button class="ive-btn-outline-pill" data-idle-label="🔊 Auto-Read" onclick="speakStudyText('${escapeJs(concepts.length ? [`${sub.name}, Chapter ${n}: ${name}.`, ...concepts.map((c, i) => `Concept ${i + 1}: ${c.title}. ${c.idea}. ${c.explain}`)].join(' ') : `${sub.name}, Chapter ${n}: ${name}.`)}', '${sub.id}', this)" title="Auto-read chapter concepts aloud offline">
             🔊 Auto-Read
           </button>
-          <button class="ive-btn-outline-pill" onclick="startQuiz('${sub.id}', ${n}, 3)">
-            Check understanding (3 Qs)
+          <button class="ive-btn-outline-pill" onclick="startQuiz('${sub.id}', ${n}, 5)">
+            Check understanding (5 Qs)
           </button>
         </div>
       </div>

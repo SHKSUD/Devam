@@ -318,7 +318,7 @@ function buildDynamicQuizPool(subjectId, chapterNum = null) {
   // Stratified round-robin chapter sampling for multi-chapter Term quizzes (PA1/MIDTERM/PA2/ANNUAL)
   const termChs = getTermChapters(subjectId, chapterNum);
   const isTermQuiz = Boolean(termChs && termChs.length > 0);
-  const targetCount = isTermQuiz ? Math.min(30, Math.max(25, pool.length)) : 10;
+  const targetCount = isTermQuiz ? Math.min(30, Math.max(25, pool.length)) : 15;
 
   if (termChs && termChs.length > 1 && pool.length > targetCount) {
     const byChapter = new Map();
@@ -342,7 +342,7 @@ function buildDynamicQuizPool(subjectId, chapterNum = null) {
     return picked;
   }
 
-  // Top up regular single-chapter sessions to at least 10 questions from subject pool if needed
+  // Top up regular single-chapter sessions to at least 15 questions from subject pool if needed
   if (!isTermQuiz && pool.length < targetCount) {
     const seen = new Set(pool.map(x => (x.question || '').trim().toLowerCase().slice(0, 90)));
     const extra = shuffleArr([...(QUIZ_DATA[subjectId] || [])]).filter(x => {
