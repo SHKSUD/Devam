@@ -1644,6 +1644,10 @@ function renderChapterPage() {
     `;
   } else if (activeTab === 'read') {
     const readSb = (typeof findSandboxForConcept === 'function') ? findSandboxForConcept(sub.id, n) : null;
+    const autoReadPayload = concepts.length
+      ? [`${sub.name}, Chapter ${n}: ${name}.`, ...concepts.map((c, idx) => `Concept ${idx + 1}: ${c.title}. ${c.idea}. ${c.explain}`)].join(' ')
+      : `${sub.name}, Chapter ${n}: ${name}.`;
+    const inlinePdfOpen = Boolean(appState.chapterInlinePdfOpen);
     tabPanelHtml = `
       <div class="ive-hairline-table">
         ${readSb ? `
@@ -1658,12 +1662,42 @@ function renderChapterPage() {
             <div class="ive-row-right"><span>Launch Lab</span><span class="ive-row-chevron">›</span></div>
           </button>
         ` : ''}
+        <div class="ive-hairline-row" style="cursor:default;">
+          <div class="ive-row-left">
+            <span class="ive-row-num">🔊</span>
+            <div>
+              <div class="ive-row-title">Auto-Read Chapter Summary &amp; Concepts</div>
+              <div class="ive-row-sub">${concepts.length ? `Reads all ${concepts.length} key concepts &amp; explanations aloud automatically` : 'Reads chapter title &amp; overview aloud offline'}</div>
+            </div>
+          </div>
+          <div class="ive-row-right" style="gap:8px;">
+            <button class="btn-suave primary" data-idle-label="▶ Auto-Read" onclick="speakStudyText('${escapeJs(autoReadPayload)}', '${sub.id}', this)">▶ Auto-Read</button>
+          </div>
+        </div>
+
+        <button class="ive-hairline-row" onclick="appState.chapterInlinePdfOpen = !appState.chapterInlinePdfOpen; renderChapterPage();">
+          <div class="ive-row-left">
+            <span class="ive-row-num">📖</span>
+            <div>
+              <div class="ive-row-title">${inlinePdfOpen ? 'Hide' : 'Read'} Chapter ${n} Textbook Here</div>
+              <div class="ive-row-sub">${escapeHtml(sub.book)} — ${escapeHtml(name)} (inline PDF viewer)</div>
+            </div>
+          </div>
+          <div class="ive-row-right"><span>${inlinePdfOpen ? 'Hide ▴' : 'Show Inline ▾'}</span></div>
+        </button>
+
+        ${inlinePdfOpen ? `
+          <div style="margin:12px 0 18px;border:1px solid var(--border-subtle);border-radius:14px;overflow:hidden;background:#0f172a;">
+            <iframe src="${escapeHtml(pdf)}" title="${escapeHtml(readTitle)}" style="width:100%;height:70vh;min-height:460px;border:none;display:block;"></iframe>
+          </div>
+        ` : ''}
+
         <button class="ive-hairline-row" onclick="openReader('${escapeJs(pdf)}', '${escapeJs(readTitle)}', '${sub.code}', { preferSplit: false, subjectId: '${sub.id}', chapterNum: ${n} })">
           <div class="ive-row-left">
             <span class="ive-row-num">01</span>
             <div>
               <div class="ive-row-title">Read Chapter ${n} in Fullscreen Reader</div>
-              <div class="ive-row-sub">${escapeHtml(sub.book)} — ${escapeHtml(name)}</div>
+              <div class="ive-row-sub">Edge-to-edge distraction-free textbook view</div>
             </div>
           </div>
           <div class="ive-row-right"><span>Open PDF</span><span class="ive-row-chevron">›</span></div>
@@ -1730,9 +1764,14 @@ function renderChapterPage() {
           <h1 class="ive-chapter-title">${escapeHtml(name)}</h1>
           <p class="ive-chapter-meta">${escapeHtml(subtitleMeta)}</p>
         </div>
-        <button class="ive-btn-outline-pill" onclick="startQuiz('${sub.id}', ${n}, 3)">
-          Check understanding (3 Qs)
-        </button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button class="ive-btn-outline-pill" data-idle-label="🔊 Auto-Read" onclick="speakStudyText('${escapeJs(concepts.length ? [`${sub.name}, Chapter ${n}: ${name}.`, ...concepts.map((c, i) => `Concept ${i + 1}: ${c.title}. ${c.idea}. ${c.explain}`)].join(' ') : `${sub.name}, Chapter ${n}: ${name}.`)}', '${sub.id}', this)" title="Auto-read chapter concepts aloud offline">
+            🔊 Auto-Read
+          </button>
+          <button class="ive-btn-outline-pill" onclick="startQuiz('${sub.id}', ${n}, 3)">
+            Check understanding (3 Qs)
+          </button>
+        </div>
       </div>
 
       <div class="ive-text-tabs" role="tablist" aria-label="Chapter Sections">

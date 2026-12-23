@@ -1019,6 +1019,23 @@ function renderIveMore() {
 }
 
 let deferredPWAInstallPrompt = null;
+function showPwaUpdateBanner() {
+  if (document.getElementById('devamUpdateBanner')) return;
+  const bar = document.createElement('div');
+  bar.id = 'devamUpdateBanner';
+  bar.className = 'devam-update-banner';
+  bar.setAttribute('role', 'status');
+  bar.setAttribute('aria-live', 'polite');
+  bar.innerHTML = `
+    <span>✨ <strong>New Devam Study update ready</strong> — reload to get the latest chapters &amp; fixes.</span>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button type="button" class="btn-suave primary" style="padding:5px 12px;font-size:12px;" onclick="window.location.reload()">↻ Refresh Now</button>
+      <button type="button" class="btn-suave" style="padding:4px 8px;font-size:12px;" aria-label="Dismiss update notice" onclick="this.closest('#devamUpdateBanner').remove()">✕</button>
+    </div>
+  `;
+  document.body.appendChild(bar);
+}
+
 function initPWAAndOffline() {
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
@@ -1026,7 +1043,30 @@ function initPWAAndOffline() {
     if (appState.activeTab === 'more') renderIveMore();
   });
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    let hadController = Boolean(navigator.serviceWorker.controller);
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (hadController) showPwaUpdateBanner();
+      hadController = true;
+    });
+
+    navigator.serviceWorker.register('sw.js').then((reg) => {
+      if (reg.waiting) showPwaUpdateBanner();
+      reg.addEventListener('updatefound', () => {
+        const nextWorker = reg.installing;
+        if (!nextWorker) return;
+        nextWorker.addEventListener('statechange', () => {
+          if (nextWorker.state === 'installed' && navigator.serviceWorker.controller) {
+            showPwaUpdateBanner();
+          }
+        });
+      });
+      // Check for updates automatically when Desktop app regains focus or visibility
+      const checkForUpdate = () => { try { reg.update().catch(() => {}); } catch (_) {} };
+      window.addEventListener('focus', checkForUpdate);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') checkForUpdate();
+      });
+    }).catch(() => {});
   }
 }
 

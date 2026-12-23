@@ -839,6 +839,28 @@ body.focus-zen-active .ive-main-stage {
   display: none !important;
 }
 
+/* Bottom-docked Desktop / PWA Update Refresh Notice */
+.devam-update-banner {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 9500;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  max-width: min(92vw, 560px);
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--bg-surface-elevated, #181c2c);
+  border: 1px solid var(--accent-primary, #38bdf8);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  color: var(--text-primary, #f8fafc);
+  font-size: 13px;
+}
+
 /* Accessibility & Touch Target Floor for Interactive Icon Controls */
 .music-play-btn,
 .music-dismiss-btn,
