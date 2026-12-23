@@ -37,8 +37,42 @@ if(ci<CH.length-1){fb.textContent='✓ '+c.why;ci++;setTimeout(renderChallenge,1
 try{window.parent.postMessage({type:'DEVAM_LAB_PROGRESS',event:'complete',kind:'quizzes',subjectId:'SCIENCE',labId:'sci_living_world',score:3,total:3},'*')}catch(e){}}}
 else{btn.classList.add('wrong');fb.style.color='#fbbf24';fb.textContent='Not quite — explore the lab above and try again!'}}
 
-const L={ret:'Leaf: net-like veins → Root: <b>Taproot</b> → Seed: <b>Two cotyledons</b> (dicot) — e.g. mango, pea, rose.',par:'Leaf: parallel veins → Root: <b>Fibrous</b> → Seed: <b>One cotyledon</b> (monocot) — e.g. grass, maize, wheat.'};
-const H={des:'Desert: thick waxy skin or spines (cactus), fat storage, long legs (camel) — saves water.',aqu:'Aquatic: streamlined body, fins, gills, webbed feet; hollow stems in plants to float.',mou:'Mountain: thick fur, strong legs for climbing, conical trees (pine) so snow slides off.'};
+
+const L={
+  ret:`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;margin-bottom:10px;">
+    <div style="background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.25);border-radius:10px;padding:8px;">
+      <svg viewBox="0 0 100 80" width="90" height="72"><path d="M50,8 C72,18 82,42 50,72 C18,42 28,18 50,8 Z" fill="#166534" stroke="#4ade80" stroke-width="2"/><line x1="50" y1="12" x2="50" y2="75" stroke="#86efac" stroke-width="2"/><path d="M50,26 L34,20 M50,38 L30,34 M50,50 L36,48 M50,26 L66,20 M50,38 L70,34 M50,50 L64,48" stroke="#86efac" stroke-width="1.3"/><path d="M38,22 L34,30 M62,22 L66,30 M36,36 L34,44 M64,36 L66,44" stroke="#bbf7d0" stroke-width="0.9" opacity="0.8"/></svg>
+      <div style="font-size:11.5px;font-weight:700;color:#86efac;">Reticulate (Net) Veins</div>
+    </div>
+    <div style="background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.25);border-radius:10px;padding:8px;">
+      <svg viewBox="0 0 100 80" width="90" height="72"><line x1="20" y1="18" x2="80" y2="18" stroke="#94a3b8" stroke-dasharray="3,2"/><path d="M50,18 L50,72" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/><path d="M50,30 L30,42 M50,36 L70,48 M50,48 L34,60 M50,54 L66,66" stroke="#fde68a" stroke-width="2" stroke-linecap="round"/></svg>
+      <div style="font-size:11.5px;font-weight:700;color:#fde68a;">Taproot (1 Main Root)</div>
+    </div>
+    <div style="background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.25);border-radius:10px;padding:8px;">
+      <svg viewBox="0 0 100 80" width="90" height="72"><ellipse cx="36" cy="42" rx="16" ry="22" fill="#0284c7" stroke="#7dd3fc" stroke-width="2"/><ellipse cx="64" cy="42" rx="16" ry="22" fill="#0284c7" stroke="#7dd3fc" stroke-width="2"/><text x="36" y="46" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">1</text><text x="64" y="46" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">2</text></svg>
+      <div style="font-size:11.5px;font-weight:700;color:#7dd3fc;">2 Cotyledons (Dicot)</div>
+    </div>
+  </div>Leaf: net-like veins → Root: <b>Taproot</b> → Seed: <b>Two cotyledons</b> (dicot) — e.g. mango, pea, rose.`,
+  par:`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;margin-bottom:10px;">
+    <div style="background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.25);border-radius:10px;padding:8px;">
+      <svg viewBox="0 0 100 80" width="90" height="72"><path d="M50,6 C62,22 64,52 50,74 C36,52 38,22 50,6 Z" fill="#166534" stroke="#4ade80" stroke-width="2"/><line x1="50" y1="8" x2="50" y2="74" stroke="#86efac" stroke-width="1.6"/><path d="M44,18 L42,64 M56,18 L58,64 M40,28 L39,56 M60,28 L61,56" stroke="#bbf7d0" stroke-width="1.2" fill="none"/></svg>
+      <div style="font-size:11.5px;font-weight:700;color:#86efac;">Parallel Veins</div>
+    </div>
+    <div style="background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.25);border-radius:10px;padding:8px;">
+      <svg viewBox="0 0 100 80" width="90" height="72"><line x1="20" y1="18" x2="80" y2="18" stroke="#94a3b8" stroke-dasharray="3,2"/><path d="M50,18 Q32,40 24,66 M50,18 Q40,44 36,70 M50,18 L50,72 M50,18 Q60,44 64,70 M50,18 Q68,40 76,66" stroke="#fbbf24" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      <div style="font-size:11.5px;font-weight:700;color:#fde68a;">Fibrous Roots (Tuft)</div>
+    </div>
+    <div style="background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.25);border-radius:10px;padding:8px;">
+      <svg viewBox="0 0 100 80" width="90" height="72"><ellipse cx="50" cy="42" rx="18" ry="23" fill="#0284c7" stroke="#7dd3fc" stroke-width="2"/><text x="50" y="47" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">1</text></svg>
+      <div style="font-size:11.5px;font-weight:700;color:#7dd3fc;">1 Cotyledon (Monocot)</div>
+    </div>
+  </div>Leaf: parallel veins → Root: <b>Fibrous</b> → Seed: <b>One cotyledon</b> (monocot) — e.g. grass, maize, wheat.`
+};
+const H={
+  des:`<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;"><svg viewBox="0 0 140 80" width="130" height="74" style="flex-shrink:0;background:#1c1917;border-radius:10px;"><circle cx="115" cy="18" r="10" fill="#f59e0b"/><path d="M0,65 Q70,56 140,65 L140,80 L0,80 Z" fill="#92400e"/><rect x="34" y="24" width="12" height="42" rx="6" fill="#22c55e"/><path d="M34,42 L24,42 L24,32 M46,38 L56,38 L56,28" stroke="#22c55e" stroke-width="7" stroke-linecap="round" fill="none"/><text x="72" y="44" fill="#fde68a" font-size="10" font-weight="700">Spines save water</text></svg><div style="flex:1;min-width:200px;"><b>Desert:</b> thick waxy skin or spines (cactus), fat storage in hump, long legs (camel) — saves water &amp; beats heat.</div></div>`,
+  aqu:`<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;"><svg viewBox="0 0 140 80" width="130" height="74" style="flex-shrink:0;background:#082f49;border-radius:10px;"><path d="M0,22 Q35,17 70,22 T140,22" stroke="#38bdf8" stroke-width="2" fill="none"/><ellipse cx="64" cy="48" rx="24" ry="12" fill="#38bdf8"/><polygon points="88,48 106,38 106,58" fill="#0284c7"/><circle cx="50" cy="45" r="2.5" fill="#0f172a"/><text x="20" y="72" fill="#bae6fd" font-size="10" font-weight="700">Streamlined + Fins</text></svg><div style="flex:1;min-width:200px;"><b>Aquatic:</b> streamlined body, fins, gills, webbed feet; hollow floating stems in water plants (lotus).</div></div>`,
+  mou:`<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;"><svg viewBox="0 0 140 80" width="130" height="74" style="flex-shrink:0;background:#1e293b;border-radius:10px;"><polygon points="10,75 48,18 88,75" fill="#475569"/><polygon points="36,35 48,18 60,35" fill="#f8fafc"/><polygon points="95,62 110,22 125,62" fill="#16a34a"/><rect x="108" y="62" width="4" height="12" fill="#78350f"/><text x="64" y="20" fill="#e2e8f0" font-size="9.5" font-weight="700">Conical pine</text></svg><div style="flex:1;min-width:200px;"><b>Mountain:</b> thick fur, strong hooves for climbing, and cone-shaped trees (pine) so heavy snow slides off easily.</div></div>`
+};
 function setLeaf(k){document.getElementById('leafOut').innerHTML=L[k];['ret','par'].forEach(x=>document.getElementById('b_'+x).classList.toggle('active',x===k))}
 function setHab(k){document.getElementById('habOut').innerHTML=H[k];['des','aqu','mou'].forEach(x=>document.getElementById('h_'+x).classList.toggle('active',x===k))}
 setLeaf('ret');setHab('des');

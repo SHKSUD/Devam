@@ -38,8 +38,16 @@ try{window.parent.postMessage({type:'DEVAM_LAB_PROGRESS',event:'complete',kind:'
 else{btn.classList.add('wrong');fb.style.color='#fbbf24';fb.textContent='Not quite — explore the lab above and try again!'}}
 
 const S={w:true,a:true,t:true};
-function tg(k){S[k]=!S[k];document.getElementById('c_'+k).classList.toggle('active',S[k]);const ok=S.w&&S.a&&S.t;document.getElementById('seedBox').textContent=ok?'🌱':'🌰';
-const miss=[!S.w&&'water',!S.a&&'air',!S.t&&'warmth'].filter(Boolean);document.getElementById('gOut').innerHTML=ok?'✓ <b>Germinates!</b> Radicle → root, plumule → shoot.':'✗ <b>No germination</b> — missing: '+miss.join(', ')+'.'}
+function tg(k){S[k]=!S[k];document.getElementById('c_'+k).classList.toggle('active',S[k]);const ok=S.w&&S.a&&S.t;
+document.getElementById('seedBox').innerHTML=`<svg viewBox="0 0 240 120" width="240" height="115" style="background:#020617;border-radius:12px;border:1px solid rgba(148,163,184,0.2);">
+  ${S.t?'<circle cx="205" cy="24" r="13" fill="#fbbf24"/><text x="205" y="47" text-anchor="middle" fill="#fde68a" font-size="9">Warmth ✓</text>':'<text x="198" y="26" text-anchor="middle" fill="#64748b" font-size="9">Cold ✗</text>'}
+  ${S.w?'<path d="M40,20 Q46,32 40,38 Q34,32 40,20 Z M62,28 Q68,40 62,46 Q56,40 62,28 Z" fill="#38bdf8"/><text x="48" y="58" text-anchor="middle" fill="#7dd3fc" font-size="9">Water ✓</text>':'<text x="48" y="34" text-anchor="middle" fill="#64748b" font-size="9">Dry ✗</text>'}
+  ${S.a?'<circle cx="92" cy="36" r="4" fill="none" stroke="#a7f3d0" stroke-width="1.5"/><circle cx="104" cy="26" r="3" fill="none" stroke="#a7f3d0" stroke-width="1.5"/><text x="100" y="52" text-anchor="middle" fill="#a7f3d0" font-size="9">Air (O₂) ✓</text>':'<text x="100" y="34" text-anchor="middle" fill="#64748b" font-size="9">No Air ✗</text>'}
+  <rect x="0" y="84" width="240" height="36" fill="${S.w?'#451a03':'#78350f'}"/>
+  ${ok?'<path d="M120,82 Q120,52 132,38" stroke="#4ade80" stroke-width="3.5" fill="none" stroke-linecap="round"/><ellipse cx="137" cy="35" rx="9" ry="5" fill="#22c55e"/><path d="M120,88 Q115,104 124,114 M118,98 L108,106" stroke="#fde68a" stroke-width="2.2" fill="none"/><text x="158" y="62" fill="#86efac" font-size="10" font-weight="700">Plumule → Shoot</text><text x="158" y="106" fill="#fde68a" font-size="10" font-weight="700">Radicle → Root</text>':''}
+  <ellipse cx="120" cy="84" rx="11" ry="8" fill="#d97706" stroke="#fbbf24" stroke-width="1.5"/>
+</svg>`;
+const miss=[!S.w&&'water',!S.a&&'air',!S.t&&'warmth'].filter(Boolean);document.getElementById('gOut').innerHTML=ok?'✓ <b>Germinates!</b> Radicle grows downward (root), plumule grows upward (shoot).':'✗ <b>No germination</b> — missing: '+miss.join(', ')+'.'}
 const O={dog:'Living: eats, grows, breathes, responds, reproduces.',rock:'Non-living: no growth, no need of food, no response.',seed:'Living but dormant: alive, germinates with water, air and warmth.',car:'Non-living: moves with fuel but does not grow, reproduce or respond like life.'};
 function obj(k){document.getElementById('oOut').textContent=O[k];['dog','rock','seed','car'].forEach(x=>document.getElementById('o_'+x).classList.toggle('active',x===k))}
 tg('w');tg('w');obj('dog');
