@@ -332,12 +332,23 @@ function toggleParentMode(forceState) {
 const AVATAR_SWIPE_PROFILES = [
   {
     id: 'student',
-    name: 'Devam (Student Mode)',
+    name: 'Devam (Class VI)',
     src: 'data:image/svg+xml;utf8,' + encodeURIComponent(
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">' +
       '<defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#6366f1"/></linearGradient></defs>' +
       '<circle cx="40" cy="40" r="40" fill="url(#g1)"/>' +
       '<text x="40" y="51" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="34" font-weight="800" fill="#ffffff">D</text>' +
+      '</svg>'
+    )
+  },
+  {
+    id: 'class10',
+    name: 'Class X (Board Exam Mode)',
+    src: 'data:image/svg+xml;utf8,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">' +
+      '<defs><linearGradient id="g3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#ec4899"/></linearGradient></defs>' +
+      '<circle cx="40" cy="40" r="40" fill="url(#g3)"/>' +
+      '<text x="40" y="51" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="32" font-weight="800" fill="#ffffff">X</text>' +
       '</svg>'
     )
   },
@@ -408,9 +419,27 @@ function initAvatarSwipeSwitcher() {
 
   const onProfileChange = (nextIdx, profile) => {
     announce(profile);
-    const wantParent = profile.id === 'parent';
-    if (Boolean(appState.parentMode) !== wantParent) {
-      toggleParentMode(wantParent);
+    if (profile.id === 'class10') {
+      if (ACTIVE_CLASS.id !== '10') {
+        try { localStorage.setItem('study_parent_mode', 'false'); } catch (e) {}
+        setActiveClass('10');
+        return;
+      }
+      if (appState.parentMode) toggleParentMode(false);
+      if (typeof openAnnualPaperStudio === 'function') openAnnualPaperStudio('MATH');
+      return;
+    }
+    if (profile.id === 'student') {
+      if (ACTIVE_CLASS.id !== '6') {
+        try { localStorage.setItem('study_parent_mode', 'false'); } catch (e) {}
+        setActiveClass('6');
+        return;
+      }
+      if (Boolean(appState.parentMode)) toggleParentMode(false);
+      return;
+    }
+    if (profile.id === 'parent') {
+      if (!Boolean(appState.parentMode)) toggleParentMode(true);
     }
   };
 
@@ -549,7 +578,10 @@ function initAvatarSwipeSwitcher() {
     }
   });
 
-  syncAvatarSwipeSwitcher(appState && appState.parentMode && typeof isParentModeUnlocked === 'function' && isParentModeUnlocked() ? 1 : 0);
+  const initIdx = (appState && appState.parentMode && typeof isParentModeUnlocked === 'function' && isParentModeUnlocked())
+    ? 2
+    : (ACTIVE_CLASS.id === '10' ? 1 : 0);
+  syncAvatarSwipeSwitcher(initIdx);
 }
 
 if (typeof document !== 'undefined') {
