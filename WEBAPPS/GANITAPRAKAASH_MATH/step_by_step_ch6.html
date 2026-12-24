@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Step-by-Step Solver · Ch 6 Perimeter &amp; Area</title>
+<style>
+  :root {
+    --bg: #070914;
+    --surface: #101426;
+    --elevated: #161C34;
+    --subtle: #14192E;
+    --border: rgba(148, 163, 255, 0.18);
+    --text: #EEF2FF;
+    --muted: #9AA5CE;
+    --accent: #38BDF8;
+    --violet: #A78BFA;
+    --green: #34D399;
+    --amber: #FBBF24;
+    --rose: #FB7185;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    min-height: 100vh;
+  }
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 20px 16px 40px;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .title-block h1 {
+    margin: 0;
+    font-size: 1.35rem;
+    letter-spacing: -0.01em;
+  }
+  .title-block p {
+    margin: 4px 0 0;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(167, 139, 250, 0.14);
+    border: 1px solid rgba(167, 139, 250, 0.35);
+    color: #DDD6FE;
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 12px;
+    margin-bottom: 16px;
+  }
+  .seg-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    background: var(--bg);
+    padding: 4px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    padding: 8px 12px;
+    min-height: 36px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s, color .15s;
+  }
+  .seg-btn.active {
+    background: var(--elevated);
+    color: var(--text);
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45);
+  }
+  .seg-btn.mode.active {
+    background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(167,139,250,0.24));
+    color: #fff;
+    box-shadow: 0 0 0 1px rgba(167, 139, 250, 0.55);
+  }
+  .prob-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .prob-pill {
+    min-width: 40px;
+    height: 36px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-weight: 700;
+    font-size: 0.82rem;
+    cursor: pointer;
+    padding: 0 12px;
+  }
+  .prob-pill.active {
+    border-color: var(--accent);
+    color: #fff;
+    background: rgba(56, 189, 248, 0.16);
+  }
+  .prob-pill.done {
+    border-color: rgba(52, 211, 153, 0.55);
+    color: var(--green);
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+  .q-grid {
+    display: grid;
+    grid-template-columns: 1fr 220px;
+    gap: 16px;
+    align-items: center;
+  }
+  @media (max-width: 680px) {
+    .q-grid { grid-template-columns: 1fr; }
+  }
+  .q-meta {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .tag {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--elevated);
+    color: var(--accent);
+    border: 1px solid var(--border);
+  }
+  .tag.lvl-2 { color: var(--amber); }
+  .tag.lvl-3 { color: var(--rose); }
+  .q-text {
+    font-size: 1.08rem;
+    line-height: 1.5;
+    margin: 0;
+  }
+  .shape-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 128px;
+  }
+  .progress-bar {
+    height: 6px;
+    background: var(--bg);
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 14px 0 6px;
+    border: 1px solid var(--border);
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--violet));
+    width: 0%;
+    transition: width .25s ease;
+  }
+  .steps-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .step-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: var(--elevated);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    animation: fadeIn .2s ease;
+  }
+  .step-card.final {
+    border-color: rgba(52, 211, 153, 0.5);
+    background: rgba(52, 211, 153, 0.08);
+  }
+  .step-num {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: rgba(56, 189, 248, 0.16);
+    color: var(--accent);
+    font-weight: 800;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .step-card.final .step-num {
+    background: rgba(52, 211, 153, 0.22);
+    color: var(--green);
+  }
+  .step-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+  .step-body {
+    font-size: 0.96rem;
+    line-height: 1.45;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--elevated);
+    color: var(--text);
+    padding: 10px 16px;
+    min-height: 44px;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform .08s, border-color .15s, background .15s;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn:active { transform: translateY(1px); }
+  .btn.primary {
+    background: linear-gradient(135deg, #0284C7, #7C3AED);
+    border-color: transparent;
+    color: #fff;
+  }
+  .btn.success {
+    background: rgba(52, 211, 153, 0.16);
+    border-color: rgba(52, 211, 153, 0.55);
+    color: var(--green);
+  }
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .hint-box {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: rgba(251, 191, 36, 0.1);
+    border: 1px solid rgba(251, 191, 36, 0.4);
+    color: #FDE68A;
+    font-size: 0.86rem;
+    line-height: 1.45;
+  }
+  /* Jumble Puzzle */
+  .jumble-zone-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    margin: 12px 0 8px;
+  }
+  .answer-slots {
+    min-height: 64px;
+    border: 1.5px dashed rgba(56, 189, 248, 0.35);
+    border-radius: 12px;
+    padding: 10px;
+    background: rgba(7, 9, 20, 0.55);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .empty-hint {
+    color: var(--muted);
+    font-size: 0.84rem;
+    text-align: center;
+    padding: 10px 0;
+  }
+  .tile {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    text-align: left;
+    background: var(--elevated);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    min-height: 44px;
+    color: var(--text);
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+  }
+  .tile:hover { border-color: var(--accent); }
+  .tile .tile-text {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    line-height: 1.4;
+  }
+  .tile .tile-badge {
+    flex-shrink: 0;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: rgba(148, 163, 255, 0.14);
+    color: var(--muted);
+  }
+  .tile.wrong {
+    border-color: var(--rose);
+    background: rgba(251, 113, 133, 0.12);
+  }
+  .tile.correct {
+    border-color: var(--green);
+    background: rgba(52, 211, 153, 0.12);
+  }
+  .pool {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .feedback {
+    margin-top: 12px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    line-height: 1.45;
+  }
+  .feedback.ok {
+    background: rgba(52, 211, 153, 0.12);
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    color: #A7F3D0;
+  }
+  .feedback.err {
+    background: rgba(251, 113, 133, 0.12);
+    border: 1px solid rgba(251, 113, 133, 0.45);
+    color: #FECDD3;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="title-block">
+      <h1>Step-by-Step Math Solver · Ch 6</h1>
+      <p>Perimeter &amp; Area (Squares &amp; Rectangles) — exact minimum steps, plus Jumble Puzzle mode.</p>
+    </div>
+    <span class="badge">🧩 Step-Wise Decomposition</span>
+  </header>
+
+  <div class="toolbar">
+    <div class="seg-group" role="tablist" aria-label="Difficulty level">
+      <button class="seg-btn active" data-level="1">Level 1 · Starter</button>
+      <button class="seg-btn" data-level="2">Level 2 · Builder</button>
+      <button class="seg-btn" data-level="3">Level 3 · Boss</button>
+    </div>
+    <div class="seg-group" role="tablist" aria-label="Practice mode">
+      <button class="seg-btn mode active" data-mode="guided">🪜 Guided Steps</button>
+      <button class="seg-btn mode" data-mode="jumble">🔀 Jumble Puzzle</button>
+    </div>
+  </div>
+
+  <div class="prob-nav" id="probNav" aria-label="Problem selector"></div>
+
+  <section class="card" id="questionCard"></section>
+
+  <section class="card" id="workArea"></section>
+</div>
+
+<script>
+const PROBLEMS = [
+  // LEVEL 1: STARTER (Direct)
+  {
+    id: 'l1_rect_area',
+    level: 1,
+    tag: 'Rectangle · Area',
+    question: 'A rectangle has length 8 cm and breadth 5 cm. Find its area.',
+    shape: { type: 'rect', top: '8 cm', side: '5 cm', fill: '#0284C7' },
+    hint: 'Area counts the inside squares, so the final unit MUST be cm² (not cm).',
+    steps: [
+      { label: 'Given', text: 'l = 8 cm, b = 5 cm' },
+      { label: 'Formula', text: 'Area of rectangle = l × b' },
+      { label: 'Substitute & Solve', text: 'Area = 8 × 5 = 40' },
+      { label: 'Final Answer', text: 'Area = 40 cm²' }
+    ],
+    distractors: [
+      { text: 'Perimeter = 2 × (l + b)', why: 'That formula finds the boundary (perimeter), not the area.' },
+      { text: 'Area = 40 cm', why: 'Unit trap! Area is always in square units (cm²).' }
+    ]
+  },
+  {
+    id: 'l1_sq_perim',
+    level: 1,
+    tag: 'Square · Perimeter',
+    question: 'A square tile has side 9 cm. Find its perimeter.',
+    shape: { type: 'square', top: '9 cm', side: '9 cm', fill: '#7C3AED' },
+    hint: 'A square has 4 equal sides. Perimeter is a length, so the unit is cm.',
+    steps: [
+      { label: 'Given', text: 'side (s) = 9 cm' },
+      { label: 'Formula', text: 'Perimeter of square = 4 × s' },
+      { label: 'Substitute & Solve', text: 'Perimeter = 4 × 9 = 36' },
+      { label: 'Final Answer', text: 'Perimeter = 36 cm' }
+    ],
+    distractors: [
+      { text: 'Area of square = s × s', why: 'The question asks for perimeter (boundary), not area.' }
+    ]
+  },
+  {
+    id: 'l1_rect_perim',
+    level: 1,
+    tag: 'Rectangle · Perimeter',
+    question: 'A notebook is 12 cm long and 7 cm wide. Find its perimeter.',
+    shape: { type: 'rect', top: '12 cm', side: '7 cm', fill: '#0891B2' },
+    hint: 'Add length and breadth first, THEN multiply by 2.',
+    steps: [
+      { label: 'Given', text: 'l = 12 cm, b = 7 cm' },
+      { label: 'Formula', text: 'Perimeter = 2 × (l + b)' },
+      { label: 'Substitute & Solve', text: 'Perimeter = 2 × (12 + 7) = 2 × 19 = 38' },
+      { label: 'Final Answer', text: 'Perimeter = 38 cm' }
+    ],
+    distractors: [
+      { text: 'Perimeter = 2 × 12 + 7 = 31 cm', why: 'You must double BOTH length and breadth: 2 × (l + b).' }
+    ]
+  },
+
+  // LEVEL 2: BUILDER (Reverse / Missing Side)
+  {
+    id: 'l2_sq_side',
+    level: 2,
+    tag: 'Square · Reverse',
+    question: 'A square garden has perimeter 36 m. Find the length of one side.',
+    shape: { type: 'square', top: '? m', side: 'P = 36 m', fill: '#059669' },
+    hint: 'Reverse the formula: divide perimeter by 4 to get one side.',
+    steps: [
+      { label: 'Given', text: 'Perimeter (P) = 36 m' },
+      { label: 'Formula', text: 'side = P ÷ 4' },
+      { label: 'Substitute & Solve', text: 'side = 36 ÷ 4 = 9' },
+      { label: 'Final Answer', text: 'Side of square = 9 m' }
+    ],
+    distractors: [
+      { text: 'side = 36 × 4 = 144 m', why: 'That multiplies instead of dividing by 4 equal sides.' }
+    ]
+  },
+  {
+    id: 'l2_rect_breadth',
+    level: 2,
+    tag: 'Rectangle · Missing Side',
+    question: 'The area of a rectangle is 60 cm² and its length is 10 cm. Find its breadth.',
+    shape: { type: 'rect', top: '10 cm', side: 'b = ?', fill: '#D97706' },
+    hint: 'Since Area = l × b, the missing breadth is Area ÷ length.',
+    steps: [
+      { label: 'Given', text: 'Area = 60 cm², l = 10 cm' },
+      { label: 'Formula', text: 'b = Area ÷ l' },
+      { label: 'Substitute & Solve', text: 'b = 60 ÷ 10 = 6' },
+      { label: 'Final Answer', text: 'Breadth = 6 cm' }
+    ],
+    distractors: [
+      { text: 'Breadth = 6 cm²', why: 'Unit trap! Breadth is a length, so its unit is cm (not cm²).' }
+    ]
+  },
+  {
+    id: 'l2_sq_area_from_perim',
+    level: 2,
+    tag: 'Square · 2-Formula',
+    question: 'A square handkerchief has perimeter 40 cm. Find its area.',
+    shape: { type: 'square', top: 's = ?', side: 'P = 40 cm', fill: '#9333EA' },
+    hint: 'Find the side first (P ÷ 4), then square it to get the area.',
+    steps: [
+      { label: 'Given', text: 'Perimeter (P) = 40 cm' },
+      { label: 'Find Side', text: 's = P ÷ 4 = 40 ÷ 4 = 10 cm' },
+      { label: 'Area Formula', text: 'Area = s × s = 10 × 10 = 100' },
+      { label: 'Final Answer', text: 'Area = 100 cm²' }
+    ],
+    distractors: [
+      { text: 'Area = 40 × 40 = 1600 cm²', why: 'You squared the perimeter instead of finding one side first.' }
+    ]
+  },
+
+  // LEVEL 3: BOSS (Mixed Units & Cost)
+  {
+    id: 'l3_fence_cost',
+    level: 3,
+    tag: 'Cost · Fencing',
+    question: 'A rectangular plot is 12 m long and 8 m wide. Find the cost of fencing it at ₹15 per metre.',
+    shape: { type: 'rect', top: '12 m', side: '8 m', fill: '#E11D48' },
+    hint: 'Fencing goes around the boundary → find PERIMETER first, then multiply by rate.',
+    steps: [
+      { label: 'Given', text: 'l = 12 m, b = 8 m, rate = ₹15/m' },
+      { label: 'Formula', text: 'Perimeter = 2 × (l + b)' },
+      { label: 'Find Boundary', text: 'P = 2 × (12 + 8) = 40 m' },
+      { label: 'Calculate Cost', text: 'Cost = 40 × 15 = 600' },
+      { label: 'Final Answer', text: 'Total cost = ₹600' }
+    ],
+    distractors: [
+      { text: 'Area = 12 × 8 = 96 m²', why: 'Fencing is placed around the boundary (perimeter), not the inside (area).' }
+    ]
+  },
+  {
+    id: 'l3_mixed_units',
+    level: 3,
+    tag: 'Mixed Units · Area',
+    question: 'A tabletop is 2 m long and 50 cm wide. Find its area in square metres (m²).',
+    shape: { type: 'rect', top: '2 m', side: '50 cm', fill: '#0D9488' },
+    hint: 'Never multiply m with cm directly! Convert 50 cm to 0.5 m first.',
+    steps: [
+      { label: 'Given', text: 'l = 2 m, b = 50 cm' },
+      { label: 'Convert Unit', text: 'b = 50 ÷ 100 = 0.5 m' },
+      { label: 'Formula', text: 'Area = l × b' },
+      { label: 'Substitute & Solve', text: 'Area = 2 × 0.5 = 1' },
+      { label: 'Final Answer', text: 'Area = 1 m²' }
+    ],
+    distractors: [
+      { text: 'Area = 2 × 50 = 100 m²', why: 'Unit trap! You cannot multiply metres and centimetres without converting first.' }
+    ]
+  },
+  {
+    id: 'l3_two_rounds',
+    level: 3,
+    tag: 'Multi-Step · Wire',
+    question: 'A square park has side 15 m. How much wire is needed to fence it with 2 rounds?',
+    shape: { type: 'square', top: '15 m', side: '2 rounds', fill: '#4F46E5' },
+    hint: 'Find 1 round (perimeter = 4 × side), then multiply by 2 rounds.',
+    steps: [
+      { label: 'Given', text: 'side (s) = 15 m, rounds = 2' },
+      { label: 'Formula', text: 'Perimeter = 4 × s' },
+      { label: '1 Round Length', text: 'P = 4 × 15 = 60 m' },
+      { label: '2 Rounds Wire', text: 'Total = 60 × 2 = 120' },
+      { label: 'Final Answer', text: 'Wire needed = 120 m' }
+    ],
+    distractors: [
+      { text: 'Wire needed = 60 m', why: 'That is only 1 round. Multiply by 2 for 2 rounds.' }
+    ]
+  }
+];
+
+let state = {
+  level: 1,
+  mode: 'guided', // 'guided' | 'jumble'
+  problemId: 'l1_rect_area',
+  revealed: 1,
+  showHint: false,
+  completed: {}, // { problemId: true }
+  jumblePool: [],
+  jumblePicked: [],
+  jumbleChecked: false,
+  jumbleResult: null
+};
+
+function currentProblems() {
+  return PROBLEMS.filter(p => p.level === state.level);
+}
+
+function currentProblem() {
+  return PROBLEMS.find(p => p.id === state.problemId) || currentProblems()[0];
+}
+
+function shuffle(arr) {
+  const copy = arr.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function initJumble(prob) {
+  const items = [];
+  prob.steps.forEach((s, idx) => {
+    items.push({ id: `s_${idx}`, text: s.text, correctIndex: idx, isDistractor: false });
+  });
+  (prob.distractors || []).forEach((d, idx) => {
+    items.push({ id: `d_${idx}`, text: d.text, correctIndex: -1, isDistractor: true, why: d.why });
+  });
+  state.jumblePool = shuffle(items);
+  state.jumblePicked = [];
+  state.jumbleChecked = false;
+  state.jumbleResult = null;
+}
+
+function renderShapeSVG(shape) {
+  const isSq = shape.type === 'square';
+  const w = isSq ? 96 : 140;
+  const h = isSq ? 96 : 74;
+  const x = (200 - w) / 2;
+  const y = (120 - h) / 2 + 6;
+  return `
+    <svg viewBox="0 0 200 124" width="200" height="124" aria-hidden="true">
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6"
+        fill="${shape.fill}" fill-opacity="0.18"
+        stroke="${shape.fill}" stroke-width="2.5" />
+      <text x="100" y="${y - 8}" text-anchor="middle" fill="#EEF2FF" font-size="13" font-weight="700">${shape.top}</text>
+      <text x="${x + w + 8}" y="${y + h / 2 + 4}" text-anchor="start" fill="#A5B4FC" font-size="12" font-weight="700">${shape.side}</text>
+    </svg>`;
+}
+
+function renderNav() {
+  const list = currentProblems();
+  const nav = document.getElementById('probNav');
+  nav.innerHTML = list.map((p, idx) => {
+    const active = p.id === state.problemId ? 'active' : '';
+    const done = state.completed[p.id] ? 'done' : '';
+    return `<button class="prob-pill ${active} ${done}" data-prob="${p.id}">Q${idx + 1}${state.completed[p.id] ? ' ✓' : ''}</button>`;
+  }).join('');
+  nav.querySelectorAll('.prob-pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.problemId = btn.dataset.prob;
+      state.revealed = 1;
+      state.showHint = false;
+      initJumble(currentProblem());
+      render();
+    });
+  });
+}
+
+function renderQuestion(prob) {
+  const el = document.getElementById('questionCard');
+  const lvlClass = prob.level === 2 ? 'lvl-2' : (prob.level === 3 ? 'lvl-3' : '');
+  el.innerHTML = `
+    <div class="q-grid">
+      <div>
+        <div class="q-meta">
+          <span class="tag ${lvlClass}">Level ${prob.level}</span>
+          <span class="tag">${prob.tag}</span>
+          <span class="tag">${prob.steps.length} min steps</span>
+        </div>
+        <p class="q-text">${prob.question}</p>
+      </div>
+      <div class="shape-box">${renderShapeSVG(prob.shape)}</div>
+    </div>`;
+}
+
+function renderGuided(prob) {
+  const area = document.getElementById('workArea');
+  const total = prob.steps.length;
+  const pct = Math.round((state.revealed / total) * 100);
+  const done = state.revealed >= total;
+
+  const stepsHtml = prob.steps.slice(0, state.revealed).map((s, i) => `
+    <div class="step-card ${i === total - 1 ? 'final' : ''}">
+      <div class="step-num">${i + 1}</div>
+      <div>
+        <div class="step-label">${s.label}</div>
+        <div class="step-body">${s.text}</div>
+      </div>
+    </div>`).join('');
+
+  area.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <strong style="font-size:0.95rem;">Guided Minimum Steps</strong>
+      <span style="font-size:0.82rem;color:var(--muted);">Step ${state.revealed} of ${total}</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+    <div class="steps-list">${stepsHtml}</div>
+    ${state.showHint ? `<div class="hint-box">💡 <strong>Hint:</strong> ${prob.hint}</div>` : ''}
+    <div class="actions">
+      ${!done
+        ? `<button class="btn primary" id="nextStepBtn">Next Step ›</button>`
+        : `<button class="btn success" id="tryJumbleBtn">🔀 Try Jumble Puzzle ›</button>`}
+      <button class="btn" id="hintBtn">${state.showHint ? 'Hide Hint' : '💡 Hint'}</button>
+      <button class="btn" id="resetBtn">↺ Reset</button>
+    </div>`;
+
+  const nextBtn = document.getElementById('nextStepBtn');
+  if (nextBtn) {
+    nextBtn.addEventListener('click', () => {
+      state.revealed = Math.min(total, state.revealed + 1);
+      if (state.revealed === total) state.completed[prob.id] = true;
+      render();
+    });
+  }
+  const tryJumbleBtn = document.getElementById('tryJumbleBtn');
+  if (tryJumbleBtn) {
+    tryJumbleBtn.addEventListener('click', () => {
+      state.mode = 'jumble';
+      initJumble(prob);
+      render();
+    });
+  }
+  document.getElementById('hintBtn').addEventListener('click', () => {
+    state.showHint = !state.showHint;
+    render();
+  });
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    state.revealed = 1;
+    state.showHint = false;
+    render();
+  });
+}
+
+function renderJumble(prob) {
+  const area = document.getElementById('workArea');
+  const needed = prob.steps.length;
+
+  const pickedHtml = state.jumblePicked.length === 0
+    ? `<div class="empty-hint">Tap steps below in the exact minimum order (${needed} steps needed).</div>`
+    : state.jumblePicked.map((item, idx) => {
+        let cls = '';
+        if (state.jumbleChecked) {
+          if (state.jumbleResult && state.jumbleResult.ok) cls = 'correct';
+          else if (state.jumbleResult && idx === state.jumbleResult.firstWrongIdx) cls = 'wrong';
+          else if (state.jumbleResult && idx < state.jumbleResult.firstWrongIdx) cls = 'correct';
+        }
+        return `
+          <button class="tile ${cls}" data-remove="${idx}" aria-label="Remove step ${idx + 1}">
+            <span class="tile-text"><strong>${idx + 1}.</strong> ${item.text}</span>
+            <span class="tile-badge">✕</span>
+          </button>`;
+      }).join('');
+
+  const poolHtml = state.jumblePool.map((item, idx) => `
+    <button class="tile" data-pick="${idx}" aria-label="Add step">
+      <span class="tile-text">${item.text}</span>
+      <span class="tile-badge">+ Add</span>
+    </button>`).join('');
+
+  let fbHtml = '';
+  if (state.jumbleChecked && state.jumbleResult) {
+    fbHtml = state.jumbleResult.ok
+      ? `<div class="feedback ok">✅ <strong>Perfect order!</strong> You avoided the traps and nailed all ${needed} minimum steps.</div>`
+      : `<div class="feedback err">❌ <strong>Check Step ${state.jumbleResult.firstWrongIdx + 1}:</strong> ${state.jumbleResult.message}</div>`;
+  }
+
+  area.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <strong style="font-size:0.95rem;">Jumble Steps Puzzle</strong>
+      <span style="font-size:0.82rem;color:var(--muted);">Picked ${state.jumblePicked.length} / ${needed}</span>
+    </div>
+    <div class="jumble-zone-label">Your Step Order (tap to remove)</div>
+    <div class="answer-slots">${pickedHtml}</div>
+    ${fbHtml}
+    ${state.showHint ? `<div class="hint-box">💡 <strong>Hint:</strong> ${prob.hint}</div>` : ''}
+    <div class="jumble-zone-label">Shuffled Steps + Traps (tap to add)</div>
+    <div class="pool">${poolHtml}</div>
+    <div class="actions">
+      <button class="btn primary" id="checkOrderBtn" ${state.jumblePicked.length !== needed ? 'disabled' : ''}>Check Order</button>
+      <button class="btn" id="hintBtn">${state.showHint ? 'Hide Hint' : '💡 Hint'}</button>
+      <button class="btn" id="reshuffleBtn">↻ Reshuffle</button>
+    </div>`;
+
+  area.querySelectorAll('[data-pick]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.pick);
+      const [item] = state.jumblePool.splice(idx, 1);
+      state.jumblePicked.push(item);
+      state.jumbleChecked = false;
+      state.jumbleResult = null;
+      render();
+    });
+  });
+
+  area.querySelectorAll('[data-remove]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.remove);
+      const [item] = state.jumblePicked.splice(idx, 1);
+      state.jumblePool.push(item);
+      state.jumbleChecked = false;
+      state.jumbleResult = null;
+      render();
+    });
+  });
+
+  document.getElementById('checkOrderBtn').addEventListener('click', () => {
+    state.jumbleChecked = true;
+    let firstWrongIdx = -1;
+    let message = '';
+    for (let i = 0; i < prob.steps.length; i++) {
+      const picked = state.jumblePicked[i];
+      if (!picked || picked.isDistractor) {
+        firstWrongIdx = i;
+        message = picked && picked.why ? picked.why : 'This step is a distractor (trap). Remove it and pick the right one.';
+        break;
+      }
+      if (picked.correctIndex !== i) {
+        firstWrongIdx = i;
+        message = `Expected a "${prob.steps[i].label}" step here.`;
+        break;
+      }
+    }
+    if (firstWrongIdx === -1) {
+      state.completed[prob.id] = true;
+      state.jumbleResult = { ok: true };
+    } else {
+      state.jumbleResult = { ok: false, firstWrongIdx, message };
+    }
+    render();
+  });
+
+  document.getElementById('hintBtn').addEventListener('click', () => {
+    state.showHint = !state.showHint;
+    render();
+  });
+
+  document.getElementById('reshuffleBtn').addEventListener('click', () => {
+    initJumble(prob);
+    render();
+  });
+}
+
+function render() {
+  document.querySelectorAll('[data-level]').forEach(b => {
+    b.classList.toggle('active', Number(b.dataset.level) === state.level);
+  });
+  document.querySelectorAll('[data-mode]').forEach(b => {
+    b.classList.toggle('active', b.dataset.mode === state.mode);
+  });
+  const prob = currentProblem();
+  renderNav();
+  renderQuestion(prob);
+  if (state.mode === 'guided') renderGuided(prob);
+  else renderJumble(prob);
+}
+
+document.querySelectorAll('[data-level]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    state.level = Number(btn.dataset.level);
+    const first = currentProblems()[0];
+    state.problemId = first.id;
+    state.revealed = 1;
+    state.showHint = false;
+    initJumble(first);
+    render();
+  });
+});
+
+document.querySelectorAll('[data-mode]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    state.mode = btn.dataset.mode;
+    if (state.mode === 'jumble') initJumble(currentProblem());
+    render();
+  });
+});
+
+initJumble(currentProblem());
+render();
+</script>
+</body>
+</html>

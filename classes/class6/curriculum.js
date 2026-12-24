@@ -300,6 +300,17 @@
       presets: { 'm6-perimeter': 'perimeter', 'm6-area': 'area', 'm6-triangle': 'triangle' }
     },
     {
+      id: 'math_ch6_step_solver',
+      cognitive: {"primary":"step_decomposition","secondary":"logical_deduction","mentalWorkout":"Follow the minimum steps and beat the jumbled-step traps."},
+      subjectId: 'MATH',
+      chapterNum: 6,
+      title: 'Step-by-Step Solver · Ch 6 Perimeter & Area',
+      subject: 'Mathematics',
+      path: 'WEBAPPS/GANITAPRAKAASH_MATH/step_by_step_ch6.html',
+      description: '3-level Guided Step-by-Step solver + Jumble Steps Puzzle with unit/formula traps (Ch 6).',
+      presets: {}
+    },
+    {
       id: 'math_fractions',
       cognitive: {"primary":"step_decomposition","secondary":"logical_deduction","mentalWorkout":"Align unlike denominators step-by-step using visual LCM slices."},
       subjectId: 'MATH',
