@@ -182,7 +182,8 @@
 const params = new URLSearchParams(window.location.search);
 const CH = params.get('ch') || '7';
 const DATA_MAP = {
-  '7': 'data/ch7_fractions.js'
+  '7': 'data/ch7_fractions.js',
+  '10': 'data/ch10_integers.js'
 };
 
 let PROBLEMS = [];
@@ -227,11 +228,45 @@ function drawFractionBarSVG(num, den, y, fill, labelText) {
   return `${cells}<text x="120" y="${y - 6}" text-anchor="middle" fill="#1e3a8a" font-size="13" font-weight="700">${labelText}</text>`;
 }
 
+function drawNumberLineSVG(sh, revealed, done) {
+  const min = sh.min !== undefined ? sh.min : -6;
+  const max = sh.max !== undefined ? sh.max : 6;
+  const span = Math.max(1, max - min);
+  const x0 = 20, x1 = 220, y = 104;
+  const toX = v => x0 + ((v - min) / span) * (x1 - x0);
+  const sx = toX(sh.start);
+  const ex = toX(sh.start + sh.move);
+  const mx = (sx + ex) / 2;
+  const arcColor = sh.move >= 0 ? '#15803d' : '#be123c';
+  const stepTick = span > 12 ? 2 : 1;
+  let ticks = '';
+  for (let v = min; v <= max; v += stepTick) {
+    const tx = toX(v);
+    ticks += `<line x1="${tx}" y1="${y - 5}" x2="${tx}" y2="${y + 5}" stroke="#1e3a8a" stroke-width="${v === 0 ? 2.5 : 1.4}" />`;
+    ticks += `<text x="${tx}" y="${y + 20}" text-anchor="middle" fill="${v === 0 ? '#1e3a8a' : '#475569'}" font-size="10" font-weight="${v === 0 ? '800' : '600'}">${v}</text>`;
+  }
+  const jumpArc = revealed >= 2
+    ? `<path d="M ${sx} ${y - 6} Q ${mx} ${y - 56} ${ex} ${y - 6}" fill="none" stroke="${arcColor}" stroke-width="2.6" stroke-dasharray="5 3" />
+       <text x="${mx}" y="${y - 38}" text-anchor="middle" fill="${arcColor}" font-size="12" font-weight="800">${sh.move >= 0 ? '+' + sh.move : sh.move}</text>`
+    : '';
+  const endDot = done
+    ? `<circle cx="${ex}" cy="${y}" r="6" fill="#15803d" stroke="#fff" stroke-width="1.5" />`
+    : '';
+  return `
+    <line x1="${x0 - 8}" y1="${y}" x2="${x1 + 8}" y2="${y}" stroke="#1e3a8a" stroke-width="2.4" />
+    ${ticks}
+    <circle cx="${sx}" cy="${y}" r="5" fill="#1e3a8a" />
+    ${jumpArc}
+    ${endDot}`;
+}
+
 function renderWhiteboardDiagram(prob, revealed, total) {
   const sh = prob.shape || {};
   const done = revealed >= total;
   let svgInner = '';
+  let note = done ? prob.steps[total - 1].text : (revealed === 1 ? 'Step 1: Mark start' : 'Step 2: Trace jump');
   if (sh.type === 'fraction_bar') {
+    note = done ? prob.steps[total - 1].text : (revealed === 1 ? 'Step 1: Visualise parts' : 'Step 2: Match & solve');
     const fill1 = done ? 'rgba(21,128,61,0.28)' : 'rgba(30,58,138,0.24)';
     svgInner += drawFractionBarSVG(sh.num, sh.den, 38, fill1, sh.label || `${sh.num}/${sh.den}`);
     if (sh.num2 !== undefined && sh.den2 && revealed >= 2) {
@@ -239,12 +274,14 @@ function renderWhiteboardDiagram(prob, revealed, total) {
       svgInner += drawFractionBarSVG(sh.num2, sh.den2, 114, 'rgba(124,58,237,0.22)', `${sh.num2}/${sh.den2}`);
     }
     if (done) svgInner += `<text x="215" y="165" text-anchor="end" fill="#15803d" font-size="22" font-weight="800">✓</text>`;
+  } else if (sh.type === 'number_line') {
+    svgInner = drawNumberLineSVG(sh, revealed, done);
   }
   return `
     <div class="wb-diagram-col" aria-label="Live step diagram">
       <div class="wb-diagram-title">Live Sketch · Step ${revealed}/${total}</div>
       <svg viewBox="0 0 240 175" width="230" height="168" aria-hidden="true">${svgInner}</svg>
-      <div class="wb-diagram-note">${done ? prob.steps[total - 1].text : (revealed === 1 ? 'Step 1: Visualise parts' : 'Step 2: Match & solve')}</div>
+      <div class="wb-diagram-note">${note}</div>
     </div>`;
 }
 

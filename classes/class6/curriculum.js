@@ -333,6 +333,17 @@
       presets: {}
     },
     {
+      id: 'math_ch10_step_solver',
+      cognitive: {"primary":"step_decomposition","secondary":"logical_deduction","mentalWorkout":"Trace integer jumps on a live number line and dodge double-negative traps."},
+      subjectId: 'MATH',
+      chapterNum: 10,
+      title: 'Step-by-Step Solver · Ch 10 Integers',
+      subject: 'Mathematics',
+      path: 'WEBAPPS/GANITAPRAKAASH_MATH/step_solver.html?ch=10',
+      description: '30-Q Guided Whiteboard solver + Jumble Puzzle with live number-line jumps (Ch 10).',
+      presets: {}
+    },
+    {
       id: 'math_constructions',
       cognitive: {"primary":"step_decomposition","secondary":"deep_focus","mentalWorkout":"Execute exact geometric compass constructions in strict sequence."},
       subjectId: 'MATH',
