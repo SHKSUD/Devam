@@ -198,22 +198,61 @@
     transition: width .25s ease;
   }
   .steps-list {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(240px, 0.85fr);
+    gap: 22px;
+    align-items: start;
     margin-top: 16px;
-    min-height: 360px;
-    padding: 46px 64px 74px;
+    min-height: 390px;
+    padding: 46px 56px 76px;
     border-radius: 16px;
     background: #f8fafc url('assets/whiteboard_bg.jpg') center / 100% 100% no-repeat;
     box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
     border: 1px solid rgba(255, 255, 255, 0.14);
     color: #1e3a8a;
   }
-  @media (max-width: 680px) {
+  .wb-steps-col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .wb-diagram-col {
+    border-left: 2px dashed rgba(30, 58, 138, 0.22);
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 250px;
+    font-family: "Segoe Print", "Bradley Hand", "Chalkboard SE", "Comic Sans MS", cursive, sans-serif;
+  }
+  .wb-diagram-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #475569;
+    margin-bottom: 8px;
+  }
+  .wb-diagram-note {
+    font-size: 0.92rem;
+    color: #1e3a8a;
+    margin-top: 6px;
+    text-align: center;
+    font-weight: 600;
+  }
+  @media (max-width: 780px) {
     .steps-list {
-      padding: 28px 26px 52px;
+      grid-template-columns: 1fr;
+      padding: 28px 24px 54px;
       min-height: 290px;
+    }
+    .wb-diagram-col {
+      border-left: none;
+      border-top: 2px dashed rgba(30, 58, 138, 0.22);
+      padding-left: 0;
+      padding-top: 16px;
+      min-height: 180px;
     }
   }
   .step-card {
@@ -432,8 +471,9 @@
 
   <div class="toolbar">
     <div class="seg-group" role="tablist" aria-label="Difficulty level">
-      <button class="seg-btn active" data-level="1">Level 1 · Starter (5 Qs)</button>
-      <button class="seg-btn" data-level="2">Level 2 · Challenge (5 Qs)</button>
+      <button class="seg-btn active" data-level="1">Level 1 · Starter (10 Qs)</button>
+      <button class="seg-btn" data-level="2">Level 2 · Builder (10 Qs)</button>
+      <button class="seg-btn" data-level="3">Level 3 · Boss (10 Qs)</button>
     </div>
     <div class="seg-group" role="tablist" aria-label="Practice mode">
       <button class="seg-btn mode active" data-mode="guided">🪜 Guided Steps</button>
@@ -575,7 +615,7 @@ const PROBLEMS = [
   },
   {
     id: 'l3_fence_cost',
-    level: 2,
+    level: 3,
     tag: 'Cost · Fencing',
     question: 'A rectangular plot is 12 m long and 8 m wide. Find the cost of fencing it at ₹15 per metre.',
     shape: { type: 'rect', top: '12 m', side: '8 m', fill: '#E11D48' },
@@ -593,7 +633,7 @@ const PROBLEMS = [
   },
   {
     id: 'l3_mixed_units',
-    level: 2,
+    level: 3,
     tag: 'Mixed Units · Area',
     question: 'A tabletop is 2 m long and 50 cm wide. Find its area in square metres (m²).',
     shape: { type: 'rect', top: '2 m', side: '50 cm', fill: '#0D9488' },
@@ -611,7 +651,7 @@ const PROBLEMS = [
   },
   {
     id: 'l3_two_rounds',
-    level: 2,
+    level: 3,
     tag: 'Multi-Step · Wire',
     question: 'A square park has side 15 m. How much wire is needed to fence it with 2 rounds?',
     shape: { type: 'square', top: '15 m', side: '2 rounds', fill: '#4F46E5' },
@@ -626,6 +666,314 @@ const PROBLEMS = [
     distractors: [
       { text: 'Wire needed = 60 m', why: 'That is only 1 round. Multiply by 2 for 2 rounds.' }
     ]
+  },
+  // --- EXTRA LEVEL 1 (5 more → 10 total) ---
+  {
+    id: 'l1_rect_perim_2',
+    level: 1,
+    tag: 'Rectangle · Perimeter',
+    question: 'A swimming pool is 15 m long and 10 m wide. Find its perimeter.',
+    shape: { type: 'rect', top: '15 m', side: '10 m', fill: '#0284C7' },
+    hint: 'Add length and breadth, then multiply by 2.',
+    steps: [
+      { label: 'Given', text: 'l = 15 m, b = 10 m' },
+      { label: 'Formula', text: 'Perimeter = 2 × (l + b)' },
+      { label: 'Substitute & Solve', text: 'P = 2 × (15 + 10) = 2 × 25 = 50' },
+      { label: 'Final Answer', text: 'Perimeter = 50 m' }
+    ],
+    distractors: [{ text: 'Perimeter = 150 m²', why: 'That is the area, not the perimeter.' }]
+  },
+  {
+    id: 'l1_sq_perim_2',
+    level: 1,
+    tag: 'Square · Perimeter',
+    question: 'A square photo frame has side 12 cm. Find its perimeter.',
+    shape: { type: 'square', top: '12 cm', side: '12 cm', fill: '#7C3AED' },
+    hint: 'Multiply one side by 4.',
+    steps: [
+      { label: 'Given', text: 'side (s) = 12 cm' },
+      { label: 'Formula', text: 'Perimeter = 4 × s' },
+      { label: 'Substitute & Solve', text: 'P = 4 × 12 = 48' },
+      { label: 'Final Answer', text: 'Perimeter = 48 cm' }
+    ],
+    distractors: [{ text: 'Perimeter = 144 cm²', why: 'Perimeter is 4 × s, not s × s.' }]
+  },
+  {
+    id: 'l1_rect_area_2',
+    level: 1,
+    tag: 'Rectangle · Area',
+    question: 'A classroom floor is 11 m long and 6 m wide. Find its area.',
+    shape: { type: 'rect', top: '11 m', side: '6 m', fill: '#0891B2' },
+    hint: 'Multiply length × breadth and write the unit as m².',
+    steps: [
+      { label: 'Given', text: 'l = 11 m, b = 6 m' },
+      { label: 'Formula', text: 'Area = l × b' },
+      { label: 'Substitute & Solve', text: 'Area = 11 × 6 = 66' },
+      { label: 'Final Answer', text: 'Area = 66 m²' }
+    ],
+    distractors: [{ text: 'Area = 66 m', why: 'Unit trap! Area uses square metres (m²).' }]
+  },
+  {
+    id: 'l1_sq_area_2',
+    level: 1,
+    tag: 'Square · Area',
+    question: 'A square handkerchief has side 14 cm. Find its area.',
+    shape: { type: 'square', top: '14 cm', side: '14 cm', fill: '#2563EB' },
+    hint: 'Multiply 14 by 14.',
+    steps: [
+      { label: 'Given', text: 'side (s) = 14 cm' },
+      { label: 'Formula', text: 'Area = s × s' },
+      { label: 'Substitute & Solve', text: 'Area = 14 × 14 = 196' },
+      { label: 'Final Answer', text: 'Area = 196 cm²' }
+    ],
+    distractors: [{ text: 'Area = 56 cm', why: '56 cm is the perimeter (4 × 14), not the area.' }]
+  },
+  {
+    id: 'l1_rect_area_3',
+    level: 1,
+    tag: 'Rectangle · Area',
+    question: 'A postcard is 15 cm long and 9 cm wide. Find its area.',
+    shape: { type: 'rect', top: '15 cm', side: '9 cm', fill: '#059669' },
+    hint: 'Area = length × breadth.',
+    steps: [
+      { label: 'Given', text: 'l = 15 cm, b = 9 cm' },
+      { label: 'Formula', text: 'Area = l × b' },
+      { label: 'Substitute & Solve', text: 'Area = 15 × 9 = 135' },
+      { label: 'Final Answer', text: 'Area = 135 cm²' }
+    ],
+    distractors: [{ text: 'Area = 48 cm', why: 'That is the perimeter, not the area.' }]
+  },
+  // --- EXTRA LEVEL 2 (8 more → 10 total) ---
+  {
+    id: 'l2_sq_side_2',
+    level: 2,
+    tag: 'Square · Reverse',
+    question: 'A square field has perimeter 64 m. Find the length of one side.',
+    shape: { type: 'square', top: '? m', side: 'P = 64 m', fill: '#059669' },
+    hint: 'Divide the perimeter by 4.',
+    steps: [
+      { label: 'Given', text: 'Perimeter (P) = 64 m' },
+      { label: 'Formula', text: 'side = P ÷ 4' },
+      { label: 'Substitute & Solve', text: 'side = 64 ÷ 4 = 16' },
+      { label: 'Final Answer', text: 'Side = 16 m' }
+    ],
+    distractors: [{ text: 'Side = 256 m', why: 'Divide by 4 instead of multiplying.' }]
+  },
+  {
+    id: 'l2_rect_length',
+    level: 2,
+    tag: 'Rectangle · Missing Side',
+    question: 'A rectangle has area 96 m² and breadth 8 m. Find its length.',
+    shape: { type: 'rect', top: 'l = ?', side: '8 m', fill: '#D97706' },
+    hint: 'Length = Area ÷ breadth.',
+    steps: [
+      { label: 'Given', text: 'Area = 96 m², b = 8 m' },
+      { label: 'Formula', text: 'l = Area ÷ b' },
+      { label: 'Substitute & Solve', text: 'l = 96 ÷ 8 = 12' },
+      { label: 'Final Answer', text: 'Length = 12 m' }
+    ],
+    distractors: [{ text: 'Length = 12 m²', why: 'Length is measured in m, not m².' }]
+  },
+  {
+    id: 'l2_rect_b_from_p',
+    level: 2,
+    tag: 'Rectangle · Reverse',
+    question: 'A rectangle has perimeter 40 cm and length 12 cm. Find its breadth.',
+    shape: { type: 'rect', top: '12 cm', side: 'b = ?', fill: '#9333EA' },
+    hint: 'First divide perimeter by 2 to get (l + b), then subtract length.',
+    steps: [
+      { label: 'Given', text: 'P = 40 cm, l = 12 cm' },
+      { label: 'Half Perimeter', text: 'l + b = P ÷ 2 = 40 ÷ 2 = 20 cm' },
+      { label: 'Subtract Length', text: 'b = 20 − 12 = 8' },
+      { label: 'Final Answer', text: 'Breadth = 8 cm' }
+    ],
+    distractors: [{ text: 'b = 40 − 12 = 28 cm', why: 'Remember to divide perimeter by 2 first.' }]
+  },
+  {
+    id: 'l2_rect_l_from_p',
+    level: 2,
+    tag: 'Rectangle · Reverse',
+    question: 'A garden has perimeter 50 m and breadth 10 m. Find its length.',
+    shape: { type: 'rect', top: 'l = ?', side: '10 m', fill: '#0891B2' },
+    hint: 'Use l = (P ÷ 2) − b.',
+    steps: [
+      { label: 'Given', text: 'P = 50 m, b = 10 m' },
+      { label: 'Half Perimeter', text: 'l + b = 50 ÷ 2 = 25 m' },
+      { label: 'Subtract Breadth', text: 'l = 25 − 10 = 15' },
+      { label: 'Final Answer', text: 'Length = 15 m' }
+    ],
+    distractors: [{ text: 'l = 50 − 10 = 40 m', why: 'Always halve the perimeter before subtracting breadth.' }]
+  },
+  {
+    id: 'l2_sq_area_from_p_2',
+    level: 2,
+    tag: 'Square · 2-Formula',
+    question: 'A square mat has perimeter 28 m. Find its area.',
+    shape: { type: 'square', top: 's = ?', side: 'P = 28 m', fill: '#7C3AED' },
+    hint: 'Find side = P ÷ 4 first, then Area = s × s.',
+    steps: [
+      { label: 'Given', text: 'Perimeter (P) = 28 m' },
+      { label: 'Find Side', text: 's = 28 ÷ 4 = 7 m' },
+      { label: 'Area Formula', text: 'Area = 7 × 7 = 49' },
+      { label: 'Final Answer', text: 'Area = 49 m²' }
+    ],
+    distractors: [{ text: 'Area = 28 × 28 = 784 m²', why: 'Find one side first before squaring.' }]
+  },
+  {
+    id: 'l2_sq_p_from_area',
+    level: 2,
+    tag: 'Square · 2-Formula',
+    question: 'A square tile has area 64 cm². Find its perimeter.',
+    shape: { type: 'square', top: 's = ?', side: 'A = 64 cm²', fill: '#2563EB' },
+    hint: 'Which number times itself equals 64? That is the side!',
+    steps: [
+      { label: 'Given', text: 'Area = 64 cm²' },
+      { label: 'Find Side', text: 's × s = 64 → s = 8 cm' },
+      { label: 'Perimeter Formula', text: 'P = 4 × s = 4 × 8 = 32' },
+      { label: 'Final Answer', text: 'Perimeter = 32 cm' }
+    ],
+    distractors: [{ text: 'P = 64 × 4 = 256 cm', why: 'Find the side (8 cm) first, then multiply by 4.' }]
+  },
+  {
+    id: 'l2_rect_p_from_area',
+    level: 2,
+    tag: 'Rectangle · 2-Formula',
+    question: 'A rectangle has area 48 cm² and length 8 cm. Find its perimeter.',
+    shape: { type: 'rect', top: '8 cm', side: 'b = ?', fill: '#D97706' },
+    hint: 'Find breadth = Area ÷ length, then calculate 2 × (l + b).',
+    steps: [
+      { label: 'Given', text: 'Area = 48 cm², l = 8 cm' },
+      { label: 'Find Breadth', text: 'b = 48 ÷ 8 = 6 cm' },
+      { label: 'Perimeter Formula', text: 'P = 2 × (8 + 6) = 2 × 14 = 28' },
+      { label: 'Final Answer', text: 'Perimeter = 28 cm' }
+    ],
+    distractors: [{ text: 'P = 2 × (48 + 8) = 112 cm', why: 'Use breadth (6 cm), not area (48).' }]
+  },
+  {
+    id: 'l2_rect_area_compare',
+    level: 2,
+    tag: 'Rectangle · Compare',
+    question: 'A rectangle is 10 m by 4 m. Find its area in sq. m.',
+    shape: { type: 'rect', top: '10 m', side: '4 m', fill: '#0D9488' },
+    hint: 'Area = l × b.',
+    steps: [
+      { label: 'Given', text: 'l = 10 m, b = 4 m' },
+      { label: 'Formula', text: 'Area = l × b' },
+      { label: 'Substitute & Solve', text: 'Area = 10 × 4 = 40' },
+      { label: 'Final Answer', text: 'Area = 40 m²' }
+    ],
+    distractors: [{ text: 'Area = 28 m', why: '28 m is the perimeter, not the area.' }]
+  },
+  // --- EXTRA LEVEL 3 (7 more → 10 total) ---
+  {
+    id: 'l3_tiling_cost',
+    level: 3,
+    tag: 'Cost · Tiling',
+    question: 'A room is 6 m long and 5 m wide. Find the cost of tiling it at ₹100 per m².',
+    shape: { type: 'rect', top: '6 m', side: '5 m', fill: '#E11D48' },
+    hint: 'Tiling covers the inside floor → find AREA first, then multiply by rate.',
+    steps: [
+      { label: 'Given', text: 'l = 6 m, b = 5 m, rate = ₹100/m²' },
+      { label: 'Formula', text: 'Area = l × b' },
+      { label: 'Find Area', text: 'Area = 6 × 5 = 30 m²' },
+      { label: 'Calculate Cost', text: 'Cost = 30 × 100 = 3000' },
+      { label: 'Final Answer', text: 'Total cost = ₹3000' }
+    ],
+    distractors: [{ text: 'P = 2 × (6 + 5) = 22 m', why: 'Tiling covers the floor (area), not just the border.' }]
+  },
+  {
+    id: 'l3_mixed_perim',
+    level: 3,
+    tag: 'Mixed Units · Perimeter',
+    question: 'A banner is 3 m long and 40 cm wide. Find its perimeter in cm.',
+    shape: { type: 'rect', top: '3 m', side: '40 cm', fill: '#0D9488' },
+    hint: 'Convert 3 m into 300 cm first.',
+    steps: [
+      { label: 'Given', text: 'l = 3 m, b = 40 cm' },
+      { label: 'Convert Unit', text: 'l = 3 × 100 = 300 cm' },
+      { label: 'Formula', text: 'P = 2 × (l + b)' },
+      { label: 'Substitute & Solve', text: 'P = 2 × (300 + 40) = 680' },
+      { label: 'Final Answer', text: 'Perimeter = 680 cm' }
+    ],
+    distractors: [{ text: 'P = 2 × (3 + 40) = 86 cm', why: 'Convert m to cm before adding!' }]
+  },
+  {
+    id: 'l3_paint_wall',
+    level: 3,
+    tag: 'Cost · Painting',
+    question: 'A square wall has side 4 m. Find the cost of painting it at ₹50 per m².',
+    shape: { type: 'square', top: '4 m', side: '₹50/m²', fill: '#4F46E5' },
+    hint: 'Find the area of the wall first, then multiply by ₹50.',
+    steps: [
+      { label: 'Given', text: 'side = 4 m, rate = ₹50/m²' },
+      { label: 'Formula', text: 'Area = s × s' },
+      { label: 'Find Area', text: 'Area = 4 × 4 = 16 m²' },
+      { label: 'Calculate Cost', text: 'Cost = 16 × 50 = 800' },
+      { label: 'Final Answer', text: 'Total cost = ₹800' }
+    ],
+    distractors: [{ text: 'Area = 4 × 4 = 16 m', why: 'Unit trap! Area is in m².' }]
+  },
+  {
+    id: 'l3_three_rounds',
+    level: 3,
+    tag: 'Multi-Step · Wire',
+    question: 'A rectangular farm is 20 m by 10 m. How much wire is needed for 3 rounds of fencing?',
+    shape: { type: 'rect', top: '20 m', side: '10 m', fill: '#E11D48' },
+    hint: 'Find 1 round (perimeter), then multiply by 3.',
+    steps: [
+      { label: 'Given', text: 'l = 20 m, b = 10 m, rounds = 3' },
+      { label: 'Formula', text: 'P = 2 × (l + b)' },
+      { label: '1 Round Length', text: 'P = 2 × (20 + 10) = 60 m' },
+      { label: '3 Rounds Wire', text: 'Total = 60 × 3 = 180' },
+      { label: 'Final Answer', text: 'Wire needed = 180 m' }
+    ],
+    distractors: [{ text: 'Wire needed = 60 m', why: 'That is only 1 round, not 3.' }]
+  },
+  {
+    id: 'l3_tiles_count',
+    level: 3,
+    tag: 'Multi-Step · Tiles',
+    question: 'A floor is 8 m by 6 m. How many 1 m × 1 m square tiles are needed to cover it?',
+    shape: { type: 'rect', top: '8 m', side: '6 m', fill: '#0284C7' },
+    hint: 'Divide floor area by area of 1 tile.',
+    steps: [
+      { label: 'Given', text: 'Floor = 8 m × 6 m, tile = 1 m²' },
+      { label: 'Floor Area', text: 'Area = 8 × 6 = 48 m²' },
+      { label: 'Number of Tiles', text: '48 ÷ 1 = 48' },
+      { label: 'Final Answer', text: '48 tiles needed' }
+    ],
+    distractors: [{ text: 'P = 2 × (8 + 6) = 28 tiles', why: 'Use area, not perimeter, to count tiles.' }]
+  },
+  {
+    id: 'l3_sq_fence_cost',
+    level: 3,
+    tag: 'Cost · Fencing',
+    question: 'A square lawn has side 25 m. Find the cost of fencing it at ₹20 per metre.',
+    shape: { type: 'square', top: '25 m', side: '₹20/m', fill: '#9333EA' },
+    hint: 'Fencing uses perimeter: 4 × side × rate.',
+    steps: [
+      { label: 'Given', text: 's = 25 m, rate = ₹20/m' },
+      { label: 'Formula', text: 'P = 4 × s' },
+      { label: 'Find Perimeter', text: 'P = 4 × 25 = 100 m' },
+      { label: 'Calculate Cost', text: 'Cost = 100 × 20 = 2000' },
+      { label: 'Final Answer', text: 'Total cost = ₹2000' }
+    ],
+    distractors: [{ text: 'Area = 25 × 25 = 625 m²', why: 'Fencing goes around the boundary (perimeter).' }]
+  },
+  {
+    id: 'l3_carpet_left',
+    level: 3,
+    tag: 'Multi-Step · Area',
+    question: 'A floor is 10 m by 8 m. A square carpet of side 5 m is placed on it. Find the uncovered area.',
+    shape: { type: 'rect', top: '10 m', side: '8 m', fill: '#059669' },
+    hint: 'Uncovered area = Floor area − Carpet area.',
+    steps: [
+      { label: 'Floor Area', text: '10 × 8 = 80 m²' },
+      { label: 'Carpet Area', text: '5 × 5 = 25 m²' },
+      { label: 'Subtract', text: '80 − 25 = 55' },
+      { label: 'Final Answer', text: 'Uncovered area = 55 m²' }
+    ],
+    distractors: [{ text: '80 + 25 = 105 m²', why: 'Subtract the carpet area from the floor area.' }]
   }
 ];
 
@@ -755,6 +1103,55 @@ function typeWriteElement(el, text) {
   tick();
 }
 
+function renderWhiteboardDiagram(prob, revealed, total) {
+  const isSq = prob.shape.type === 'square';
+  const w = isSq ? 116 : 156;
+  const h = isSq ? 116 : 86;
+  const x = (240 - w) / 2;
+  const y = (160 - h) / 2 + 8;
+  const isArea = /area/i.test(prob.tag) || /area/i.test(prob.question);
+  const showFill = revealed >= 3 && isArea;
+  const showBoldBorder = revealed >= 3 && !isArea;
+  const showFormula = revealed >= 2;
+  const showDone = revealed >= total;
+  const finalLabel = prob.steps[total - 1].text;
+
+  // Light inner grid lines for area problems at step 2+
+  let gridLines = '';
+  if (isArea && revealed >= 2) {
+    for (let i = 1; i < 4; i++) {
+      const gx = x + (w * i) / 4;
+      gridLines += `<line x1="${gx}" y1="${y}" x2="${gx}" y2="${y + h}" stroke="#1e3a8a" stroke-opacity="0.22" stroke-dasharray="3 3" stroke-width="1.2"/>`;
+    }
+    for (let j = 1; j < 3; j++) {
+      const gy = y + (h * j) / 3;
+      gridLines += `<line x1="${x}" y1="${gy}" x2="${x + w}" y2="${gy}" stroke="#1e3a8a" stroke-opacity="0.22" stroke-dasharray="3 3" stroke-width="1.2"/>`;
+    }
+  }
+
+  const strokeColor = showDone ? '#15803d' : '#1e3a8a';
+  const strokeWidth = showBoldBorder ? 4.5 : 2.8;
+  const fillColor = showFill ? (showDone ? 'rgba(21,128,61,0.16)' : 'rgba(30,58,138,0.13)') : 'rgba(30,58,138,0.03)';
+
+  return `
+    <div class="wb-diagram-col" aria-label="Live step diagram">
+      <div class="wb-diagram-title">Live Sketch · Step ${revealed}/${total}</div>
+      <svg viewBox="0 0 240 190" width="230" height="182" aria-hidden="true">
+        <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3"
+          fill="${fillColor}"
+          stroke="${strokeColor}"
+          stroke-width="${strokeWidth}"
+          stroke-dasharray="${revealed === 1 ? '6 4' : 'none'}" />
+        ${gridLines}
+        <text x="120" y="${y - 12}" text-anchor="middle" fill="#1e3a8a" font-size="14" font-weight="700">${prob.shape.top}</text>
+        <text x="${x + w + 8}" y="${y + h / 2 + 5}" text-anchor="start" fill="#1e3a8a" font-size="13" font-weight="700">${prob.shape.side}</text>
+        ${showFormula ? `<text x="120" y="${y + h + 24}" text-anchor="middle" fill="#475569" font-size="12" font-weight="700">${isArea ? (isSq ? 'Area = s × s' : 'Area = l × b') : (isSq ? 'P = 4 × s' : 'P = 2(l + b)')}</text>` : ''}
+        ${showDone ? `<text x="120" y="${y + h / 2 + 6}" text-anchor="middle" fill="#15803d" font-size="22" font-weight="800">✓</text>` : ''}
+      </svg>
+      <div class="wb-diagram-note">${showDone ? finalLabel : (revealed === 1 ? 'Step 1: Sketch given sides' : (revealed === 2 ? 'Step 2: Apply formula' : (isArea ? 'Step 3: Shade inside area' : 'Step 3: Trace outer boundary')))}</div>
+    </div>`;
+}
+
 function renderGuided(prob) {
   const area = document.getElementById('workArea');
   const total = prob.steps.length;
@@ -781,7 +1178,10 @@ function renderGuided(prob) {
       <span style="font-size:0.82rem;color:var(--muted);">Step ${state.revealed} of ${total}</span>
     </div>
     <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
-    <div class="steps-list">${stepsHtml}</div>
+    <div class="steps-list">
+      <div class="wb-steps-col">${stepsHtml}</div>
+      ${renderWhiteboardDiagram(prob, state.revealed, total)}
+    </div>
     ${state.showHint ? `<div class="hint-box">💡 <strong>Hint:</strong> ${prob.hint}</div>` : ''}
     <div class="actions">
       ${!done
