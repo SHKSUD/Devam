@@ -25,51 +25,47 @@
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
     min-height: 100vh;
   }
-  .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 20px 48px; }
-  header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
-  .title-block h1 { margin: 0; font-size: 1.35rem; }
-  .title-block p { margin: 4px 0 0; font-size: 0.88rem; color: var(--muted); }
-  .badge {
-    display: inline-flex; align-items: center; gap: 6px;
-    font-size: 0.75rem; font-weight: 600; padding: 4px 10px; border-radius: 999px;
-    background: rgba(167,139,250,0.14); border: 1px solid rgba(167,139,250,0.35); color: #DDD6FE;
-  }
-  .toolbar {
-    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 14px 20px 36px; }
+  .top-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; margin-bottom: 12px;
     background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-    padding: 10px 12px; margin-bottom: 16px;
+    padding: 8px 12px;
   }
+  .top-bar h1 { margin: 0; font-size: 1.08rem; letter-spacing: -0.01em; white-space: nowrap; }
+  .top-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .lvl-select {
+    background: var(--bg); color: var(--text); border: 1px solid var(--border);
+    border-radius: 10px; padding: 7px 10px; min-height: 36px;
+    font-size: 0.84rem; font-weight: 600; cursor: pointer;
+  }
+  .stepper {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 2px 4px;
+  }
+  .step-nav-btn {
+    border: none; background: transparent; color: var(--text);
+    width: 30px; height: 30px; border-radius: 8px; font-size: 1.1rem; font-weight: 700; cursor: pointer;
+  }
+  .step-nav-btn:hover:not(:disabled) { background: var(--elevated); color: var(--accent); }
+  .step-nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .stepper-label { font-size: 0.84rem; font-weight: 700; padding: 0 6px; min-width: 68px; text-align: center; color: var(--text); }
   .seg-group {
-    display: inline-flex; flex-wrap: wrap; gap: 6px;
-    background: var(--bg); padding: 4px; border-radius: 10px; border: 1px solid var(--border);
+    display: inline-flex; gap: 4px;
+    background: var(--bg); padding: 3px; border-radius: 10px; border: 1px solid var(--border);
   }
   .seg-btn {
     border: none; background: transparent; color: var(--muted);
-    padding: 8px 12px; min-height: 36px; border-radius: 8px;
+    padding: 6px 11px; min-height: 30px; border-radius: 7px;
     font-size: 0.82rem; font-weight: 600; cursor: pointer;
   }
-  .seg-btn.active { background: var(--elevated); color: var(--text); box-shadow: 0 0 0 1px rgba(56,189,248,0.45); }
   .seg-btn.mode.active {
     background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(167,139,250,0.24));
     color: #fff; box-shadow: 0 0 0 1px rgba(167,139,250,0.55);
   }
-  .prob-nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-  .prob-pill {
-    min-width: 40px; height: 36px; border-radius: 10px;
-    border: 1px solid var(--border); background: var(--surface); color: var(--muted);
-    font-weight: 700; font-size: 0.82rem; cursor: pointer; padding: 0 12px;
-  }
-  .prob-pill.active { border-color: var(--accent); color: #fff; background: rgba(56,189,248,0.16); }
-  .prob-pill.done { border-color: rgba(52,211,153,0.55); color: var(--green); }
-  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 16px; }
-  .q-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
-  .tag {
-    font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
-    padding: 3px 8px; border-radius: 6px; background: var(--elevated); color: var(--accent); border: 1px solid var(--border);
-  }
-  .tag.lvl-2 { color: var(--amber); }
-  .tag.lvl-3 { color: var(--rose); }
-  .q-text { font-size: 1.28rem; line-height: 1.55; margin: 0; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px 18px; margin-bottom: 12px; }
+  .q-meta { font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; letter-spacing: 0.02em; }
+  .q-text { font-size: 1.24rem; line-height: 1.48; margin: 0; }
   .progress-bar { height: 6px; background: var(--bg); border-radius: 999px; overflow: hidden; margin: 14px 0 6px; border: 1px solid var(--border); }
   .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--violet)); width: 0%; transition: width .25s ease; }
 
@@ -153,27 +149,25 @@
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <div class="title-block">
-      <h1 id="pageTitle">Step-by-Step Math Solver</h1>
-      <p id="pageSubtitle">Exact minimum steps on a live classroom whiteboard, plus Jumble Puzzle mode.</p>
-    </div>
-    <span class="badge">🧩 Step-Wise Decomposition</span>
-  </header>
-
-  <div class="toolbar">
-    <div class="seg-group" role="tablist" aria-label="Difficulty level">
-      <button class="seg-btn active" data-level="1">Level 1 · Starter (10 Qs)</button>
-      <button class="seg-btn" data-level="2">Level 2 · Builder (10 Qs)</button>
-      <button class="seg-btn" data-level="3">Level 3 · Boss (10 Qs)</button>
-    </div>
-    <div class="seg-group" role="tablist" aria-label="Practice mode">
-      <button class="seg-btn mode active" data-mode="guided">🪜 Guided Steps</button>
-      <button class="seg-btn mode" data-mode="jumble">🔀 Jumble Puzzle</button>
+  <div class="top-bar">
+    <h1 id="pageTitle">Step-by-Step Solver</h1>
+    <div class="top-controls">
+      <select class="lvl-select" id="levelSelect" aria-label="Difficulty level">
+        <option value="1">L1 · Starter</option>
+        <option value="2">L2 · Builder</option>
+        <option value="3">L3 · Boss</option>
+      </select>
+      <div class="stepper" aria-label="Question stepper">
+        <button class="step-nav-btn" id="prevQBtn" aria-label="Previous question">‹</button>
+        <span class="stepper-label" id="qCounter">Q 1 / 10</span>
+        <button class="step-nav-btn" id="nextQBtn" aria-label="Next question">›</button>
+      </div>
+      <div class="seg-group" role="tablist" aria-label="Practice mode">
+        <button class="seg-btn mode active" data-mode="guided">Guided</button>
+        <button class="seg-btn mode" data-mode="jumble">Jumble</button>
+      </div>
     </div>
   </div>
-
-  <div class="prob-nav" id="probNav" aria-label="Problem selector"></div>
   <section class="card" id="questionCard"></section>
   <section class="card" id="workArea"></section>
 </div>
@@ -300,26 +294,17 @@ function typeWriteElement(el, text) {
 }
 
 function renderNav() {
-  const nav = document.getElementById('probNav');
-  nav.innerHTML = currentProblems().map((p, idx) =>
-    `<button class="prob-pill ${p.id === state.problemId ? 'active' : ''} ${state.completed[p.id] ? 'done' : ''}" data-prob="${p.id}">Q${idx + 1}${state.completed[p.id] ? ' ✓' : ''}</button>`
-  ).join('');
-  nav.querySelectorAll('.prob-pill').forEach(btn => {
-    btn.addEventListener('click', () => {
-      state.problemId = btn.dataset.prob; state.revealed = 1; state.showHint = false;
-      initJumble(currentProblem()); render();
-    });
-  });
+  const list = currentProblems();
+  const idx = Math.max(0, list.findIndex(p => p.id === state.problemId));
+  const doneMark = state.completed[state.problemId] ? ' ✓' : '';
+  document.getElementById('qCounter').textContent = `Q ${idx + 1} / ${list.length}${doneMark}`;
+  document.getElementById('prevQBtn').disabled = idx <= 0;
+  document.getElementById('nextQBtn').disabled = idx >= list.length - 1;
 }
 
 function renderQuestion(prob) {
-  const lvlClass = prob.level === 2 ? 'lvl-2' : (prob.level === 3 ? 'lvl-3' : '');
   document.getElementById('questionCard').innerHTML = `
-    <div class="q-meta">
-      <span class="tag ${lvlClass}">Level ${prob.level}</span>
-      <span class="tag">${prob.tag}</span>
-      <span class="tag">${prob.steps.length} min steps</span>
-    </div>
+    <div class="q-meta">${prob.tag} · ${prob.steps.length} min steps</div>
     <p class="q-text">${prob.question}</p>`;
 }
 
@@ -432,7 +417,8 @@ function renderJumble(prob) {
 }
 
 function render() {
-  document.querySelectorAll('[data-level]').forEach(b => b.classList.toggle('active', Number(b.dataset.level) === state.level));
+  const lvlEl = document.getElementById('levelSelect');
+  if (lvlEl) lvlEl.value = String(state.level);
   document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
   const prob = currentProblem();
   if (!prob) return;
@@ -440,12 +426,28 @@ function render() {
   if (state.mode === 'guided') renderGuided(prob); else renderJumble(prob);
 }
 
-document.querySelectorAll('[data-level]').forEach(btn => btn.addEventListener('click', () => {
-  state.level = Number(btn.dataset.level);
+document.getElementById('levelSelect').addEventListener('change', (e) => {
+  state.level = Number(e.target.value);
   const first = currentProblems()[0];
   state.problemId = first.id; state.revealed = 1; state.showHint = false; lastTypedKey = '';
   initJumble(first); render();
-}));
+});
+document.getElementById('prevQBtn').addEventListener('click', () => {
+  const list = currentProblems();
+  const idx = list.findIndex(p => p.id === state.problemId);
+  if (idx > 0) {
+    state.problemId = list[idx - 1].id; state.revealed = 1; state.showHint = false; lastTypedKey = '';
+    initJumble(currentProblem()); render();
+  }
+});
+document.getElementById('nextQBtn').addEventListener('click', () => {
+  const list = currentProblems();
+  const idx = list.findIndex(p => p.id === state.problemId);
+  if (idx < list.length - 1) {
+    state.problemId = list[idx + 1].id; state.revealed = 1; state.showHint = false; lastTypedKey = '';
+    initJumble(currentProblem()); render();
+  }
+});
 document.querySelectorAll('[data-mode]').forEach(btn => btn.addEventListener('click', () => {
   state.mode = btn.dataset.mode;
   if (state.mode === 'jumble') initJumble(currentProblem());
@@ -457,8 +459,7 @@ script.src = DATA_MAP[CH] || DATA_MAP['7'];
 script.onload = () => {
   const pkg = (window.STEP_SOLVER_DATA || {})[CH] || (window.STEP_SOLVER_DATA || {})['7'];
   if (!pkg) return;
-  document.getElementById('pageTitle').textContent = pkg.title;
-  document.getElementById('pageSubtitle').textContent = pkg.subtitle;
+  document.getElementById('pageTitle').textContent = pkg.title.replace('Step-by-Step Math Solver · ', '');
   document.title = pkg.title;
   PROBLEMS = pkg.problems;
   state.problemId = currentProblems()[0].id;
