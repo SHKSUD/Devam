@@ -202,55 +202,79 @@
     flex-direction: column;
     gap: 14px;
     margin-top: 16px;
-    min-height: 280px;
+    min-height: 360px;
+    padding: 46px 64px 74px;
+    border-radius: 16px;
+    background: #f8fafc url('assets/whiteboard_bg.jpg') center / 100% 100% no-repeat;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #1e3a8a;
+  }
+  @media (max-width: 680px) {
+    .steps-list {
+      padding: 28px 26px 52px;
+      min-height: 290px;
+    }
   }
   .step-card {
     display: flex;
     align-items: flex-start;
-    gap: 16px;
-    background: var(--elevated);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 18px 20px;
+    gap: 14px;
+    background: transparent;
+    border: none;
+    border-bottom: 1.5px dashed rgba(30, 58, 138, 0.16);
+    border-radius: 0;
+    padding: 6px 4px 10px;
     animation: fadeIn .2s ease;
   }
   .step-card.final {
-    border-color: rgba(52, 211, 153, 0.5);
-    background: rgba(52, 211, 153, 0.08);
+    border-bottom: none;
+    background: rgba(21, 128, 61, 0.08);
+    border: 2px solid rgba(21, 128, 61, 0.45);
+    border-radius: 12px;
+    padding: 10px 14px;
   }
   .step-num {
     flex-shrink: 0;
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
-    background: rgba(56, 189, 248, 0.16);
-    color: var(--accent);
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: transparent;
+    border: 2px solid rgba(30, 58, 138, 0.55);
+    color: #1e3a8a;
     font-weight: 800;
-    font-size: 1.02rem;
+    font-size: 1rem;
+    font-family: "Segoe Print", "Bradley Hand", "Chalkboard SE", "Comic Sans MS", cursive, sans-serif;
     display: flex;
     align-items: center;
     justify-content: center;
   }
   .step-card.final .step-num {
-    background: rgba(52, 211, 153, 0.22);
-    color: var(--green);
+    border-color: #15803d;
+    color: #15803d;
   }
   .step-label {
-    font-size: 0.85rem;
+    font-size: 0.78rem;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--muted);
-    margin-bottom: 4px;
+    letter-spacing: 0.06em;
+    color: #475569;
+    margin-bottom: 2px;
   }
   .step-body {
-    font-size: 1.18rem;
-    line-height: 1.55;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 1.32rem;
+    line-height: 1.5;
+    font-weight: 600;
+    color: #1e3a8a;
+    font-family: "Segoe Print", "Bradley Hand", "Chalkboard SE", "Comic Sans MS", cursive, sans-serif;
+  }
+  .step-card.final .step-body {
+    color: #15803d;
+    font-weight: 700;
   }
   .step-body.typing::after {
-    content: '▌';
-    color: var(--accent);
+    content: '│';
+    color: #2563eb;
     margin-left: 2px;
     animation: chalkBlink 0.7s steps(2, start) infinite;
   }
