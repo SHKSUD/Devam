@@ -248,6 +248,18 @@
     line-height: 1.55;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
+  .step-body.typing::after {
+    content: '▌';
+    color: var(--accent);
+    margin-left: 2px;
+    animation: chalkBlink 0.7s steps(2, start) infinite;
+  }
+  @keyframes chalkBlink {
+    to { opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .step-body.typing::after { animation: none; }
+  }
   .actions {
     display: flex;
     flex-wrap: wrap;
@@ -689,20 +701,55 @@ function renderQuestion(prob) {
     </div>`;
 }
 
+let typeTimer = null;
+let lastTypedKey = '';
+
+function typeWriteElement(el, text) {
+  if (typeTimer) {
+    clearTimeout(typeTimer);
+    typeTimer = null;
+  }
+  const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (prefersReduced) {
+    el.textContent = text;
+    return;
+  }
+  el.textContent = '';
+  el.classList.add('typing');
+  let idx = 0;
+  function tick() {
+    if (idx >= text.length) {
+      el.classList.remove('typing');
+      typeTimer = null;
+      return;
+    }
+    const ch = text[idx++];
+    el.textContent += ch;
+    const delay = (ch === '=' || ch === ',' || ch === '·') ? 95 : 32;
+    typeTimer = setTimeout(tick, delay);
+  }
+  tick();
+}
+
 function renderGuided(prob) {
   const area = document.getElementById('workArea');
   const total = prob.steps.length;
   const pct = Math.round((state.revealed / total) * 100);
   const done = state.revealed >= total;
+  const currentKey = `${prob.id}:${state.revealed}`;
+  const shouldType = currentKey !== lastTypedKey;
 
-  const stepsHtml = prob.steps.slice(0, state.revealed).map((s, i) => `
+  const stepsHtml = prob.steps.slice(0, state.revealed).map((s, i) => {
+    const isLatest = i === state.revealed - 1 && shouldType;
+    return `
     <div class="step-card ${i === total - 1 ? 'final' : ''}">
       <div class="step-num">${i + 1}</div>
       <div>
         <div class="step-label">${s.label}</div>
-        <div class="step-body">${s.text}</div>
+        <div class="step-body" ${isLatest ? 'id="typingStepBody"' : ''}>${isLatest ? '' : s.text}</div>
       </div>
-    </div>`).join('');
+    </div>`;
+  }).join('');
 
   area.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -719,6 +766,12 @@ function renderGuided(prob) {
       <button class="btn" id="hintBtn">${state.showHint ? 'Hide Hint' : '💡 Hint'}</button>
       <button class="btn" id="resetBtn">↺ Reset</button>
     </div>`;
+
+  if (shouldType) {
+    lastTypedKey = currentKey;
+    const typingEl = document.getElementById('typingStepBody');
+    if (typingEl) typeWriteElement(typingEl, prob.steps[state.revealed - 1].text);
+  }
 
   const nextBtn = document.getElementById('nextStepBtn');
   if (nextBtn) {
