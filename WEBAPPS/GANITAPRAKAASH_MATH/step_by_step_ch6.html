@@ -396,9 +396,8 @@
 
   <div class="toolbar">
     <div class="seg-group" role="tablist" aria-label="Difficulty level">
-      <button class="seg-btn active" data-level="1">Level 1 · Starter</button>
-      <button class="seg-btn" data-level="2">Level 2 · Builder</button>
-      <button class="seg-btn" data-level="3">Level 3 · Boss</button>
+      <button class="seg-btn active" data-level="1">Level 1 · Starter (5 Qs)</button>
+      <button class="seg-btn" data-level="2">Level 2 · Challenge (5 Qs)</button>
     </div>
     <div class="seg-group" role="tablist" aria-label="Practice mode">
       <button class="seg-btn mode active" data-mode="guided">🪜 Guided Steps</button>
@@ -415,7 +414,24 @@
 
 <script>
 const PROBLEMS = [
-  // LEVEL 1: STARTER (Direct)
+  // LEVEL 1: STARTER (5 Questions)
+  {
+    id: 'l1_sq_perim',
+    level: 1,
+    tag: 'Square · Perimeter',
+    question: 'A square tile has side 9 cm. Find its perimeter.',
+    shape: { type: 'square', top: '9 cm', side: '9 cm', fill: '#7C3AED' },
+    hint: 'A square has 4 equal sides. Perimeter is a length, so the unit is cm.',
+    steps: [
+      { label: 'Given', text: 'side (s) = 9 cm' },
+      { label: 'Formula', text: 'Perimeter of square = 4 × s' },
+      { label: 'Substitute & Solve', text: 'Perimeter = 4 × 9 = 36' },
+      { label: 'Final Answer', text: 'Perimeter = 36 cm' }
+    ],
+    distractors: [
+      { text: 'Area of square = s × s', why: 'The question asks for perimeter (boundary), not area.' }
+    ]
+  },
   {
     id: 'l1_rect_area',
     level: 1,
@@ -435,23 +451,6 @@ const PROBLEMS = [
     ]
   },
   {
-    id: 'l1_sq_perim',
-    level: 1,
-    tag: 'Square · Perimeter',
-    question: 'A square tile has side 9 cm. Find its perimeter.',
-    shape: { type: 'square', top: '9 cm', side: '9 cm', fill: '#7C3AED' },
-    hint: 'A square has 4 equal sides. Perimeter is a length, so the unit is cm.',
-    steps: [
-      { label: 'Given', text: 'side (s) = 9 cm' },
-      { label: 'Formula', text: 'Perimeter of square = 4 × s' },
-      { label: 'Substitute & Solve', text: 'Perimeter = 4 × 9 = 36' },
-      { label: 'Final Answer', text: 'Perimeter = 36 cm' }
-    ],
-    distractors: [
-      { text: 'Area of square = s × s', why: 'The question asks for perimeter (boundary), not area.' }
-    ]
-  },
-  {
     id: 'l1_rect_perim',
     level: 1,
     tag: 'Rectangle · Perimeter',
@@ -468,11 +467,26 @@ const PROBLEMS = [
       { text: 'Perimeter = 2 × 12 + 7 = 31 cm', why: 'You must double BOTH length and breadth: 2 × (l + b).' }
     ]
   },
-
-  // LEVEL 2: BUILDER (Reverse / Missing Side)
+  {
+    id: 'l1_sq_area',
+    level: 1,
+    tag: 'Square · Area',
+    question: 'A square carrom board has side 6 m. Find its area.',
+    shape: { type: 'square', top: '6 m', side: '6 m', fill: '#2563EB' },
+    hint: 'For a square, multiply side by itself: s × s.',
+    steps: [
+      { label: 'Given', text: 'side (s) = 6 m' },
+      { label: 'Formula', text: 'Area of square = s × s' },
+      { label: 'Substitute & Solve', text: 'Area = 6 × 6 = 36' },
+      { label: 'Final Answer', text: 'Area = 36 m²' }
+    ],
+    distractors: [
+      { text: 'Perimeter = 4 × 6 = 24 m', why: 'That finds the border length, not the area inside.' }
+    ]
+  },
   {
     id: 'l2_sq_side',
-    level: 2,
+    level: 1,
     tag: 'Square · Reverse',
     question: 'A square garden has perimeter 36 m. Find the length of one side.',
     shape: { type: 'square', top: '? m', side: 'P = 36 m', fill: '#059669' },
@@ -487,6 +501,8 @@ const PROBLEMS = [
       { text: 'side = 36 × 4 = 144 m', why: 'That multiplies instead of dividing by 4 equal sides.' }
     ]
   },
+
+  // LEVEL 2: CHALLENGE (5 Questions)
   {
     id: 'l2_rect_breadth',
     level: 2,
@@ -521,11 +537,9 @@ const PROBLEMS = [
       { text: 'Area = 40 × 40 = 1600 cm²', why: 'You squared the perimeter instead of finding one side first.' }
     ]
   },
-
-  // LEVEL 3: BOSS (Mixed Units & Cost)
   {
     id: 'l3_fence_cost',
-    level: 3,
+    level: 2,
     tag: 'Cost · Fencing',
     question: 'A rectangular plot is 12 m long and 8 m wide. Find the cost of fencing it at ₹15 per metre.',
     shape: { type: 'rect', top: '12 m', side: '8 m', fill: '#E11D48' },
@@ -543,7 +557,7 @@ const PROBLEMS = [
   },
   {
     id: 'l3_mixed_units',
-    level: 3,
+    level: 2,
     tag: 'Mixed Units · Area',
     question: 'A tabletop is 2 m long and 50 cm wide. Find its area in square metres (m²).',
     shape: { type: 'rect', top: '2 m', side: '50 cm', fill: '#0D9488' },
@@ -561,7 +575,7 @@ const PROBLEMS = [
   },
   {
     id: 'l3_two_rounds',
-    level: 3,
+    level: 2,
     tag: 'Multi-Step · Wire',
     question: 'A square park has side 15 m. How much wire is needed to fence it with 2 rounds?',
     shape: { type: 'square', top: '15 m', side: '2 rounds', fill: '#4F46E5' },
@@ -582,7 +596,7 @@ const PROBLEMS = [
 let state = {
   level: 1,
   mode: 'guided', // 'guided' | 'jumble'
-  problemId: 'l1_rect_area',
+  problemId: 'l1_sq_perim',
   revealed: 1,
   showHint: false,
   completed: {}, // { problemId: true }
