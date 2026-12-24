@@ -28,9 +28,9 @@
     min-height: 100vh;
   }
   .wrap {
-    max-width: 960px;
+    max-width: 1120px;
     margin: 0 auto;
-    padding: 20px 16px 40px;
+    padding: 24px 20px 48px;
   }
   header {
     display: flex;
@@ -169,8 +169,8 @@
   .tag.lvl-2 { color: var(--amber); }
   .tag.lvl-3 { color: var(--rose); }
   .q-text {
-    font-size: 1.08rem;
-    line-height: 1.5;
+    font-size: 1.28rem;
+    line-height: 1.55;
     margin: 0;
   }
   .shape-box {
@@ -200,17 +200,18 @@
   .steps-list {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    margin-top: 12px;
+    gap: 14px;
+    margin-top: 16px;
+    min-height: 280px;
   }
   .step-card {
     display: flex;
     align-items: flex-start;
-    gap: 12px;
+    gap: 16px;
     background: var(--elevated);
     border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 12px 14px;
+    border-radius: 14px;
+    padding: 18px 20px;
     animation: fadeIn .2s ease;
   }
   .step-card.final {
@@ -219,13 +220,13 @@
   }
   .step-num {
     flex-shrink: 0;
-    width: 28px;
-    height: 28px;
-    border-radius: 8px;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
     background: rgba(56, 189, 248, 0.16);
     color: var(--accent);
     font-weight: 800;
-    font-size: 0.85rem;
+    font-size: 1.02rem;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -235,32 +236,32 @@
     color: var(--green);
   }
   .step-label {
-    font-size: 0.72rem;
+    font-size: 0.85rem;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.05em;
     color: var(--muted);
-    margin-bottom: 2px;
+    margin-bottom: 4px;
   }
   .step-body {
-    font-size: 0.96rem;
-    line-height: 1.45;
+    font-size: 1.18rem;
+    line-height: 1.55;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
   .actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 16px;
+    gap: 12px;
+    margin-top: 20px;
   }
   .btn {
     border: 1px solid var(--border);
     background: var(--elevated);
     color: var(--text);
-    padding: 10px 16px;
-    min-height: 44px;
-    border-radius: 10px;
-    font-size: 0.88rem;
+    padding: 12px 20px;
+    min-height: 48px;
+    border-radius: 12px;
+    font-size: 1rem;
     font-weight: 700;
     cursor: pointer;
     transition: transform .08s, border-color .15s, background .15s;
@@ -301,35 +302,35 @@
     margin: 12px 0 8px;
   }
   .answer-slots {
-    min-height: 64px;
+    min-height: 180px;
     border: 1.5px dashed rgba(56, 189, 248, 0.35);
-    border-radius: 12px;
-    padding: 10px;
+    border-radius: 14px;
+    padding: 16px;
     background: rgba(7, 9, 20, 0.55);
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 12px;
   }
   .empty-hint {
     color: var(--muted);
-    font-size: 0.84rem;
+    font-size: 1rem;
     text-align: center;
-    padding: 10px 0;
+    padding: 28px 0;
   }
   .tile {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 12px;
     width: 100%;
     text-align: left;
     background: var(--elevated);
     border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 10px 12px;
-    min-height: 44px;
+    border-radius: 12px;
+    padding: 14px 18px;
+    min-height: 54px;
     color: var(--text);
-    font-size: 0.9rem;
+    font-size: 1.08rem;
     cursor: pointer;
     transition: border-color .15s, background .15s;
   }
