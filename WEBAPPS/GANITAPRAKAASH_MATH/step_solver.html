@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Step-by-Step Math Solver · Devam</title>
+<style>
+  :root {
+    --bg: #070914;
+    --surface: #101426;
+    --elevated: #161C34;
+    --border: rgba(148, 163, 255, 0.18);
+    --text: #EEF2FF;
+    --muted: #9AA5CE;
+    --accent: #38BDF8;
+    --violet: #A78BFA;
+    --green: #34D399;
+    --amber: #FBBF24;
+    --rose: #FB7185;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 20px 48px; }
+  header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+  .title-block h1 { margin: 0; font-size: 1.35rem; }
+  .title-block p { margin: 4px 0 0; font-size: 0.88rem; color: var(--muted); }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 0.75rem; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+    background: rgba(167,139,250,0.14); border: 1px solid rgba(167,139,250,0.35); color: #DDD6FE;
+  }
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 10px 12px; margin-bottom: 16px;
+  }
+  .seg-group {
+    display: inline-flex; flex-wrap: wrap; gap: 6px;
+    background: var(--bg); padding: 4px; border-radius: 10px; border: 1px solid var(--border);
+  }
+  .seg-btn {
+    border: none; background: transparent; color: var(--muted);
+    padding: 8px 12px; min-height: 36px; border-radius: 8px;
+    font-size: 0.82rem; font-weight: 600; cursor: pointer;
+  }
+  .seg-btn.active { background: var(--elevated); color: var(--text); box-shadow: 0 0 0 1px rgba(56,189,248,0.45); }
+  .seg-btn.mode.active {
+    background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(167,139,250,0.24));
+    color: #fff; box-shadow: 0 0 0 1px rgba(167,139,250,0.55);
+  }
+  .prob-nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .prob-pill {
+    min-width: 40px; height: 36px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+    font-weight: 700; font-size: 0.82rem; cursor: pointer; padding: 0 12px;
+  }
+  .prob-pill.active { border-color: var(--accent); color: #fff; background: rgba(56,189,248,0.16); }
+  .prob-pill.done { border-color: rgba(52,211,153,0.55); color: var(--green); }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 16px; }
+  .q-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .tag {
+    font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+    padding: 3px 8px; border-radius: 6px; background: var(--elevated); color: var(--accent); border: 1px solid var(--border);
+  }
+  .tag.lvl-2 { color: var(--amber); }
+  .tag.lvl-3 { color: var(--rose); }
+  .q-text { font-size: 1.28rem; line-height: 1.55; margin: 0; }
+  .progress-bar { height: 6px; background: var(--bg); border-radius: 999px; overflow: hidden; margin: 14px 0 6px; border: 1px solid var(--border); }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--violet)); width: 0%; transition: width .25s ease; }
+
+  /* Whiteboard 2-column layout */
+  .steps-list {
+    display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(240px, 0.85fr);
+    gap: 22px; align-items: start; margin-top: 16px; min-height: 390px;
+    padding: 46px 56px 76px; border-radius: 16px;
+    background: #f8fafc url('assets/whiteboard_bg.jpg') center / 100% 100% no-repeat;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+    border: 1px solid rgba(255,255,255,0.14); color: #1e3a8a;
+  }
+  .wb-steps-col { display: flex; flex-direction: column; gap: 12px; }
+  .wb-diagram-col {
+    border-left: 2px dashed rgba(30,58,138,0.22); padding-left: 20px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 250px;
+    font-family: "Segoe Print", "Bradley Hand", "Chalkboard SE", "Comic Sans MS", cursive, sans-serif;
+  }
+  .wb-diagram-title { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #475569; margin-bottom: 10px; }
+  .wb-diagram-note { font-size: 0.94rem; color: #1e3a8a; margin-top: 8px; text-align: center; font-weight: 700; }
+  @media (max-width: 780px) {
+    .steps-list { grid-template-columns: 1fr; padding: 28px 24px 54px; min-height: 290px; }
+    .wb-diagram-col { border-left: none; border-top: 2px dashed rgba(30,58,138,0.22); padding-left: 0; padding-top: 16px; min-height: 180px; }
+  }
+  .step-card {
+    display: flex; align-items: flex-start; gap: 14px; background: transparent;
+    border-bottom: 1.5px dashed rgba(30,58,138,0.16); padding: 6px 4px 10px; animation: fadeIn .2s ease;
+  }
+  .step-card.final {
+    border-bottom: none; background: rgba(21,128,61,0.08);
+    border: 2px solid rgba(21,128,61,0.45); border-radius: 12px; padding: 10px 14px;
+  }
+  .step-num {
+    flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%;
+    border: 2px solid rgba(30,58,138,0.55); color: #1e3a8a; font-weight: 800; font-size: 1rem;
+    font-family: "Segoe Print", "Bradley Hand", "Chalkboard SE", "Comic Sans MS", cursive, sans-serif;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .step-card.final .step-num { border-color: #15803d; color: #15803d; }
+  .step-label { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #475569; margin-bottom: 2px; }
+  .step-body {
+    font-size: 1.32rem; line-height: 1.5; font-weight: 600; color: #1e3a8a;
+    font-family: "Segoe Print", "Bradley Hand", "Chalkboard SE", "Comic Sans MS", cursive, sans-serif;
+  }
+  .step-card.final .step-body { color: #15803d; font-weight: 700; }
+  .step-body.typing::after { content: '│'; color: #2563eb; margin-left: 2px; animation: chalkBlink 0.7s steps(2, start) infinite; }
+  @keyframes chalkBlink { to { opacity: 0; } }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+  .btn {
+    border: 1px solid var(--border); background: var(--elevated); color: var(--text);
+    padding: 12px 20px; min-height: 48px; border-radius: 12px; font-size: 1rem; font-weight: 700; cursor: pointer;
+  }
+  .btn.primary { background: linear-gradient(135deg, #0284C7, #7C3AED); border-color: transparent; color: #fff; }
+  .btn.success { background: rgba(52,211,153,0.16); border-color: rgba(52,211,153,0.55); color: var(--green); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .hint-box {
+    margin-top: 12px; padding: 10px 14px; border-radius: 10px;
+    background: rgba(251,191,36,0.1); border: 1px solid rgba(251,191,36,0.4); color: #FDE68A; font-size: 0.92rem;
+  }
+  .jumble-zone-label { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin: 12px 0 8px; }
+  .answer-slots {
+    min-height: 180px; border: 1.5px dashed rgba(56,189,248,0.35); border-radius: 14px; padding: 16px;
+    background: rgba(7,9,20,0.55); display: flex; flex-direction: column; gap: 12px;
+  }
+  .empty-hint { color: var(--muted); font-size: 1rem; text-align: center; padding: 28px 0; }
+  .tile {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; text-align: left;
+    background: var(--elevated); border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px 18px; min-height: 54px; color: var(--text); font-size: 1.08rem; cursor: pointer;
+  }
+  .tile .tile-badge { flex-shrink: 0; font-size: 0.74rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: rgba(148,163,255,0.14); color: var(--muted); }
+  .tile.wrong { border-color: var(--rose); background: rgba(251,113,133,0.12); }
+  .tile.correct { border-color: var(--green); background: rgba(52,211,153,0.12); }
+  .pool { display: flex; flex-direction: column; gap: 10px; }
+  .feedback { margin-top: 12px; padding: 11px 14px; border-radius: 10px; font-size: 0.92rem; }
+  .feedback.ok { background: rgba(52,211,153,0.12); border: 1px solid rgba(52,211,153,0.45); color: #A7F3D0; }
+  .feedback.err { background: rgba(251,113,133,0.12); border: 1px solid rgba(251,113,133,0.45); color: #FECDD3; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="title-block">
+      <h1 id="pageTitle">Step-by-Step Math Solver</h1>
+      <p id="pageSubtitle">Exact minimum steps on a live classroom whiteboard, plus Jumble Puzzle mode.</p>
+    </div>
+    <span class="badge">🧩 Step-Wise Decomposition</span>
+  </header>
+
+  <div class="toolbar">
+    <div class="seg-group" role="tablist" aria-label="Difficulty level">
+      <button class="seg-btn active" data-level="1">Level 1 · Starter (10 Qs)</button>
+      <button class="seg-btn" data-level="2">Level 2 · Builder (10 Qs)</button>
+      <button class="seg-btn" data-level="3">Level 3 · Boss (10 Qs)</button>
+    </div>
+    <div class="seg-group" role="tablist" aria-label="Practice mode">
+      <button class="seg-btn mode active" data-mode="guided">🪜 Guided Steps</button>
+      <button class="seg-btn mode" data-mode="jumble">🔀 Jumble Puzzle</button>
+    </div>
+  </div>
+
+  <div class="prob-nav" id="probNav" aria-label="Problem selector"></div>
+  <section class="card" id="questionCard"></section>
+  <section class="card" id="workArea"></section>
+</div>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+const CH = params.get('ch') || '7';
+const DATA_MAP = {
+  '7': 'data/ch7_fractions.js'
+};
+
+let PROBLEMS = [];
+let state = {
+  level: 1, mode: 'guided', problemId: null, revealed: 1,
+  showHint: false, completed: {},
+  jumblePool: [], jumblePicked: [], jumbleChecked: false, jumbleResult: null
+};
+let typeTimer = null;
+let lastTypedKey = '';
+
+function currentProblems() { return PROBLEMS.filter(p => p.level === state.level); }
+function currentProblem() { return PROBLEMS.find(p => p.id === state.problemId) || currentProblems()[0]; }
+
+function shuffle(arr) {
+  const c = arr.slice();
+  for (let i = c.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [c[i], c[j]] = [c[j], c[i]];
+  }
+  return c;
+}
+
+function initJumble(prob) {
+  const items = prob.steps.map((s, idx) => ({ id: 's_' + idx, text: s.text, correctIndex: idx, isDistractor: false }));
+  (prob.distractors || []).forEach((d, idx) => items.push({ id: 'd_' + idx, text: d.text, correctIndex: -1, isDistractor: true, why: d.why }));
+  state.jumblePool = shuffle(items);
+  state.jumblePicked = [];
+  state.jumbleChecked = false;
+  state.jumbleResult = null;
+}
+
+function drawFractionBarSVG(num, den, y, fill, labelText) {
+  const safeDen = Math.max(1, Math.min(12, den));
+  const safeNum = Math.max(0, Math.min(safeDen, num));
+  const w = 180, h = 34, x = 30;
+  let cells = '';
+  const cw = w / safeDen;
+  for (let i = 0; i < safeDen; i++) {
+    cells += `<rect x="${x + i * cw}" y="${y}" width="${cw}" height="${h}" fill="${i < safeNum ? fill : 'rgba(30,58,138,0.04)'}" stroke="#1e3a8a" stroke-width="1.8" />`;
+  }
+  return `${cells}<text x="120" y="${y - 6}" text-anchor="middle" fill="#1e3a8a" font-size="13" font-weight="700">${labelText}</text>`;
+}
+
+function renderWhiteboardDiagram(prob, revealed, total) {
+  const sh = prob.shape || {};
+  const done = revealed >= total;
+  let svgInner = '';
+  if (sh.type === 'fraction_bar') {
+    const fill1 = done ? 'rgba(21,128,61,0.28)' : 'rgba(30,58,138,0.24)';
+    svgInner += drawFractionBarSVG(sh.num, sh.den, 38, fill1, sh.label || `${sh.num}/${sh.den}`);
+    if (sh.num2 !== undefined && sh.den2 && revealed >= 2) {
+      svgInner += `<text x="120" y="96" text-anchor="middle" fill="#475569" font-size="14" font-weight="800">${sh.op || ''}</text>`;
+      svgInner += drawFractionBarSVG(sh.num2, sh.den2, 114, 'rgba(124,58,237,0.22)', `${sh.num2}/${sh.den2}`);
+    }
+    if (done) svgInner += `<text x="215" y="165" text-anchor="end" fill="#15803d" font-size="22" font-weight="800">✓</text>`;
+  }
+  return `
+    <div class="wb-diagram-col" aria-label="Live step diagram">
+      <div class="wb-diagram-title">Live Sketch · Step ${revealed}/${total}</div>
+      <svg viewBox="0 0 240 175" width="230" height="168" aria-hidden="true">${svgInner}</svg>
+      <div class="wb-diagram-note">${done ? prob.steps[total - 1].text : (revealed === 1 ? 'Step 1: Visualise parts' : 'Step 2: Match & solve')}</div>
+    </div>`;
+}
+
+function typeWriteElement(el, text) {
+  if (typeTimer) { clearTimeout(typeTimer); typeTimer = null; }
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = text; return; }
+  el.textContent = ''; el.classList.add('typing');
+  let idx = 0;
+  function tick() {
+    if (idx >= text.length) { el.classList.remove('typing'); typeTimer = null; return; }
+    const ch = text[idx++];
+    el.textContent += ch;
+    typeTimer = setTimeout(tick, (ch === '=' || ch === ',' || ch === '·') ? 95 : 32);
+  }
+  tick();
+}
+
+function renderNav() {
+  const nav = document.getElementById('probNav');
+  nav.innerHTML = currentProblems().map((p, idx) =>
+    `<button class="prob-pill ${p.id === state.problemId ? 'active' : ''} ${state.completed[p.id] ? 'done' : ''}" data-prob="${p.id}">Q${idx + 1}${state.completed[p.id] ? ' ✓' : ''}</button>`
+  ).join('');
+  nav.querySelectorAll('.prob-pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.problemId = btn.dataset.prob; state.revealed = 1; state.showHint = false;
+      initJumble(currentProblem()); render();
+    });
+  });
+}
+
+function renderQuestion(prob) {
+  const lvlClass = prob.level === 2 ? 'lvl-2' : (prob.level === 3 ? 'lvl-3' : '');
+  document.getElementById('questionCard').innerHTML = `
+    <div class="q-meta">
+      <span class="tag ${lvlClass}">Level ${prob.level}</span>
+      <span class="tag">${prob.tag}</span>
+      <span class="tag">${prob.steps.length} min steps</span>
+    </div>
+    <p class="q-text">${prob.question}</p>`;
+}
+
+function renderGuided(prob) {
+  const area = document.getElementById('workArea');
+  const total = prob.steps.length;
+  const pct = Math.round((state.revealed / total) * 100);
+  const done = state.revealed >= total;
+  const key = prob.id + ':' + state.revealed;
+  const shouldType = key !== lastTypedKey;
+
+  const stepsHtml = prob.steps.slice(0, state.revealed).map((s, i) => {
+    const isLatest = i === state.revealed - 1 && shouldType;
+    return `<div class="step-card ${i === total - 1 ? 'final' : ''}">
+      <div class="step-num">${i + 1}</div>
+      <div><div class="step-label">${s.label}</div><div class="step-body" ${isLatest ? 'id="typingStepBody"' : ''}>${isLatest ? '' : s.text}</div></div>
+    </div>`;
+  }).join('');
+
+  area.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <strong style="font-size:0.95rem;">Guided Minimum Steps</strong>
+      <span style="font-size:0.82rem;color:var(--muted);">Step ${state.revealed} of ${total}</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+    <div class="steps-list">
+      <div class="wb-steps-col">${stepsHtml}</div>
+      ${renderWhiteboardDiagram(prob, state.revealed, total)}
+    </div>
+    ${state.showHint ? `<div class="hint-box">💡 <strong>Hint:</strong> ${prob.hint}</div>` : ''}
+    <div class="actions">
+      ${!done ? `<button class="btn primary" id="nextStepBtn">Next Step ›</button>` : `<button class="btn success" id="tryJumbleBtn">🔀 Try Jumble Puzzle ›</button>`}
+      <button class="btn" id="hintBtn">${state.showHint ? 'Hide Hint' : '💡 Hint'}</button>
+      <button class="btn" id="resetBtn">↺ Reset</button>
+    </div>`;
+
+  if (shouldType) {
+    lastTypedKey = key;
+    const el = document.getElementById('typingStepBody');
+    if (el) typeWriteElement(el, prob.steps[state.revealed - 1].text);
+  }
+  const nextBtn = document.getElementById('nextStepBtn');
+  if (nextBtn) nextBtn.addEventListener('click', () => {
+    state.revealed = Math.min(total, state.revealed + 1);
+    if (state.revealed === total) state.completed[prob.id] = true;
+    render();
+  });
+  const tryBtn = document.getElementById('tryJumbleBtn');
+  if (tryBtn) tryBtn.addEventListener('click', () => { state.mode = 'jumble'; initJumble(prob); render(); });
+  document.getElementById('hintBtn').addEventListener('click', () => { state.showHint = !state.showHint; render(); });
+  document.getElementById('resetBtn').addEventListener('click', () => { state.revealed = 1; state.showHint = false; lastTypedKey = ''; render(); });
+}
+
+function renderJumble(prob) {
+  const area = document.getElementById('workArea');
+  const needed = prob.steps.length;
+  const pickedHtml = state.jumblePicked.length === 0
+    ? `<div class="empty-hint">Tap steps below in the exact minimum order (${needed} steps needed).</div>`
+    : state.jumblePicked.map((item, idx) => {
+        let cls = '';
+        if (state.jumbleChecked && state.jumbleResult) {
+          if (state.jumbleResult.ok || idx < state.jumbleResult.firstWrongIdx) cls = 'correct';
+          else if (idx === state.jumbleResult.firstWrongIdx) cls = 'wrong';
+        }
+        return `<button class="tile ${cls}" data-remove="${idx}"><span><strong>${idx + 1}.</strong> ${item.text}</span><span class="tile-badge">✕</span></button>`;
+      }).join('');
+  const poolHtml = state.jumblePool.map((item, idx) =>
+    `<button class="tile" data-pick="${idx}"><span>${item.text}</span><span class="tile-badge">+ Add</span></button>`
+  ).join('');
+  let fb = '';
+  if (state.jumbleChecked && state.jumbleResult) {
+    fb = state.jumbleResult.ok
+      ? `<div class="feedback ok">✅ <strong>Perfect order!</strong> All ${needed} minimum steps nailed.</div>`
+      : `<div class="feedback err">❌ <strong>Check Step ${state.jumbleResult.firstWrongIdx + 1}:</strong> ${state.jumbleResult.message}</div>`;
+  }
+  area.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;"><strong style="font-size:0.95rem;">Jumble Steps Puzzle</strong><span style="font-size:0.82rem;color:var(--muted);">Picked ${state.jumblePicked.length} / ${needed}</span></div>
+    <div class="jumble-zone-label">Your Step Order (tap to remove)</div>
+    <div class="answer-slots">${pickedHtml}</div>${fb}
+    ${state.showHint ? `<div class="hint-box">💡 <strong>Hint:</strong> ${prob.hint}</div>` : ''}
+    <div class="jumble-zone-label">Shuffled Steps + Traps (tap to add)</div>
+    <div class="pool">${poolHtml}</div>
+    <div class="actions">
+      <button class="btn primary" id="checkOrderBtn" ${state.jumblePicked.length !== needed ? 'disabled' : ''}>Check Order</button>
+      <button class="btn" id="hintBtn">${state.showHint ? 'Hide Hint' : '💡 Hint'}</button>
+      <button class="btn" id="reshuffleBtn">↻ Reshuffle</button>
+    </div>`;
+  area.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => {
+    state.jumblePicked.push(state.jumblePool.splice(Number(b.dataset.pick), 1)[0]);
+    state.jumbleChecked = false; state.jumbleResult = null; render();
+  }));
+  area.querySelectorAll('[data-remove]').forEach(b => b.addEventListener('click', () => {
+    state.jumblePool.push(state.jumblePicked.splice(Number(b.dataset.remove), 1)[0]);
+    state.jumbleChecked = false; state.jumbleResult = null; render();
+  }));
+  document.getElementById('checkOrderBtn').addEventListener('click', () => {
+    state.jumbleChecked = true;
+    let firstWrongIdx = -1, message = '';
+    for (let i = 0; i < prob.steps.length; i++) {
+      const picked = state.jumblePicked[i];
+      if (!picked || picked.isDistractor) { firstWrongIdx = i; message = (picked && picked.why) || 'Distractor trap — remove it.'; break; }
+      if (picked.correctIndex !== i) { firstWrongIdx = i; message = `Expected a "${prob.steps[i].label}" step here.`; break; }
+    }
+    if (firstWrongIdx === -1) { state.completed[prob.id] = true; state.jumbleResult = { ok: true }; }
+    else state.jumbleResult = { ok: false, firstWrongIdx, message };
+    render();
+  });
+  document.getElementById('hintBtn').addEventListener('click', () => { state.showHint = !state.showHint; render(); });
+  document.getElementById('reshuffleBtn').addEventListener('click', () => { initJumble(prob); render(); });
+}
+
+function render() {
+  document.querySelectorAll('[data-level]').forEach(b => b.classList.toggle('active', Number(b.dataset.level) === state.level));
+  document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
+  const prob = currentProblem();
+  if (!prob) return;
+  renderNav(); renderQuestion(prob);
+  if (state.mode === 'guided') renderGuided(prob); else renderJumble(prob);
+}
+
+document.querySelectorAll('[data-level]').forEach(btn => btn.addEventListener('click', () => {
+  state.level = Number(btn.dataset.level);
+  const first = currentProblems()[0];
+  state.problemId = first.id; state.revealed = 1; state.showHint = false; lastTypedKey = '';
+  initJumble(first); render();
+}));
+document.querySelectorAll('[data-mode]').forEach(btn => btn.addEventListener('click', () => {
+  state.mode = btn.dataset.mode;
+  if (state.mode === 'jumble') initJumble(currentProblem());
+  render();
+}));
+
+const script = document.createElement('script');
+script.src = DATA_MAP[CH] || DATA_MAP['7'];
+script.onload = () => {
+  const pkg = (window.STEP_SOLVER_DATA || {})[CH] || (window.STEP_SOLVER_DATA || {})['7'];
+  if (!pkg) return;
+  document.getElementById('pageTitle').textContent = pkg.title;
+  document.getElementById('pageSubtitle').textContent = pkg.subtitle;
+  document.title = pkg.title;
+  PROBLEMS = pkg.problems;
+  state.problemId = currentProblems()[0].id;
+  initJumble(currentProblem());
+  render();
+};
+document.body.appendChild(script);
+</script>
+</body>
+</html>

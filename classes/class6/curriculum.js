@@ -322,6 +322,17 @@
       presets: { 'm7-units': 'unit', 'm7-numberline': 'numberline', 'm7-equivalent': 'equivalent', 'm7-compare-add': 'lcm' }
     },
     {
+      id: 'math_ch7_step_solver',
+      cognitive: {"primary":"step_decomposition","secondary":"logical_deduction","mentalWorkout":"Follow minimum steps for fractions with live visual bars and beat trap steps."},
+      subjectId: 'MATH',
+      chapterNum: 7,
+      title: 'Step-by-Step Solver · Ch 7 Fractions',
+      subject: 'Mathematics',
+      path: 'WEBAPPS/GANITAPRAKAASH_MATH/step_solver.html?ch=7',
+      description: '30-Q Guided Whiteboard solver + Jumble Puzzle with live fraction bars (Ch 7).',
+      presets: {}
+    },
+    {
       id: 'math_constructions',
       cognitive: {"primary":"step_decomposition","secondary":"deep_focus","mentalWorkout":"Execute exact geometric compass constructions in strict sequence."},
       subjectId: 'MATH',
