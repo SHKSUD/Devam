@@ -33,6 +33,14 @@
     padding: 8px 12px;
   }
   .top-bar h1 { margin: 0; font-size: 1.08rem; letter-spacing: -0.01em; white-space: nowrap; }
+  .top-bar-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .back-link {
+    display: inline-flex; align-items: center; justify-content: center;
+    text-decoration: none; color: var(--muted); background: var(--bg);
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 6px 10px; min-height: 36px; font-size: 0.82rem; font-weight: 700;
+  }
+  .back-link:hover { color: var(--text); border-color: var(--accent); }
   .top-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .lvl-select {
     background: var(--bg); color: var(--text); border: 1px solid var(--border);
@@ -150,7 +158,15 @@
 <body>
 <div class="wrap">
   <div class="top-bar">
-    <h1 id="pageTitle">Step-by-Step Solver</h1>
+    <div class="top-bar-left">
+      <a class="back-link" href="../../index.html" aria-label="Back to Devam">← Devam</a>
+      <select class="lvl-select" id="chapterSelect" aria-label="Select chapter">
+        <option value="6">Ch 6 · Perimeter &amp; Area</option>
+        <option value="7">Ch 7 · Fractions</option>
+        <option value="10">Ch 10 · Integers</option>
+      </select>
+      <h1 id="pageTitle" style="display:none;">Step-by-Step Solver</h1>
+    </div>
     <div class="top-controls">
       <select class="lvl-select" id="levelSelect" aria-label="Difficulty level">
         <option value="1">L1 · Starter</option>
@@ -336,7 +352,7 @@ function renderGuided(prob) {
     </div>
     ${state.showHint ? `<div class="hint-box">💡 <strong>Hint:</strong> ${prob.hint}</div>` : ''}
     <div class="actions">
-      ${!done ? `<button class="btn primary" id="nextStepBtn">Next Step ›</button>` : `<button class="btn success" id="tryJumbleBtn">🔀 Try Jumble Puzzle ›</button>`}
+      ${!done ? `<button class="btn primary" id="nextStepBtn">Next Step ›</button>` : `<button class="btn success" id="tryJumbleBtn">🔀 Try Jumble Puzzle</button><button class="btn primary" id="bottomNextQBtn">Next Q ›</button>`}
       <button class="btn" id="hintBtn">${state.showHint ? 'Hide Hint' : '💡 Hint'}</button>
       <button class="btn" id="resetBtn">↺ Reset</button>
     </div>`;
@@ -354,6 +370,18 @@ function renderGuided(prob) {
   });
   const tryBtn = document.getElementById('tryJumbleBtn');
   if (tryBtn) tryBtn.addEventListener('click', () => { state.mode = 'jumble'; initJumble(prob); render(); });
+  const bottomNext = document.getElementById('bottomNextQBtn');
+  if (bottomNext) {
+    const list = currentProblems();
+    const curIdx = list.findIndex(p => p.id === state.problemId);
+    bottomNext.disabled = curIdx >= list.length - 1;
+    bottomNext.addEventListener('click', () => {
+      if (curIdx < list.length - 1) {
+        state.problemId = list[curIdx + 1].id; state.revealed = 1; state.showHint = false; lastTypedKey = '';
+        initJumble(currentProblem()); render();
+      }
+    });
+  }
   document.getElementById('hintBtn').addEventListener('click', () => { state.showHint = !state.showHint; render(); });
   document.getElementById('resetBtn').addEventListener('click', () => { state.revealed = 1; state.showHint = false; lastTypedKey = ''; render(); });
 }
@@ -426,6 +454,12 @@ function render() {
   if (state.mode === 'guided') renderGuided(prob); else renderJumble(prob);
 }
 
+document.getElementById('chapterSelect').value = CH;
+document.getElementById('chapterSelect').addEventListener('change', (e) => {
+  const val = e.target.value;
+  if (val === '6') window.location.href = 'step_by_step_ch6.html';
+  else window.location.href = 'step_solver.html?ch=' + val;
+});
 document.getElementById('levelSelect').addEventListener('change', (e) => {
   state.level = Number(e.target.value);
   const first = currentProblems()[0];
