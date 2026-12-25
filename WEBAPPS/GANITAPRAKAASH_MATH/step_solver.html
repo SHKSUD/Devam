@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <title>Step-by-Step Math Solver · Devam</title>
 <style>
   :root {
@@ -18,12 +20,14 @@
     --amber: #FBBF24;
     --rose: #FB7185;
   }
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  button, a { touch-action: manipulation; }
   html, body {
     margin: 0; padding: 0;
     background: var(--bg); color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
     min-height: 100vh;
+    min-height: 100dvh;
   }
 
   /* 1. Consolidated Sticky Top Header Bar */
@@ -36,7 +40,7 @@
   }
   .header-inner {
     max-width: 1120px; margin: 0 auto;
-    padding: 8px 16px;
+    padding: calc(8px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 8px calc(16px + env(safe-area-inset-left));
     display: flex; align-items: center; gap: 10px;
   }
   .back-link {
@@ -58,7 +62,10 @@
   }
   .focus-btn:hover { border-color: var(--accent); background: var(--elevated); }
   .focus-exit-fab {
-    display: none; position: fixed; top: 12px; right: 14px; z-index: 60;
+    display: none; position: fixed;
+    top: calc(12px + env(safe-area-inset-top));
+    right: calc(14px + env(safe-area-inset-right));
+    z-index: 60;
     align-items: center; gap: 6px;
     border: 1px solid rgba(56, 189, 248, 0.45);
     background: rgba(16, 20, 38, 0.88);
@@ -78,7 +85,7 @@
   body.focus-mode .focus-exit-fab { display: inline-flex; }
   body.focus-mode .wrap {
     max-width: 100%;
-    padding: 12px 18px 20px;
+    padding: calc(12px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left));
   }
   body.focus-mode #questionCard {
     padding: 12px 116px 12px 18px;
@@ -90,6 +97,7 @@
   }
   body.focus-mode .steps-list {
     min-height: calc(100vh - 178px);
+    min-height: calc(100dvh - 178px);
     padding: 48px 60px 72px;
   }
   body.focus-mode .actions {
@@ -98,14 +106,15 @@
   }
   body.focus-mode .actions .btn {
     padding: 9px 18px;
-    min-height: 40px;
+    min-height: 44px;
     font-size: 0.9rem;
   }
   @media (max-width: 767px) {
-    body.focus-mode .wrap { padding: 10px 10px 84px; }
+    body.focus-mode .wrap { padding: calc(10px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(84px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left)); }
     body.focus-mode #questionCard { padding: 10px 104px 10px 12px; }
     body.focus-mode .steps-list {
       min-height: calc(100vh - 210px);
+      min-height: calc(100dvh - 210px);
       padding: 26px 18px 46px;
     }
   }
@@ -201,9 +210,9 @@
   }
   .dot-btn {
     border: 1px solid transparent; border-radius: 999px;
-    height: 22px; min-width: 0; padding: 0;
+    height: 36px; min-width: 0; padding: 0;
     background: rgba(148, 163, 255, 0.14); color: var(--muted);
-    font-size: 0.68rem; font-weight: 700; cursor: pointer;
+    font-size: 0.78rem; font-weight: 700; cursor: pointer;
     transition: background 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms ease;
   }
   .dot-btn:hover { background: rgba(56, 189, 248, 0.22); color: var(--text); }
@@ -297,6 +306,16 @@
 
   /* 4. Mobile Floating Bottom Action Dock (< 768px) */
   .mobile-dock { display: none; }
+  /* iPad Portrait (768px - 920px) whiteboard spacing */
+  @media (min-width: 768px) and (max-width: 920px) {
+    .steps-list {
+      grid-template-columns: minmax(0, 1.2fr) minmax(200px, 0.8fr);
+      gap: 14px;
+      padding: 36px 32px 58px;
+    }
+    .wb-diagram-col { padding-left: 14px; }
+    body.focus-mode .steps-list { padding: 36px 34px 58px; }
+  }
   @media (max-width: 780px) {
     .steps-list { grid-template-columns: 1fr; padding: 28px 22px 54px; min-height: 290px; }
     .wb-diagram-col { border-left: none; border-top: 2px dashed rgba(30,58,138,0.22); padding-left: 0; padding-top: 16px; min-height: 170px; }
