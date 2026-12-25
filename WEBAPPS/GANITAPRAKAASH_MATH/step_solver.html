@@ -261,8 +261,15 @@
     <div class="header-inner">
       <a class="back-link" href="../../index.html" aria-label="Back to Devam">← Devam</a>
       <nav class="chapter-strip" aria-label="Chapters">
+        <a class="ch-pill" data-ch="1" href="step_solver.html?ch=1">Ch 1 · Patterns</a>
+        <a class="ch-pill" data-ch="2" href="step_solver.html?ch=2">Ch 2 · Lines &amp; Angles</a>
+        <a class="ch-pill" data-ch="3" href="step_solver.html?ch=3">Ch 3 · Number Play</a>
+        <a class="ch-pill" data-ch="4" href="step_solver.html?ch=4">Ch 4 · Data Handling</a>
+        <a class="ch-pill" data-ch="5" href="step_solver.html?ch=5">Ch 5 · Prime Time</a>
         <a class="ch-pill" data-ch="6" href="step_solver.html?ch=6">Ch 6 · Perimeter &amp; Area</a>
         <a class="ch-pill" data-ch="7" href="step_solver.html?ch=7">Ch 7 · Fractions</a>
+        <a class="ch-pill" data-ch="8" href="step_solver.html?ch=8">Ch 8 · Constructions</a>
+        <a class="ch-pill" data-ch="9" href="step_solver.html?ch=9">Ch 9 · Symmetry</a>
         <a class="ch-pill" data-ch="10" href="step_solver.html?ch=10">Ch 10 · Integers</a>
       </nav>
     </div>
@@ -307,10 +314,18 @@
 
 <script>
 const params = new URLSearchParams(window.location.search);
-const CH = ['6', '7', '10'].includes(params.get('ch')) ? params.get('ch') : '7';
+const VALID_CHS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'];
+const CH = VALID_CHS.includes(params.get('ch')) ? params.get('ch') : '1';
 const DATA_MAP = {
+  '1': 'data/ch1_patterns.js',
+  '2': 'data/ch2_lines_angles.js',
+  '3': 'data/ch3_number_play.js',
+  '4': 'data/ch4_data_handling.js',
+  '5': 'data/ch5_prime_time.js',
   '6': 'data/ch6_perimeter_area.js',
   '7': 'data/ch7_fractions.js',
+  '8': 'data/ch8_constructions.js',
+  '9': 'data/ch9_symmetry.js',
   '10': 'data/ch10_integers.js'
 };
 
@@ -442,6 +457,98 @@ function drawNumberLineSVG(sh, revealed, done) {
   return `<line x1="${x0 - 8}" y1="${y}" x2="${x1 + 8}" y2="${y}" stroke="#1e3a8a" stroke-width="2.4" />${ticks}<circle cx="${sx}" cy="${y}" r="5" fill="#1e3a8a" />${jumpArc}${done ? `<circle cx="${ex}" cy="${y}" r="6" fill="#15803d" stroke="#fff" stroke-width="1.5" />` : ''}`;
 }
 
+function drawSequenceSVG(sh, revealed, done) {
+  const items = (sh.items || []).slice(0, 6);
+  const gap = 36, startX = 120 - ((items.length - 1) * gap) / 2;
+  const boxes = items.map((t, i) => {
+    const cx = startX + i * gap;
+    const isLast = i === items.length - 1;
+    const stroke = (done && isLast) ? '#15803d' : '#1e3a8a';
+    const fill = (done && isLast) ? 'rgba(21,128,61,0.16)' : 'rgba(30,58,138,0.06)';
+    return `<rect x="${cx - 15}" y="66" width="30" height="32" rx="6" fill="${fill}" stroke="${stroke}" stroke-width="2" />
+            <text x="${cx}" y="87" text-anchor="middle" fill="${stroke}" font-size="11" font-weight="800">${t}</text>`;
+  }).join('');
+  return `${boxes}${revealed >= 2 ? `<text x="120" y="130" text-anchor="middle" fill="#475569" font-size="12" font-weight="700">Rule: ${sh.rule || ''}</text>` : ''}`;
+}
+
+function drawAngleSVG(sh, revealed, done) {
+  const deg = Math.min(360, Math.max(10, Number(sh.deg || 60)));
+  const rad = (deg * Math.PI) / 180;
+  const cx = 100, cy = 126, r = 68;
+  const ex = cx + r * Math.cos(-rad);
+  const ey = cy + r * Math.sin(-rad);
+  const largeArc = deg > 180 ? 1 : 0;
+  const col = done ? '#15803d' : '#1e3a8a';
+  const arc = deg < 360
+    ? `<path d="M ${cx + 28} ${cy} A 28 28 0 ${largeArc} 0 ${cx + 28 * Math.cos(-rad)} ${cy + 28 * Math.sin(-rad)}" fill="none" stroke="${col}" stroke-width="2.2" />`
+    : `<circle cx="${cx}" cy="${cy}" r="28" fill="none" stroke="${col}" stroke-width="2.2" stroke-dasharray="4 3" />`;
+  return `<line x1="${cx}" y1="${cy}" x2="${cx + r}" y2="${cy}" stroke="#1e3a8a" stroke-width="2.8" />
+    <line x1="${cx}" y1="${cy}" x2="${ex}" y2="${ey}" stroke="${col}" stroke-width="2.8" />
+    ${arc}
+    <text x="${cx + 38}" y="${cy - 34}" fill="${col}" font-size="13" font-weight="800">${revealed >= 2 ? deg + '°' : '?'}</text>`;
+}
+
+function drawNumberBoxSVG(sh, done) {
+  const col = done ? '#15803d' : '#1e3a8a';
+  return `<rect x="34" y="48" width="172" height="84" rx="12" fill="${done ? 'rgba(21,128,61,0.12)' : 'rgba(30,58,138,0.06)'}" stroke="${col}" stroke-width="2.4" stroke-dasharray="6 4" />
+    <text x="120" y="88" text-anchor="middle" fill="${col}" font-size="18" font-weight="800">${sh.top || ''}</text>
+    <text x="120" y="114" text-anchor="middle" fill="#475569" font-size="12" font-weight="700">${sh.bottom || ''}</text>`;
+}
+
+function drawBarChartSVG(sh, done) {
+  const vals = sh.values || [1];
+  const labels = sh.labels || [];
+  const maxV = Math.max(1, ...vals);
+  const bw = Math.min(34, 150 / Math.max(1, vals.length));
+  const gap = (180 - bw * vals.length) / (vals.length + 1);
+  const col = done ? '#15803d' : '#1e3a8a';
+  const bars = vals.map((v, i) => {
+    const bh = Math.max(10, (v / maxV) * 96);
+    const bx = 30 + gap + i * (bw + gap);
+    const by = 142 - bh;
+    return `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="3" fill="${done ? 'rgba(21,128,61,0.22)' : 'rgba(30,58,138,0.18)'}" stroke="${col}" stroke-width="2" />
+      <text x="${bx + bw / 2}" y="${by - 5}" text-anchor="middle" fill="${col}" font-size="10" font-weight="700">${v}</text>
+      <text x="${bx + bw / 2}" y="158" text-anchor="middle" fill="#475569" font-size="10" font-weight="700">${labels[i] || ''}</text>`;
+  }).join('');
+  return `<line x1="24" y1="142" x2="216" y2="142" stroke="#1e3a8a" stroke-width="2" />${bars}`;
+}
+
+function drawPrimeTreeSVG(sh, revealed, done) {
+  const col = done ? '#15803d' : '#1e3a8a';
+  return `<circle cx="120" cy="48" r="22" fill="rgba(30,58,138,0.08)" stroke="${col}" stroke-width="2.4" />
+    <text x="120" y="53" text-anchor="middle" fill="${col}" font-size="12" font-weight="800">${sh.root || ''}</text>
+    ${revealed >= 2 ? `<line x1="106" y1="68" x2="76" y2="112" stroke="#1e3a8a" stroke-width="2" />
+    <line x1="134" y1="68" x2="164" y2="112" stroke="#1e3a8a" stroke-width="2" />
+    <circle cx="70" cy="128" r="22" fill="rgba(21,128,61,0.12)" stroke="${col}" stroke-width="2" />
+    <text x="70" y="133" text-anchor="middle" fill="${col}" font-size="11" font-weight="700">${sh.left || ''}</text>
+    <circle cx="170" cy="128" r="22" fill="rgba(21,128,61,0.12)" stroke="${col}" stroke-width="2" />
+    <text x="170" y="133" text-anchor="middle" fill="${col}" font-size="11" font-weight="700">${sh.right || ''}</text>` : ''}`;
+}
+
+function drawCircleRadiusSVG(sh, revealed, done) {
+  const col = done ? '#15803d' : '#1e3a8a';
+  return `<circle cx="120" cy="92" r="54" fill="${done ? 'rgba(21,128,61,0.1)' : 'rgba(30,58,138,0.05)'}" stroke="${col}" stroke-width="2.6" stroke-dasharray="${revealed === 1 ? '6 4' : 'none'}" />
+    <circle cx="120" cy="92" r="3.5" fill="${col}" />
+    <line x1="120" y1="92" x2="174" y2="92" stroke="${col}" stroke-width="2.4" />
+    <text x="147" y="84" text-anchor="middle" fill="${col}" font-size="11" font-weight="800">${sh.r || 'r'}</text>
+    <text x="120" y="166" text-anchor="middle" fill="#475569" font-size="12" font-weight="700">${sh.label || ''}</text>`;
+}
+
+function drawSymmetrySVG(sh, revealed, done) {
+  const col = done ? '#15803d' : '#1e3a8a';
+  let base = '';
+  if (sh.shape === 'rect') base = `<rect x="64" y="54" width="112" height="72" fill="rgba(30,58,138,0.06)" stroke="${col}" stroke-width="2.4" />`;
+  else if (sh.shape === 'square') base = `<rect x="78" y="48" width="84" height="84" fill="rgba(30,58,138,0.06)" stroke="${col}" stroke-width="2.4" />`;
+  else if (sh.shape === 'triangle') base = `<polygon points="120,42 66,136 174,136" fill="rgba(30,58,138,0.06)" stroke="${col}" stroke-width="2.4" />`;
+  else if (sh.shape === 'circle') base = `<circle cx="120" cy="90" r="48" fill="rgba(30,58,138,0.06)" stroke="${col}" stroke-width="2.4" />`;
+  else base = `<text x="120" y="114" text-anchor="middle" fill="${col}" font-size="74" font-weight="800">${sh.shape || 'A'}</text>`;
+  const lines = (revealed >= 1 && (sh.lines || 0) > 0)
+    ? `<line x1="120" y1="30" x2="120" y2="152" stroke="#be123c" stroke-width="2" stroke-dasharray="5 4" />` +
+      (sh.lines >= 2 ? `<line x1="50" y1="90" x2="190" y2="90" stroke="#be123c" stroke-width="2" stroke-dasharray="5 4" />` : '')
+    : '';
+  return `${base}${lines}<text x="120" y="170" text-anchor="middle" fill="#475569" font-size="11" font-weight="700">${sh.lines === 0 ? '0 lines' : sh.lines + ' fold line(s)'}</text>`;
+}
+
 function renderWhiteboardDiagram(prob, revealed, total) {
   const sh = prob.shape || {};
   const done = revealed >= total;
@@ -460,6 +567,20 @@ function renderWhiteboardDiagram(prob, revealed, total) {
   } else if (sh.type === 'number_line') {
     note = done ? prob.steps[total - 1].text : (revealed === 1 ? 'Step 1: Mark start' : 'Step 2: Trace jump');
     svgInner = drawNumberLineSVG(sh, revealed, done);
+  } else if (sh.type === 'sequence') {
+    svgInner = drawSequenceSVG(sh, revealed, done);
+  } else if (sh.type === 'angle') {
+    svgInner = drawAngleSVG(sh, revealed, done);
+  } else if (sh.type === 'number_box') {
+    svgInner = drawNumberBoxSVG(sh, done);
+  } else if (sh.type === 'bar_chart') {
+    svgInner = drawBarChartSVG(sh, done);
+  } else if (sh.type === 'prime_tree') {
+    svgInner = drawPrimeTreeSVG(sh, revealed, done);
+  } else if (sh.type === 'circle_radius') {
+    svgInner = drawCircleRadiusSVG(sh, revealed, done);
+  } else if (sh.type === 'symmetry_shape') {
+    svgInner = drawSymmetrySVG(sh, revealed, done);
   }
   return `
     <div class="wb-diagram-col" aria-label="Live step diagram">

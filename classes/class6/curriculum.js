@@ -344,6 +344,55 @@
       presets: {}
     },
     {
+      id: 'math_ch1_step_solver',
+      cognitive: {"primary":"step_decomposition","secondary":"logical_deduction","mentalWorkout":"Spot growth rules step-by-step across sequences, squares & Virahanka numbers."},
+      subjectId: 'MATH', chapterNum: 1, title: 'Step-by-Step Solver · Ch 1 Patterns in Mathematics',
+      subject: 'Mathematics', path: 'WEBAPPS/GANITAPRAKAASH_MATH/step_solver.html?ch=1',
+      description: '30-Q Guided Whiteboard solver + Jumble Puzzle for number patterns (Ch 1).', presets: {}
+    },
+    {
+      id: 'math_ch2_step_solver',
+      cognitive: {"primary":"step_decomposition","secondary":"logical_deduction","mentalWorkout":"Classify angles and solve missing-angle steps using 90°, 180°, and 360° rules."},
+      subjectId: 'MATH', chapterNum: 2, title: 'Step-by-Step Solver · Ch 2 Lines & Angles',
+      subject: 'Mathematics', path: 'WEBAPPS/GANITAPRAKAASH_MATH/step_solver.html?ch=2',
+      description: '30-Q Guided Whiteboard solver + Jumble Puzzle with live angle sketches (Ch 2).', presets: {}
+    },
+    {
+      id: 'math_ch3_step_solver',
+      cognitive: {"primary":"step_decomposition","secondary":"logical_deduction","mentalWorkout":"Practice palindromes, estimation, Collatz, and Kaprekar steps cleanly."},
+      subjectId: 'MATH', chapterNum: 3, title: 'Step-by-Step Solver · Ch 3 Number Play',
+      subject: 'Mathematics', path: 'WEBAPPS/GANITAPRAKAASH_MATH/step_solver.html?ch=3',
+      description: '30-Q Guided Whiteboard solver + Jumble Puzzle for Number Play (Ch 3).', presets: {}
+    },
+    {
+      id: 'math_ch4_step_solver',
+      cognitive: {"primary":"step_decomposition","secondary":"logical_deduction","mentalWorkout":"Read tally marks, pictographs, bar graphs, range & averages step-by-step."},
+      subjectId: 'MATH', chapterNum: 4, title: 'Step-by-Step Solver · Ch 4 Data Handling',
+      subject: 'Mathematics', path: 'WEBAPPS/GANITAPRAKAASH_MATH/step_solver.html?ch=4',
+      description: '30-Q Guided Whiteboard solver + Jumble Puzzle with live bar charts (Ch 4).', presets: {}
+    },
+    {
+      id: 'math_ch5_step_solver',
+      cognitive: {"primary":"step_decomposition","secondary":"logical_deduction","mentalWorkout":"Break numbers into prime factor trees and solve HCF/LCM step-by-step."},
+      subjectId: 'MATH', chapterNum: 5, title: 'Step-by-Step Solver · Ch 5 Prime Time',
+      subject: 'Mathematics', path: 'WEBAPPS/GANITAPRAKAASH_MATH/step_solver.html?ch=5',
+      description: '30-Q Guided Whiteboard solver + Jumble Puzzle with prime factor trees (Ch 5).', presets: {}
+    },
+    {
+      id: 'math_ch8_step_solver',
+      cognitive: {"primary":"step_decomposition","secondary":"deep_focus","mentalWorkout":"Follow exact compass construction, radius, diameter & bisector steps."},
+      subjectId: 'MATH', chapterNum: 8, title: 'Step-by-Step Solver · Ch 8 Playing with Constructions',
+      subject: 'Mathematics', path: 'WEBAPPS/GANITAPRAKAASH_MATH/step_solver.html?ch=8',
+      description: '30-Q Guided Whiteboard solver + Jumble Puzzle with circle & angle sketches (Ch 8).', presets: {}
+    },
+    {
+      id: 'math_ch9_step_solver',
+      cognitive: {"primary":"step_decomposition","secondary":"divergent_creativity","mentalWorkout":"Count lines of symmetry and rotational order step-by-step."},
+      subjectId: 'MATH', chapterNum: 9, title: 'Step-by-Step Solver · Ch 9 Symmetry',
+      subject: 'Mathematics', path: 'WEBAPPS/GANITAPRAKAASH_MATH/step_solver.html?ch=9',
+      description: '30-Q Guided Whiteboard solver + Jumble Puzzle with live fold-line sketches (Ch 9).', presets: {}
+    },
+    {
       id: 'math_constructions',
       cognitive: {"primary":"step_decomposition","secondary":"deep_focus","mentalWorkout":"Execute exact geometric compass constructions in strict sequence."},
       subjectId: 'MATH',
