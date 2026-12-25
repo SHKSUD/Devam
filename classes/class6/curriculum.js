@@ -514,6 +514,16 @@
       presets: { 's12-stars': 'stars', 's12-solar': 'solar', 's12-universe': 'universe' }
     },
     {
+      id: 'eng_ch1_step_solver',
+      cognitive: {"primary":"step_decomposition","secondary":"metacognition","mentalWorkout":"Build crisp 3-step English answers, vocabulary, and grammar for A Bottle of Dew on the whiteboard."},
+      subjectId: 'ENGLISH',
+      chapterNum: 1,
+      title: 'Step-by-Step English Whiteboard · Ch 1 A Bottle of Dew',
+      subject: 'English',
+      path: 'WEBAPPS/POORVI_ENGLISH/step_solver.html?ch=1',
+      description: '30 graded whiteboard questions (L1–L3) + Jumble Steps Puzzle + Focus Mode for Poorvi Ch 1.'
+    },
+    {
       id: 'eng_voice',
       cognitive: {"primary":"step_decomposition","secondary":"metacognition","mentalWorkout":"Track Subject-Verb-Object swaps cleanly between Active and Passive Voice."},
       subjectId: 'ENGLISH',
