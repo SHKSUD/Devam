@@ -341,18 +341,13 @@ function renderGuided(prob) {
   }).join('');
 
   area.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-      <strong style="font-size:0.95rem;">Guided Minimum Steps</strong>
-      <span style="font-size:0.82rem;color:var(--muted);">Step ${state.revealed} of ${total}</span>
-    </div>
-    <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
     <div class="steps-list">
       <div class="wb-steps-col">${stepsHtml}</div>
       ${renderWhiteboardDiagram(prob, state.revealed, total)}
     </div>
     ${state.showHint ? `<div class="hint-box">💡 <strong>Hint:</strong> ${prob.hint}</div>` : ''}
     <div class="actions">
-      ${!done ? `<button class="btn primary" id="nextStepBtn">Next Step ›</button>` : `<button class="btn success" id="tryJumbleBtn">🔀 Try Jumble Puzzle</button><button class="btn primary" id="bottomNextQBtn">Next Q ›</button>`}
+      ${!done ? `<button class="btn primary" id="nextStepBtn">Next Step ›</button>` : `<button class="btn primary" id="bottomNextQBtn">Next Q ›</button>`}
       <button class="btn" id="hintBtn">${state.showHint ? 'Hide Hint' : '💡 Hint'}</button>
       <button class="btn" id="resetBtn">↺ Reset</button>
     </div>`;
@@ -368,8 +363,6 @@ function renderGuided(prob) {
     if (state.revealed === total) state.completed[prob.id] = true;
     render();
   });
-  const tryBtn = document.getElementById('tryJumbleBtn');
-  if (tryBtn) tryBtn.addEventListener('click', () => { state.mode = 'jumble'; initJumble(prob); render(); });
   const bottomNext = document.getElementById('bottomNextQBtn');
   if (bottomNext) {
     const list = currentProblems();
