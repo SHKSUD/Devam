@@ -306,7 +306,7 @@
       chapterNum: 6,
       title: 'Step-by-Step Solver · Ch 6 Perimeter & Area',
       subject: 'Mathematics',
-      path: 'WEBAPPS/GANITAPRAKAASH_MATH/step_by_step_ch6.html',
+      path: 'WEBAPPS/GANITAPRAKAASH_MATH/step_solver.html?ch=6',
       description: '3-level Guided Step-by-Step solver + Jumble Steps Puzzle with unit/formula traps (Ch 6).',
       presets: {}
     },
