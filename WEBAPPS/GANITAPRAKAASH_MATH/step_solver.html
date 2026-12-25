@@ -48,7 +48,69 @@
     transition: color 160ms ease, border-color 160ms ease;
   }
   .back-link:hover { color: var(--text); border-color: var(--accent); }
+  .focus-btn {
+    flex-shrink: 0; margin-left: auto;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    border-radius: 10px; padding: 0 12px; min-height: 40px;
+    font-size: 0.82rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+    transition: border-color 160ms ease, background 160ms ease, color 160ms ease;
+  }
+  .focus-btn:hover { border-color: var(--accent); background: var(--elevated); }
+  .focus-exit-fab {
+    display: none; position: fixed; top: 12px; right: 14px; z-index: 60;
+    align-items: center; gap: 6px;
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    background: rgba(16, 20, 38, 0.88);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    color: #fff; border-radius: 999px; padding: 8px 14px; min-height: 38px;
+    font-size: 0.8rem; font-weight: 700; cursor: pointer;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    transition: border-color 150ms ease, background 150ms ease;
+  }
+  .focus-exit-fab:hover { border-color: var(--accent); background: rgba(22, 28, 52, 0.96); }
+
+  /* Focus Mode: Question + Whiteboard only */
+  body.focus-mode .sticky-header,
+  body.focus-mode .controls-row,
+  body.focus-mode .stepper-bar,
+  body.focus-mode .kbd-tip { display: none; }
+  body.focus-mode .focus-exit-fab { display: inline-flex; }
+  body.focus-mode .wrap {
+    max-width: 100%;
+    padding: 12px 18px 20px;
+  }
+  body.focus-mode #questionCard {
+    padding: 12px 116px 12px 18px;
+    margin-bottom: 10px;
+  }
+  body.focus-mode #workArea {
+    padding: 10px 12px 12px;
+    margin-bottom: 0;
+  }
+  body.focus-mode .steps-list {
+    min-height: calc(100vh - 178px);
+    padding: 48px 60px 72px;
+  }
+  body.focus-mode .actions {
+    margin-top: 10px;
+    justify-content: center;
+  }
+  body.focus-mode .actions .btn {
+    padding: 9px 18px;
+    min-height: 40px;
+    font-size: 0.9rem;
+  }
+  @media (max-width: 767px) {
+    body.focus-mode .wrap { padding: 10px 10px 84px; }
+    body.focus-mode #questionCard { padding: 10px 104px 10px 12px; }
+    body.focus-mode .steps-list {
+      min-height: calc(100vh - 210px);
+      padding: 26px 18px 46px;
+    }
+  }
   .chapter-strip {
+    flex: 1; min-width: 0;
     display: flex; align-items: center; gap: 8px;
     overflow-x: auto; scroll-snap-type: x proximity;
     scrollbar-width: none; -webkit-overflow-scrolling: touch;
@@ -272,8 +334,10 @@
         <a class="ch-pill" data-ch="9" href="step_solver.html?ch=9">Ch 9 · Symmetry</a>
         <a class="ch-pill" data-ch="10" href="step_solver.html?ch=10">Ch 10 · Integers</a>
       </nav>
+      <button class="focus-btn" id="focusModeBtn" type="button" aria-pressed="false" title="Focus mode: show Question and Whiteboard only (F)">⛶ Focus</button>
     </div>
   </header>
+  <button class="focus-exit-fab" id="focusExitBtn" type="button" aria-label="Exit focus mode">✕ Exit Focus</button>
 
   <main class="wrap">
     <div class="controls-row">
@@ -302,7 +366,7 @@
 
     <section class="card" id="questionCard"></section>
     <section class="card" id="workArea"></section>
-    <div class="kbd-tip">Shortcuts: ← / → change question · 1 / 2 / 3 switch level</div>
+    <div class="kbd-tip">Shortcuts: ← / → change question · 1 / 2 / 3 switch level · F focus mode</div>
   </main>
 
   <div class="mobile-dock" id="mobileDock" aria-label="Quick actions">
@@ -781,6 +845,16 @@ document.getElementById('dockPrevBtn').addEventListener('click', () => goQuestio
 document.getElementById('dockNextBtn').addEventListener('click', () => goQuestionDelta(1));
 document.getElementById('dockHintBtn').addEventListener('click', () => { state.showHint = !state.showHint; render(); });
 
+function setFocusMode(enabled) {
+  document.body.classList.toggle('focus-mode', enabled);
+  const btn = document.getElementById('focusModeBtn');
+  if (btn) btn.setAttribute('aria-pressed', String(enabled));
+}
+document.getElementById('focusModeBtn').addEventListener('click', () => {
+  setFocusMode(!document.body.classList.contains('focus-mode'));
+});
+document.getElementById('focusExitBtn').addEventListener('click', () => setFocusMode(false));
+
 document.addEventListener('keydown', (e) => {
   const tag = (e.target && e.target.tagName) || '';
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -789,6 +863,8 @@ document.addEventListener('keydown', (e) => {
   else if (e.key === '1') setLevel(1);
   else if (e.key === '2') setLevel(2);
   else if (e.key === '3') setLevel(3);
+  else if (e.key === 'f' || e.key === 'F') setFocusMode(!document.body.classList.contains('focus-mode'));
+  else if (e.key === 'Escape' && document.body.classList.contains('focus-mode')) setFocusMode(false);
 });
 
 const script = document.createElement('script');
