@@ -57,7 +57,14 @@
       script: 'latin',
       sketchTitle: 'Concept Sketch',
       pauseChars: ['.', ',', '→'],
-      chapters: {}
+      chapters: {
+        1: { title: 'Step-by-Step Science · Ch 1 The Wonderful World of Science', chip: 'Ch 1 · Wonder of Science', file: '../CURIOSITY_SCIENCE/data/ch1_wonderful_world.js',    global: 'DEVAM_WB_DATA' },
+        2: { title: 'Step-by-Step Science · Ch 2 Diversity in Living World',   chip: 'Ch 2 · Diversity',         file: '../CURIOSITY_SCIENCE/data/ch2_diversity_living.js',   global: 'DEVAM_WB_DATA' },
+        3: { title: 'Step-by-Step Science · Ch 3 Mindful Eating',              chip: 'Ch 3 · Mindful Eating',    file: '../CURIOSITY_SCIENCE/data/ch3_mindful_eating.js',     global: 'DEVAM_WB_DATA' },
+        4: { title: 'Step-by-Step Science · Ch 4 Exploring Magnets',           chip: 'Ch 4 · Magnets',           file: '../CURIOSITY_SCIENCE/data/ch4_exploring_magnets.js',  global: 'DEVAM_WB_DATA' },
+        5: { title: 'Step-by-Step Science · Ch 5 Measurement & Motion',        chip: 'Ch 5 · Length & Motion',   file: '../CURIOSITY_SCIENCE/data/ch5_measurement_motion.js', global: 'DEVAM_WB_DATA' },
+        6: { title: 'Step-by-Step Science · Ch 6 Materials Around Us',         chip: 'Ch 6 · Materials',         file: '../CURIOSITY_SCIENCE/data/ch6_materials_around_us.js', global: 'DEVAM_WB_DATA' }
+      }
     },
     SSC: {
       label: 'Social Science',
