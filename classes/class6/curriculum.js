@@ -544,6 +544,36 @@
       description: '30 graded whiteboard questions (L1–L3) + Jumble Steps Puzzle + Focus Mode for Poorvi Ch 3.'
     },
     {
+      id: 'eng_ch4_step_solver',
+      cognitive: {"primary":"step_decomposition","secondary":"metacognition","mentalWorkout":"Build clear answers on sportsmanship, imagery, Yoga wellness, and passive voice for Unit 4."},
+      subjectId: 'ENGLISH',
+      chapterNum: 4,
+      title: 'Step-by-Step English Whiteboard · Unit 4 Sports & Wellness',
+      subject: 'English',
+      path: 'WEBAPPS/POORVI_ENGLISH/step_solver.html?ch=4',
+      description: '30 graded whiteboard questions (L1–L3) + Jumble Steps Puzzle + Focus Mode for Poorvi Unit 4.'
+    },
+    {
+      id: 'eng_ch5_step_solver',
+      cognitive: {"primary":"step_decomposition","secondary":"metacognition","mentalWorkout":"Structure heritage, simile, determination, and culture answers step by step for Unit 5."},
+      subjectId: 'ENGLISH',
+      chapterNum: 5,
+      title: 'Step-by-Step English Whiteboard · Unit 5 Culture & Tradition',
+      subject: 'English',
+      path: 'WEBAPPS/POORVI_ENGLISH/step_solver.html?ch=5',
+      description: '30 graded whiteboard questions (L1–L3) + Jumble Steps Puzzle + Focus Mode for Poorvi Unit 5.'
+    },
+    {
+      id: 'eng_ch6_step_solver',
+      cognitive: {"primary":"step_decomposition","secondary":"metacognition","mentalWorkout":"Master Active/Passive Voice, Adverbs, and Conjunctions with exact step-by-step transformations."},
+      subjectId: 'ENGLISH',
+      chapterNum: 6,
+      title: 'Step-by-Step English Whiteboard · Ch 6 Grammar Practice',
+      subject: 'English',
+      path: 'WEBAPPS/POORVI_ENGLISH/step_solver.html?ch=6',
+      description: '30 graded whiteboard questions (L1–L3) + Jumble Steps Puzzle + Focus Mode for Grammar.'
+    },
+    {
       id: 'eng_voice',
       cognitive: {"primary":"step_decomposition","secondary":"metacognition","mentalWorkout":"Track Subject-Verb-Object swaps cleanly between Active and Passive Voice."},
       subjectId: 'ENGLISH',
