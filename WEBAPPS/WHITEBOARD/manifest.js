@@ -136,7 +136,15 @@
       script: 'devanagari',
       sketchTitle: 'पद-योजना',
       pauseChars: ['।', ',', '—'],
-      chapters: {}
+      chapters: {
+        1: { title: 'संस्कृत श्वेतफलकम् · पाठ 1 वर्णमाला',           chip: 'पाठ 1 · वर्णमाला',     file: '../DIPAKAM_SANSKRIT/data/ch1_varnamala.js',        global: 'DEVAM_WB_DATA' },
+        2: { title: 'संस्कृत श्वेतफलकम् · पाठ 2 एषः कः / एषा का',     chip: 'पाठ 2 · एषः कः',       file: '../DIPAKAM_SANSKRIT/data/ch2_eshah_kah.js',        global: 'DEVAM_WB_DATA' },
+        3: { title: 'संस्कृत श्वेतफलकम् · पाठ 3 अहं च त्वं च',        chip: 'पाठ 3 · अहं च त्वम्',   file: '../DIPAKAM_SANSKRIT/data/ch3_aham_tvam.js',        global: 'DEVAM_WB_DATA' },
+        4: { title: 'संस्कृत श्वेतफलकम् · पाठ 4 अहं प्रातः उत्तिष्ठामि', chip: 'पाठ 4 · दिनचर्या',     file: '../DIPAKAM_SANSKRIT/data/ch4_pratah_utthish.js',   global: 'DEVAM_WB_DATA' },
+        5: { title: 'संस्कृत श्वेतफलकम् · पाठ 5 शूराः वयं धीराः वयम्',  chip: 'पाठ 5 · शूराः वयम्',    file: '../DIPAKAM_SANSKRIT/data/ch5_shurah_vayam.js',     global: 'DEVAM_WB_DATA' },
+        6: { title: 'संस्कृत श्वेतफलकम् · पाठ 6 महान् चित्रकारः',     chip: 'पाठ 6 · चित्रकारः',     file: '../DIPAKAM_SANSKRIT/data/ch6_chitrakarah.js',      global: 'DEVAM_WB_DATA' },
+        7: { title: 'संस्कृत श्वेतफलकम् · पाठ 7 अतिथिदेवो भव',        chip: 'पाठ 7 · अतिथिदेवो भव', file: '../DIPAKAM_SANSKRIT/data/ch7_atithidevo_bhava.js', global: 'DEVAM_WB_DATA' }
+      }
     }
   };
 
