@@ -89,7 +89,14 @@
         4: { title: 'Step-by-Step SSC · Ch 4 Timeline & Sources of History',  chip: 'Ch 4 · Timeline',          file: '../SSC/data/ch4_timeline_sources.js',    global: 'DEVAM_WB_DATA' },
         5: { title: 'Step-by-Step SSC · Ch 5 India, That is Bharat',          chip: 'Ch 5 · India / Bharat',    file: '../SSC/data/ch5_india_bharat.js',        global: 'DEVAM_WB_DATA' },
         6: { title: 'Step-by-Step SSC · Ch 6 Beginnings of Indian Civ.',      chip: 'Ch 6 · Harappa',           file: '../SSC/data/ch6_indian_civilisation.js', global: 'DEVAM_WB_DATA' },
-        7: { title: "Step-by-Step SSC · Ch 7 India's Cultural Roots",         chip: 'Ch 7 · Cultural Roots',    file: '../SSC/data/ch7_cultural_roots.js',      global: 'DEVAM_WB_DATA' }
+        7: { title: "Step-by-Step SSC · Ch 7 India's Cultural Roots",         chip: 'Ch 7 · Cultural Roots',    file: '../SSC/data/ch7_cultural_roots.js',      global: 'DEVAM_WB_DATA' },
+        8: { title: 'Step-by-Step SSC · Ch 8 Unity in Diversity',             chip: 'Ch 8 · Unity & Diversity', file: '../SSC/data/ch8_unity_diversity.js',     global: 'DEVAM_WB_DATA' },
+        9: { title: 'Step-by-Step SSC · Ch 9 Family and Community',           chip: 'Ch 9 · Family & Comm.',    file: '../SSC/data/ch9_family_community.js',    global: 'DEVAM_WB_DATA' },
+        10:{ title: 'Step-by-Step SSC · Ch 10 Governance',                    chip: 'Ch 10 · Governance',       file: '../SSC/data/ch10_governance.js',         global: 'DEVAM_WB_DATA' },
+        11:{ title: 'Step-by-Step SSC · Ch 11 Rural Local Govt',              chip: 'Ch 11 · Panchayati Raj',   file: '../SSC/data/ch11_rural_govt.js',         global: 'DEVAM_WB_DATA' },
+        12:{ title: 'Step-by-Step SSC · Ch 12 Urban Local Govt',              chip: 'Ch 12 · Urban Govt',       file: '../SSC/data/ch12_urban_govt.js',         global: 'DEVAM_WB_DATA' },
+        13:{ title: 'Step-by-Step SSC · Ch 13 The Value of Work',             chip: 'Ch 13 · Value of Work',    file: '../SSC/data/ch13_value_of_work.js',      global: 'DEVAM_WB_DATA' },
+        14:{ title: 'Step-by-Step SSC · Ch 14 Economic Activities',           chip: 'Ch 14 · Sectors',          file: '../SSC/data/ch14_economic_activities.js', global: 'DEVAM_WB_DATA' }
       }
     },
     HINDI: {
