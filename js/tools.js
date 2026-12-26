@@ -245,6 +245,11 @@ function renderCurriculum() {
                           🎯 Practice Quiz
                         </button>
                       ` : ''}
+                      ${(sub.id === 'MATH' || sub.id === 'ENGLISH') ? `
+                        <a class="btn-card highlight" style="text-decoration:none;text-align:center;" href="${sub.id === 'MATH' ? 'WEBAPPS/GANITAPRAKAASH_MATH/step_solver.html?ch=1' : 'WEBAPPS/POORVI_ENGLISH/step_solver.html?ch=1'}">
+                          🪜 Whiteboard
+                        </a>
+                      ` : ''}
                       <button class="btn-card ai-highlight" onclick="launchNotebookLM('${sub.id}', '${sub.name}')">
                         ✦ NotebookLM
                       </button>
@@ -832,6 +837,24 @@ function openReader(docUrl, title, badge = 'DOCUMENT', preferSplitOrOpts = false
       : `Class 6 NCERT ${title}`;
     const query = encodeURIComponent(baseQuery);
     khanBtn.onclick = () => window.open(`https://www.khanacademy.org/search?page_search_query=${query}`, '_blank');
+  }
+
+  // Setup Whiteboard Solver button (Maths Ch 1–10 & English Ch 1)
+  const wbBtn = document.getElementById('readerWhiteboardBtn');
+  if (wbBtn) {
+    const chN = Number(chapterNum) || 0;
+    const wbHref = subjectId === 'MATH' && chN >= 1 && chN <= 10
+      ? `WEBAPPS/GANITAPRAKAASH_MATH/step_solver.html?ch=${chN}`
+      : (subjectId === 'ENGLISH' && chN === 1
+        ? 'WEBAPPS/POORVI_ENGLISH/step_solver.html?ch=1'
+        : '');
+    if (wbHref) {
+      wbBtn.style.display = 'inline-flex';
+      wbBtn.onclick = () => { window.location.href = wbHref; };
+    } else {
+      wbBtn.style.display = 'none';
+      wbBtn.onclick = null;
+    }
   }
 
   // Setup NotebookLM button (structured subjectId lookup)

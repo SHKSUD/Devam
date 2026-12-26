@@ -324,6 +324,9 @@ function renderIveHome() {
             <button class="btn-suave" onclick="switchTab('exams')">
               📅 Full Year Datesheets
             </button>
+            <a class="btn-suave" style="text-decoration:none;" href="WEBAPPS/GANITAPRAKAASH_MATH/step_solver.html?ch=1">
+              🪜 Math Whiteboard
+            </a>
           </div>
         </div>
 
@@ -450,6 +453,9 @@ function renderIveHome() {
             <button class="btn-suave" onclick="focusState.subjectId='${sub.id}'; focusState.chapterNum=${chNum}; switchTab('focus');">
               ⏱ 25m Focus Session
             </button>
+            <a class="btn-suave" style="text-decoration:none;" href="${sub.id === 'ENGLISH' && chNum === 1 ? 'WEBAPPS/POORVI_ENGLISH/step_solver.html?ch=1' : (sub.id === 'MATH' ? `WEBAPPS/GANITAPRAKAASH_MATH/step_solver.html?ch=${chNum}` : 'WEBAPPS/GANITAPRAKAASH_MATH/step_solver.html?ch=1')}">
+              🪜 Whiteboard
+            </a>
           </div>
         </div>
 
@@ -886,6 +892,26 @@ function renderIveMore() {
 
       <div class="ive-today-label">STUDY MODES</div>
       <div class="ive-hairline-table" style="margin-bottom:36px;">
+        <a class="ive-hairline-row" style="text-decoration:none;color:inherit;" href="WEBAPPS/GANITAPRAKAASH_MATH/step_solver.html?ch=1">
+          <div class="ive-row-left">
+            <span class="ive-row-num">🪜</span>
+            <div>
+              <div class="ive-row-title">Mathematics Whiteboard · Ch 1–10</div>
+              <div class="ive-row-sub">300 graded problems (L1–L3), live SVG sketches &amp; Focus Mode</div>
+            </div>
+          </div>
+          <div class="ive-row-right"><span>Open</span><span class="ive-row-chevron">›</span></div>
+        </a>
+        <a class="ive-hairline-row" style="text-decoration:none;color:inherit;" href="WEBAPPS/POORVI_ENGLISH/step_solver.html?ch=1">
+          <div class="ive-row-left">
+            <span class="ive-row-num">🪜</span>
+            <div>
+              <div class="ive-row-title">English Whiteboard · Ch 1 A Bottle of Dew</div>
+              <div class="ive-row-sub">30 graded answers, vocab &amp; grammar (L1–L3) &amp; Focus Mode</div>
+            </div>
+          </div>
+          <div class="ive-row-right"><span>Open</span><span class="ive-row-chevron">›</span></div>
+        </a>
         <button class="ive-hairline-row" onclick="switchTab('focus')">
           <div class="ive-row-left">
             <span class="ive-row-num">⏱</span>
