@@ -612,8 +612,12 @@ function renderIveLearn() {
             metaParts.push('NCERT PDF');
           }
 
+          const wbUrl = sub.id === 'MATH'
+            ? `WEBAPPS/GANITAPRAKAASH_MATH/step_solver.html?ch=${chNum}`
+            : (sub.id === 'ENGLISH' && chNum === 1 ? 'WEBAPPS/POORVI_ENGLISH/step_solver.html?ch=1' : '');
+
           return `
-            <button class="ive-hairline-row" onclick="openChapter('${sub.id}', ${chNum})">
+            <div class="ive-hairline-row" style="cursor:pointer;" onclick="openChapter('${sub.id}', ${chNum})">
               <div class="ive-row-left">
                 <span class="ive-row-num ${done ? 'done' : ''}">${done ? '✓' : numStr}</span>
                 <div>
@@ -621,10 +625,11 @@ function renderIveLearn() {
                   <div class="ive-row-sub">${escapeHtml(metaParts.join('  ·  '))}</div>
                 </div>
               </div>
-              <div class="ive-row-right">
+              <div class="ive-row-right" style="gap:8px;">
+                ${wbUrl ? `<a class="btn-suave" style="font-size:11px;padding:4px 10px;text-decoration:none;" href="${wbUrl}" onclick="event.stopPropagation();">🪜 Whiteboard</a>` : ''}
                 <span class="ive-row-chevron">›</span>
               </div>
-            </button>
+            </div>
           `;
         }).join('')}
       </div>
@@ -645,6 +650,34 @@ function renderIvePractice() {
           <h1 class="ive-page-title">Practice</h1>
           <p class="ive-page-sub">15-question chapter quizzes, 25–30 question term quizzes, 60-mark school exam papers, and interactive labs.</p>
         </div>
+      </div>
+
+      <div class="ive-today-label" style="margin-top:8px;">🪜 STEP-BY-STEP WHITEBOARD SOLVER (GUIDED + JUMBLE)</div>
+      <div class="ive-hairline-table" style="margin-bottom:32px;">
+        <a class="ive-hairline-row" style="text-decoration:none;color:inherit;" href="WEBAPPS/GANITAPRAKAASH_MATH/step_solver.html?ch=1">
+          <div class="ive-row-left">
+            <span class="ive-subject-dot" style="background:#38BDF8;"></span>
+            <div>
+              <div class="ive-row-title">Mathematics Whiteboard · Ch 1–10</div>
+              <div class="ive-row-sub">300 graded problems (L1–L3) · Live SVG sketches · Focus Mode</div>
+            </div>
+          </div>
+          <div class="ive-row-right">
+            <span class="btn-suave primary" style="font-size:11px;padding:4px 10px;">Open ›</span>
+          </div>
+        </a>
+        <a class="ive-hairline-row" style="text-decoration:none;color:inherit;" href="WEBAPPS/POORVI_ENGLISH/step_solver.html?ch=1">
+          <div class="ive-row-left">
+            <span class="ive-subject-dot" style="background:#A78BFA;"></span>
+            <div>
+              <div class="ive-row-title">English Whiteboard · Ch 1 A Bottle of Dew</div>
+              <div class="ive-row-sub">30 graded answers, vocab &amp; grammar (L1–L3) · Focus Mode</div>
+            </div>
+          </div>
+          <div class="ive-row-right">
+            <span class="btn-suave primary" style="font-size:11px;padding:4px 10px;">Open ›</span>
+          </div>
+        </a>
       </div>
 
       <div class="ive-today-label" style="margin-top:8px;">TERM &amp; CHAPTER QUIZZES (25–30 EXAM · 15+ REGULAR)</div>
