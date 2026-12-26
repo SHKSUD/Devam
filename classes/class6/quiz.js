@@ -181,6 +181,151 @@
         options: ["Dependent (Subordinate) Clause", "Preposition", "Interjection", "Proper Noun"],
         correct: 0,
         explanation: "It has a subject ('wind') and verb ('blows') but cannot stand alone as a complete sentence."
+      },
+      {
+        id: "e10",
+        conceptId: "e1-characters",
+        chapter: "Chapter 1 - A Bottle of Dew",
+        question: "How many years did Rama Natha spend planting banana trees and collecting morning dew?",
+        options: ["Two years", "Four years", "Six years", "Ten years"],
+        correct: 2,
+        explanation: "For six long years Rama Natha worked daily on his plantation, unknowingly creating real wealth."
+      },
+      {
+        id: "e11",
+        conceptId: "e1-vocab",
+        chapter: "Chapter 1 - A Bottle of Dew",
+        question: "Choose the abstract noun in the sentence: 'Wisdom comes from honest effort.'",
+        options: ["comes", "honest", "Wisdom", "from"],
+        correct: 2,
+        explanation: "'Wisdom' names a quality/concept we cannot physically touch, making it an abstract noun."
+      },
+      {
+        id: "e12",
+        conceptId: "e2-raven",
+        chapter: "Chapter 2 - The Raven and the Fox",
+        question: "Which character trait led the Raven to lose his morsel of food?",
+        options: ["Generosity", "Vanity / Pride", "Honesty", "Bravery"],
+        correct: 1,
+        explanation: "The Raven believed the Fox’s flattery and felt too proud, opening his beak to sing."
+      },
+      {
+        id: "e13",
+        conceptId: "e2-devices",
+        chapter: "Chapter 2 - The Raven and the Fox",
+        question: "Identify the poetic device in: 'The sly fox spoke softly and sweetly.'",
+        options: ["Simile", "Alliteration", "Metaphor", "Personification"],
+        correct: 1,
+        explanation: "The repeating initial 's' sound in 'sly', 'spoke', 'softly', 'sweetly' is Alliteration."
+      },
+      {
+        id: "e14",
+        conceptId: "e2-sva",
+        chapter: "Chapter 2 - The Raven and the Fox",
+        question: "Select the correct verb: 'Either the raven or the foxes ___ taken the berries.'",
+        options: ["has", "have", "is", "was"],
+        correct: 1,
+        explanation: "With 'either...or', the verb agrees with the nearer plural subject ('foxes' → 'have')."
+      },
+      {
+        id: "e15",
+        conceptId: "e3-rama",
+        chapter: "Chapter 3 - Rama to the Rescue",
+        question: "Why did the couple whisper loudly about naming their future son 'Rama'?",
+        options: ["They had already bought baby clothes", "To secretly summon Rama, the village watchman, against the thief", "They wanted to wake up the neighbours for a party", "They forgot the baby’s name"],
+        correct: 1,
+        explanation: "Calling out 'Rama!' alerted the kotwal without tipping off the thief to run away."
+      },
+      {
+        id: "e16",
+        conceptId: "e3-neem",
+        chapter: "Chapter 3 - Rama to the Rescue",
+        question: "In 'What a Bird Thought', what was the LAST and widest view the bird discovered?",
+        options: ["A pale blue shell", "A straw nest", "Green leaves", "The vast open sky"],
+        correct: 3,
+        explanation: "When the bird flew beyond the nest and trees, it saw the endless open sky."
+      },
+      {
+        id: "e17",
+        conceptId: "e3-speech",
+        chapter: "Chapter 3 - Rama to the Rescue",
+        question: "Convert to Indirect Speech: Meera said, 'I am reading a story.'",
+        options: [
+          "Meera said that she is reading a story.",
+          "Meera said that she was reading a story.",
+          "Meera says she was reading a story.",
+          "Meera told that I am reading a story."
+        ],
+        correct: 1,
+        explanation: "Present continuous ('am reading') shifts to past continuous ('was reading') in indirect speech."
+      },
+      {
+        id: "e18",
+        conceptId: "e4-friends",
+        chapter: "Chapter 4 - Unit 4: Sports & Wellness",
+        question: "What made Prabhat change his attitude towards losing in 'Change of Heart'?",
+        options: ["He broke his racket", "He saw Surya enjoy every moment of the game fairly", "He won a gold medal", "His coach cancelled matches"],
+        correct: 1,
+        explanation: "Surya’s joy and fair play taught Prabhat that sportsmanship matters more than the scoreboard."
+      },
+      {
+        id: "e19",
+        conceptId: "e4-winner",
+        chapter: "Chapter 4 - Unit 4: Sports & Wellness",
+        question: "What poetic device is used in the line 'Night wins!' from the poem 'The Winner'?",
+        options: ["Personification", "Alliteration", "Simile", "Rhyme"],
+        correct: 0,
+        explanation: "Giving Night the human action of 'winning' a game is Personification."
+      },
+      {
+        id: "e20",
+        conceptId: "e4-voice",
+        chapter: "Chapter 4 - Unit 4: Sports & Wellness",
+        question: "Change to Passive Voice: 'The students plant neem saplings.'",
+        options: [
+          "Neem saplings are planted by the students.",
+          "Neem saplings were planted by the students.",
+          "The students are planting neem saplings.",
+          "Neem saplings will be planted by the students."
+        ],
+        correct: 0,
+        explanation: "Simple present ('plant') converts to 'are planted' with the plural subject 'neem saplings'."
+      },
+      {
+        id: "e21",
+        conceptId: "e5-bharat",
+        chapter: "Chapter 5 - Unit 5: Culture & Tradition",
+        question: "In 'Hamara Bharat', Dhokra metal craft is famously associated with which state?",
+        options: ["Punjab", "Odisha", "Goa", "Assam"],
+        correct: 1,
+        explanation: "Dhokra is an ancient bell-metal craft practised in Odisha (and parts of eastern India)."
+      },
+      {
+        id: "e22",
+        conceptId: "e5-ila",
+        chapter: "Chapter 5 - Unit 5: Culture & Tradition",
+        question: "What inspiring lesson do we learn from Ila Sachani’s life?",
+        options: ["Only rich people can succeed", "Determination and skill can overcome physical challenges", "Embroidery is only for machines", "Give up when something feels difficult"],
+        correct: 1,
+        explanation: "Ila proved that courage, practice, and family encouragement can achieve extraordinary mastery."
+      },
+      {
+        id: "e23",
+        conceptId: "e6-clauses",
+        chapter: "Chapter 6 - Unit 5 & Grammar Practice",
+        question: "Choose the correct preposition: 'Our English exam is scheduled ___ Wednesday morning.'",
+        options: ["at", "in", "on", "to"],
+        correct: 2,
+        explanation: "Days of the week always take the preposition 'on' (e.g., on Wednesday)."
+      },
+      {
+        id: "e24",
+        conceptId: "e6-writing",
+        chapter: "Chapter 6 - Unit 5 & Grammar Practice",
+        question: "In a School Notice, which three details MUST be clearly mentioned in the body?",
+        options: ["Weather, height, and hobby", "What (event), When (date/time), and Where (venue)", "Friend’s address, PIN code, and phone number", "Poem rhyme scheme and author name"],
+        correct: 1,
+        explanation: "Every complete notice informs readers clearly about What, When, and Where."
       }
     ],
     HINDI: [

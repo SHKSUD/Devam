@@ -190,6 +190,101 @@
       ]
     },
   
+    // ---------------- ENGLISH ----------------
+    {
+      id: 'eng_active_passive',
+      subject: 'ENGLISH',
+      subjectName: 'English',
+      category: 'Grammar',
+      title: 'Active & Passive Voice Rules',
+      summary: 'Tense-wise formulas to swap the doer (subject) and receiver (object) cleanly.',
+      content: [
+        { label: 'Core Rule', formula: 'Active: S + V + O  →  Passive: O + be-verb + V3 + by + S', note: 'Always use the Past Participle (V3) form of the main verb' },
+        { label: 'Simple Present', formula: 'is / am / are + V3', note: 'She writes a letter. → A letter is written by her.' },
+        { label: 'Simple Past', formula: 'was / were + V3', note: 'Rohan wrote a diary. → A diary was written by Rohan.' },
+        { label: 'Simple Future', formula: 'will be / shall be + V3', note: 'They will plant trees. → Trees will be planted by them.' },
+        { label: 'Present Continuous', formula: 'is / am / are + being + V3', note: 'He is flying a kite. → A kite is being flown by him.' },
+        { label: 'Pronoun Shifts', formula: 'I→me, He→him, She→her, We→us, They→them', note: 'You and It stay unchanged' }
+      ]
+    },
+    {
+      id: 'eng_tenses_sva',
+      subject: 'ENGLISH',
+      subjectName: 'English',
+      category: 'Grammar',
+      title: 'Tenses & Subject-Verb Agreement',
+      summary: 'Fast anchor rules for verb forms and matching singular/plural subjects.',
+      content: [
+        { label: 'Simple Present', formula: 'He/She/It + V1(+s/es)  |  I/You/We/They + V1', note: 'Habits & general truths: The sun rises in the east.' },
+        { label: 'Simple Past', formula: 'Subject + V2 (past form)', note: 'Completed actions: Rama Natha tended the plantation.' },
+        { label: 'Simple Future', formula: 'Subject + will/shall + V1', note: 'Upcoming actions: We will play at dusk.' },
+        { label: 'Singular vs Plural', formula: 'Singular subject → singular verb (is/was/has/V+s)', note: 'The fox praises (singular). The foxes praise (plural).' },
+        { label: 'Either...or / Neither...nor', formula: 'Verb agrees with the NEARER subject', note: 'Neither the fox nor the crows are hungry.' },
+        { label: 'Collective Nouns', formula: 'Acting as one unit → singular verb', note: 'The team is practising for the match.' }
+      ]
+    },
+    {
+      id: 'eng_direct_indirect',
+      subject: 'ENGLISH',
+      subjectName: 'English',
+      category: 'Grammar',
+      title: 'Direct & Indirect Speech (Narration)',
+      summary: 'Rules for reporting spoken words without quotation marks.',
+      content: [
+        { label: 'Tense Backshift', formula: 'Simple Present → Simple Past  |  Present Cont. → Past Cont.', note: 'Only when the reporting verb is in the past (said, told)' },
+        { label: 'Can / Will / May', formula: 'can → could  |  will → would  |  may → might', note: 'He said, "I will help." → He said that he would help.' },
+        { label: 'Time Words', formula: 'now → then  |  today → that day  |  tomorrow → the next day', note: 'yesterday → the previous day; here → there' },
+        { label: 'Statement Connector', formula: 'said to → told + object + that', note: 'She said, "I am happy." → She said that she was happy.' },
+        { label: 'Universal Truths', formula: 'No tense change', note: 'The teacher said, "The Earth is round." → ...that the Earth is round.' }
+      ]
+    },
+    {
+      id: 'eng_adverbs_prep_conj',
+      subject: 'ENGLISH',
+      subjectName: 'English',
+      category: 'Parts of Speech',
+      title: 'Adverbs, Prepositions & Conjunctions',
+      summary: 'Quick cheat-sheet for modifiers, position/time words, and sentence linkers.',
+      content: [
+        { label: 'Adverbs of Manner', formula: 'Answer "How?" (often end in -ly)', note: 'Buntee waited patiently; Rama worked tirelessly.' },
+        { label: 'Adverbs of Time / Place', formula: 'Answer "When?" / "Where?"', note: 'Time: soon, daily, yesterday | Place: outside, nearby, upstairs' },
+        { label: 'Prepositions of Place', formula: 'in (enclosed) | on (surface) | at (exact point)', note: 'in the room, on the table, at the gate' },
+        { label: 'Prepositions of Time', formula: 'at (clock time) | on (days/dates) | in (months/years)', note: 'at 6 p.m., on Monday, in February' },
+        { label: 'Coordinating Conjunctions', formula: 'FANBOYS: for, and, nor, but, or, yet, so', note: 'Join equal ideas: He was tired, yet he finished the race.' },
+        { label: 'Subordinating Conjunctions', formula: 'because, although, when, if, unless, while', note: 'Link dependent clauses: She practises yoga because it builds focus.' }
+      ]
+    },
+    {
+      id: 'eng_poetic_devices',
+      subject: 'ENGLISH',
+      subjectName: 'English',
+      category: 'Literature',
+      title: 'Poetic Devices & Literary Terms (Poorvi)',
+      summary: 'Key figures of speech tested in extracts and poem appreciation.',
+      content: [
+        { label: 'Alliteration', formula: 'Repetition of initial consonant sounds', note: 'e.g., "sly and sweet", "tall trees towering"' },
+        { label: 'Simile', formula: 'Direct comparison using "like" or "as"', note: 'e.g., "kites like coloured birds", "brave as a lion"' },
+        { label: 'Metaphor', formula: 'Implied comparison (without like/as)', note: 'e.g., "hard work is the real magic potion"' },
+        { label: 'Personification', formula: 'Giving human actions to non-human things', note: 'e.g., "Night wins!", "The wind whispered softly"' },
+        { label: 'Rhyme Scheme', formula: 'Label end-sounds with letters (AABB, ABAB)', note: 'Found by matching final stressed syllables of each line' },
+        { label: 'Imagery', formula: 'Words appealing to sight, sound, touch, smell', note: 'Helps readers picture the meadow, sky, and kites vividly' }
+      ]
+    },
+    {
+      id: 'eng_writing_formats',
+      subject: 'ENGLISH',
+      subjectName: 'English',
+      category: 'Writing Skills',
+      title: 'Writing Formats (Diary, Notice & Letter)',
+      summary: 'Exact CBSE/school layout checklist for full format marks.',
+      content: [
+        { label: 'Diary Entry', formula: 'Date & Day → Time → "Dear Diary," → 1st-person body → Name', note: 'Tone: personal, reflective; use past tense for events' },
+        { label: 'School Notice', formula: 'BOX → School Name → NOTICE → Date → Heading → Body → Name & Post', note: 'Include What, When, Where & Who in 40–50 words' },
+        { label: 'Informal Letter', formula: 'Sender Address → Date → "Dear [Name]," → Body → "Yours lovingly," → Name', note: 'Friendly tone; 3 short paragraphs (opening, main news, closing)' },
+        { label: 'Paragraph Writing', formula: 'Topic Sentence → 3–4 Supporting Details → Concluding Line', note: 'Stick to one central idea; keep sentences clear and linked' }
+      ]
+    },
+
     // ---------------- SOCIAL SCIENCE ----------------
     {
       id: 'ssc_lat_long',
@@ -560,6 +655,86 @@
       ]
     },
   
+    // ENGLISH (POORVI)
+    {
+      id: 'vid_eng_ch1',
+      subjectId: 'ENGLISH',
+      subjectName: 'English',
+      chapterNum: 1,
+      chapterTitle: 'A Bottle of Dew',
+      title: 'A Bottle of Dew — Story Summary, Moral & Q&A',
+      duration: '14 min',
+      source: 'NCERT Poorvi / Class 6 English',
+      embedId: '',
+      khanQuery: 'A Bottle of Dew Class 6 Poorvi NCERT English animated story explanation',
+      description: 'Sudha Murty’s story of Rama Natha, Madhumati, and Sage Mahipati — why six years of honest labour is the real magic potion.'
+    },
+    {
+      id: 'vid_eng_ch2',
+      subjectId: 'ENGLISH',
+      subjectName: 'English',
+      chapterNum: 2,
+      chapterTitle: 'The Raven and the Fox',
+      title: 'The Raven and the Fox — Poem Explanation & Poetic Devices',
+      duration: '16 min',
+      source: 'Magnet Brains / NCERT Poorvi',
+      embedId: 'w1CRu9d8Olo',
+      khanQuery: 'The Raven and the Fox Class 6 Poorvi NCERT English poem explanation',
+      description: 'Line-by-line walkthrough of Jean de La Fontaine’s fable on pride, flattery, rhyme scheme, and vocabulary.'
+    },
+    {
+      id: 'vid_eng_ch3',
+      subjectId: 'ENGLISH',
+      subjectName: 'English',
+      chapterNum: 3,
+      chapterTitle: 'Rama to the Rescue',
+      title: 'Rama to the Rescue — Story Explanation & Quick Wit Lesson',
+      duration: '15 min',
+      source: 'NCERT Poorvi / Class 6 English',
+      embedId: '',
+      khanQuery: 'Rama to the Rescue Class 6 Poorvi NCERT English full explanation',
+      description: 'How a clever couple stays calm under danger and outsmarts a thief by calling out the village watchman Rama.'
+    },
+    {
+      id: 'vid_eng_ch4',
+      subjectId: 'ENGLISH',
+      subjectName: 'English',
+      chapterNum: 4,
+      chapterTitle: 'Unit 4: Sports & Wellness',
+      title: 'Unit 4: Change of Heart, The Winner & Yoga — Complete Review',
+      duration: '20 min',
+      source: 'NCERT Poorvi / Class 6 English',
+      embedId: '',
+      khanQuery: 'Change of Heart The Winner Class 6 Poorvi NCERT English Unit 4',
+      description: 'Sportsmanship in Change of Heart, dusk imagery in The Winner, and mindfulness in Yoga — A Way of Life.'
+    },
+    {
+      id: 'vid_eng_ch5',
+      subjectId: 'ENGLISH',
+      subjectName: 'English',
+      chapterNum: 5,
+      chapterTitle: 'Unit 5: Culture & Tradition',
+      title: 'Unit 5: Hamara Bharat, The Kites & Ila Sachani',
+      duration: '22 min',
+      source: 'NCERT Poorvi / Class 6 English',
+      embedId: '',
+      khanQuery: 'Hamara Bharat The Kites Ila Sachani Class 6 Poorvi NCERT Unit 5',
+      description: 'Celebrating India’s craft heritage, the soaring joy of The Kites, and Ila Sachani’s inspiring Kathiawar embroidery.'
+    },
+    {
+      id: 'vid_eng_ch6',
+      subjectId: 'ENGLISH',
+      subjectName: 'English',
+      chapterNum: 6,
+      chapterTitle: 'Unit 5 & Grammar Practice',
+      title: 'Class 6 Grammar Masterclass: Active/Passive Voice, Adverbs & Conjunctions',
+      duration: '18 min',
+      source: 'Class 6 English Grammar',
+      embedId: '',
+      khanQuery: 'Class 6 English Grammar Active and Passive Voice Adverbs Conjunctions',
+      description: 'Step-by-step practice on tense-wise Voice conversion, adverb types, prepositions, clauses, and conjunctions.'
+    },
+
     // SOCIAL SCIENCE
     {
       id: 'vid_ssc_ch1',

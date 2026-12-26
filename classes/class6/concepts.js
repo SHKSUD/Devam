@@ -569,7 +569,7 @@
     ENGLISH: {
       1: [
         {
-          id: 'e1-dew', section: 'Unit 1', title: 'A Bottle of Dew — Hard work over magic',
+          id: 'e1-dew', section: 'Unit 1 · Theme', title: 'A Bottle of Dew — Hard work over magic',
           idea: 'True wealth comes from patient effort and perseverance, not magical shortcuts.',
           explain: 'Rama Natha searches for a magic potion to turn things into gold. The sage Mahipati makes him plant and tend banana trees for six years to collect dew. Meanwhile, his wife Madhumati sells the bananas — showing that his own honest labour created the gold coins.',
           example: 'Theme: Wisdom lies in realizing that diligence is the real "magic potion".',
@@ -577,40 +577,118 @@
             { q: 'How did Rama Natha actually earn the stack of gold coins?', options: ['The sage\'s spell turned copper to gold', 'By six years of hard work growing bananas that Madhumati sold', 'He found buried treasure', 'He bought a magic bottle'], correct: 1, why: 'The sage tricked him into working hard on his plantation for six years.' },
             { q: 'Who sold the bananas in the market while Rama Natha collected morning dew?', options: ['Sage Mahipati', 'His wife Madhumati', 'A village merchant', 'The king'], correct: 1, why: 'Madhumati harvested and sold the bananas, saving the gold coins.' }
           ]
+        },
+        {
+          id: 'e1-characters', section: 'Unit 1 · Characters', title: 'Character Traits — Rama Natha, Madhumati & Mahipati',
+          idea: 'Authors reveal character through actions: foolish shortcuts vs. practical wisdom.',
+          explain: 'At the start, Rama Natha is idle and superstitious, neglecting his rich land. Madhumati is practical, patient, and supportive — she turns his labour into real income. Sage Mahipati is a wise mentor who teaches by experience rather than lecturing.',
+          example: 'Contrasting pairs: lazy → hardworking; dreamy → practical; greedy → wise.',
+          check: [
+            { q: 'How much dew did Sage Mahipati ask Rama Natha to collect?', options: ['One glass', 'Five litres from banana leaves planted by himself', 'A pond full of rainwater', 'Ten drops of honey'], correct: 1, why: 'The sage told him to collect five litres of morning dew from banana plants he grew himself.' },
+            { q: 'Which word best describes Madhumati’s role in the story?', options: ['Careless', 'Practical and resourceful', 'Angry', 'Superstitious'], correct: 1, why: 'She turned the harvest into gold coins while Rama Natha stayed focused on dew.' }
+          ]
+        },
+        {
+          id: 'e1-vocab', section: 'Unit 1 · Grammar', title: 'Abstract Nouns, Antonyms & Sentence Types',
+          idea: 'Stories build vocabulary through word-families (honest → honesty) and four sentence purposes.',
+          explain: 'Abstract nouns name feelings or qualities (honesty, wisdom, patience). Sentences are Declarative (statements), Interrogative (questions), Imperative (commands/requests), or Exclamatory (strong emotion).',
+          example: 'Imperative: "Please tend your plantation." | Exclamatory: "What a stack of gold!"',
+          check: [
+            { q: 'What is the abstract noun form of the adjective "patient"?', options: ['Patiently', 'Patience', 'Patients', 'Impatient'], correct: 1, why: '"Patience" names the quality of waiting calmly.' },
+            { q: 'Identify the sentence type: "Where did the gold coins come from?"', options: ['Declarative', 'Interrogative', 'Imperative', 'Exclamatory'], correct: 1, why: 'A sentence asking a question ends with "?" and is Interrogative.' }
+          ]
         }
       ],
       2: [
         {
-          id: 'e2-raven', section: 'Unit 1 Poem', title: 'The Raven and the Fox — Beware of flattery',
+          id: 'e2-raven', section: 'Unit 1 Poem · Moral', title: 'The Raven and the Fox — Beware of flattery',
           idea: 'Pride and belief in hollow praise make us careless and cost us what we have.',
           explain: 'Reynard the Fox praises the Raven\'s feathers and begs to hear his "sweet voice". Swelling with pride, the Raven opens his beak to sing, drops his morsel of food, and the Fox laughs and takes it.',
-          example: 'Poetic device: Alliteration and rhyme highlight the sly tone of the Fox.',
+          example: 'Moral: "Ignore sweet words that make you glow; pride comes before a fall."',
           check: [
             { q: 'What lesson does the Fox teach the Raven at the end?', options: ['Always sing loudly', 'Ignore sweet words that make you glow with pride', 'Never sit on trees', 'Share food with foxes'], correct: 1, why: 'Flattery is often a trap used by the cunning.' },
-            { q: 'Why did the Raven drop the morsel from his beak?', options: ['He sneezed', 'He opened his beak to sing after being flattered by the Fox', 'The branch broke', 'He wanted to share it'], correct: 1, why: 'Pride made him forget he was holding the food in his beak.' },
-            { q: 'Choose the correct Subject-Verb Agreement: "Neither the fox nor the crows ___ hungry now."', options: ['is', 'are', 'was', 'has'], correct: 1, why: 'With "neither...nor", the verb agrees with the nearer plural subject ("crows" → "are").' }
+            { q: 'Why did the Raven drop the morsel from his beak?', options: ['He sneezed', 'He opened his beak to sing after being flattered by the Fox', 'The branch broke', 'He wanted to share it'], correct: 1, why: 'Pride made him forget he was holding the food in his beak.' }
+          ]
+        },
+        {
+          id: 'e2-devices', section: 'Unit 1 Poem · Craft', title: 'Poetic Devices — Alliteration, Rhyme & Tone',
+          idea: 'Poets use sound patterns to make fables memorable and playful.',
+          explain: 'Jean de La Fontaine uses alliteration (repeated starting consonant sounds), neat end-rhyme couplets, and ironic praise to contrast the Fox’s smooth words with the Raven’s harsh croak.',
+          example: 'Look at end words in a stanza: if lines 1–2 rhyme and lines 3–4 rhyme, the scheme is AABB.',
+          check: [
+            { q: 'Which poetic device repeats the same initial consonant sound in nearby words?', options: ['Simile', 'Alliteration', 'Metaphor', 'Rhyme scheme'], correct: 1, why: 'Alliteration repeats starting sounds like "sweet song" or "feathers fine".' },
+            { q: 'What does the word "morsel" mean in the poem?', options: ['A tall branch', 'A small piece or bite of food', 'A shiny coin', 'A loud song'], correct: 1, why: 'A morsel is a small bite of food held in the Raven’s beak.' }
+          ]
+        },
+        {
+          id: 'e2-sva', section: 'Unit 1 · Grammar', title: 'Subject-Verb Agreement in Action',
+          idea: 'The verb must always match the number (singular/plural) of its subject.',
+          explain: 'Singular subjects take singular verbs (The raven sings). Plural subjects take plural verbs (The birds sing). With "neither...nor" or "either...or", match the verb to the nearer subject.',
+          example: '"Neither the fox nor the crows are hungry." (nearer subject: crows → are)',
+          check: [
+            { q: 'Choose the correct Subject-Verb Agreement: "Neither the fox nor the crows ___ hungry now."', options: ['is', 'are', 'was', 'has'], correct: 1, why: 'With "neither...nor", the verb agrees with the nearer plural subject ("crows" → "are").' },
+            { q: 'Choose the correct verb: "Each of the birds ___ a bright feather."', options: ['have', 'has', 'are', 'were'], correct: 1, why: '"Each" is always singular, so it takes "has".' }
           ]
         }
       ],
       3: [
         {
-          id: 'e3-rama', section: 'Unit 1 / Annual', title: 'Rama to the Rescue & Unit 3 (Neem Baba, Tenses)',
+          id: 'e3-rama', section: 'Unit 1 · Plot', title: 'Rama to the Rescue — Quick Wit in Danger',
           idea: 'Quick wit and calm presence of mind can outsmart danger without panic.',
-          explain: 'A husband and wife notice a thief breaking into their house and cleverly pretend to debate naming their future son "Rama" loudly—calling out to the village kotwal (watchman) Rama, who rushes in and catches the thief. In Unit 3 ("Neem Baba" & "What a Bird Thought"), we learn about medicinal trees and how a little bird’s view of the world expands from shell to nest to sky.',
-          example: 'Direct to Indirect Speech: She said, "I am happy." → She said that she was happy.',
+          explain: 'A husband and wife notice a thief breaking into their house and cleverly pretend to debate naming their future son "Rama" loudly — calling out to the village kotwal (watchman) Rama, who rushes in and catches the thief.',
+          example: 'Strategy: They solved the problem with intelligence instead of shouting "Thief!" and scaring him off.',
           check: [
             { q: 'How did the couple in "Rama to the Rescue" alert the village watchman?', options: ['They rang a temple bell', 'They loudly called out "Rama!" while pretending to choose a baby name', 'They sent a letter', 'They lit a fire'], correct: 1, why: 'The watchman’s name was Rama, so their loud conversation summoned him immediately.' },
+            { q: 'What was Rama’s job in the village?', options: ['A blacksmith', 'The village kotwal (watchman)', 'A farmer', 'A teacher'], correct: 1, why: 'Rama was the alert village watchman who guarded homes at night.' }
+          ]
+        },
+        {
+          id: 'e3-neem', section: 'Unit 3 · Link', title: 'Neem Baba & What a Bird Thought — Perspective',
+          idea: 'Observing nature teaches both traditional wisdom and how our view of the world grows.',
+          explain: 'In "Neem Baba" (Unit 3), every part of the neem tree — leaves, bark, twigs, and oil — offers medicinal and eco-friendly benefits. In "What a Bird Thought", the little bird’s idea of the world expands from a pale-blue shell to a nest, to green leaves, to the vast sky.',
+          example: 'Growth of perspective: shell → nest → leaves → open sky.',
+          check: [
             { q: 'In "Neem Baba" (Unit 3), why is the neem tree called a "magic tree"?', options: ['It grows gold coins', 'Its leaves, bark, twigs, and oil have natural medicinal and insect-repelling properties', 'It walks at night', 'It only grows in snow'], correct: 1, why: 'Neem is widely used in traditional Indian medicine, farming, and hygiene.' },
-            { q: 'Convert to Indirect Speech: He said, "I play chess."', options: ['He said that he plays chess.', 'He said that he played chess.', 'He says that I played chess.', 'He asked if he played chess.'], correct: 1, why: 'Simple present ("play") shifts to simple past ("played") after a past reporting verb ("said").' }
+            { q: 'In "What a Bird Thought", what did the bird first think the world was made of?', options: ['Green leaves', 'A pale blue shell', 'A wide ocean', 'Gold clouds'], correct: 1, why: 'When still inside its egg, the bird thought the whole world was a pale blue shell.' }
+          ]
+        },
+        {
+          id: 'e3-speech', section: 'Unit 1 · Grammar', title: 'Direct & Indirect Speech Basics',
+          idea: 'Reporting someone’s words shifts pronouns and tenses back when the reporting verb is past.',
+          explain: 'Direct speech keeps exact words inside quotation marks. Indirect (reported) speech removes quotes, adds "that", and shifts simple present → simple past and "now/today" → "then/that day".',
+          example: 'She said, "I am happy." → She said that she was happy.',
+          check: [
+            { q: 'Convert to Indirect Speech: He said, "I play chess."', options: ['He said that he plays chess.', 'He said that he played chess.', 'He says that I played chess.', 'He asked if he played chess.'], correct: 1, why: 'Simple present ("play") shifts to simple past ("played") after a past reporting verb ("said").' },
+            { q: 'In Indirect Speech, the word "tomorrow" usually changes to:', options: ['yesterday', 'the next day', 'today', 'right now'], correct: 1, why: 'Time expressions shift forward relative to the past reporting moment.' }
           ]
         }
       ],
       4: [
         {
-          id: 'e4-friends', section: 'Unit 4 · PA-2', title: 'Unit 4: Change of Heart, The Winner, Yoga & Active/Passive Voice',
-          idea: 'True friendship crosses boundaries of species and background through kindness and loyalty.',
-          explain: 'Gajaraj the royal elephant and Buntee the stray dog form a deep bond in the royal stables, refusing to eat when separated. In PA-2 Grammar, Active Voice focuses on the doer ("Gajaraj ate the food"), while Passive Voice focuses on the receiver ("The food was eaten by Gajaraj").',
-          example: 'Adverbs modify verbs/adjectives (e.g., "quietly", "always"); Prepositions show relation ("under the tree", "beside Buntee").',
+          id: 'e4-friends', section: 'Unit 4 · Story', title: 'Change of Heart — Sportsmanship & Fairness',
+          idea: 'True joy in games comes from playing fairly and respecting teammates — win or lose.',
+          explain: 'Prabhat hates losing so much that he only plays games he knows he will win and even cheats at badminton. Watching Surya play cheerfully and fairly in every match teaches Prabhat that enjoying the game matters far more than keeping score.',
+          example: 'Value: Winning by cheating brings emptiness; playing honestly brings lasting joy.',
+          check: [
+            { q: 'What caused Prabhat’s "change of heart" in Unit 4?', options: ['Winning a trophy', 'Seeing Surya enjoy playing fairly even when losing', 'Stopping all sports', 'Buying a new racket'], correct: 1, why: 'Surya’s cheerful sportsmanship showed Prabhat that joy matters more than winning.' },
+            { q: 'Why did Prabhat previously avoid losing?', options: ['He disliked exercise', 'He couldn’t accept defeat and only wanted to win', 'He had no friends', 'He lived far away'], correct: 1, why: 'At first, Prabhat tied his happiness strictly to winning scores.' }
+          ]
+        },
+        {
+          id: 'e4-winner', section: 'Unit 4 · Poem & Wellness', title: 'The Winner & Yoga — A Way of Life',
+          idea: 'Active outdoor play and mindful yoga keep both the body and mind strong.',
+          explain: 'In Georgia Heard’s poem "The Winner", children race barefoot across green grass at dusk until "Night wins!" and calls them indoors. "Yoga — A Way of Life" introduces asanas, pranayama, and balance as India’s timeless gift for physical health and mental calm.',
+          example: 'Personification in "The Winner": "Night wins!" treats darkness like a player winning the game.',
+          check: [
+            { q: 'In "The Winner" (Unit 4), what happens at dusk when the game ends?', options: ['The sun rises', 'Night wins and the children must go home', 'It starts snowing', 'The ball disappears'], correct: 1, why: 'In the poem, "Night wins!" as evening darkness brings play to a close.' },
+            { q: 'Which aspect of health does yoga strengthen?', options: ['Only eyesight', 'Both physical flexibility and mental calm/focus', 'Only running speed', 'Only handwriting'], correct: 1, why: 'Yoga blends breathing, posture, and mindfulness to nurture body and mind.' }
+          ]
+        },
+        {
+          id: 'e4-voice', section: 'Unit 4 · Grammar', title: 'Active & Passive Voice',
+          idea: 'Active voice highlights the doer; passive voice highlights the receiver of the action.',
+          explain: 'To turn Active into Passive: make the object the new subject, add the matching "be" verb (is/are/was/were), use the V3 past participle, and add "by + doer" if needed.',
+          example: 'Active: "Gajaraj ate the food." → Passive: "The food was eaten by Gajaraj."',
           check: [
             { q: 'Identify the Passive Voice sentence:', options: ['The dog chased the ball.', 'The ball was chased by the dog.', 'She writes a diary entry.', 'They played yoga together.'], correct: 1, why: 'In passive voice, the object becomes the subject ("was chased by...").' },
             { q: 'In "Buntee waited patiently outside the stable", which word is an adverb?', options: ['Buntee', 'waited', 'patiently', 'stable'], correct: 2, why: '"Patiently" describes how Buntee waited, making it an adverb of manner.' }
@@ -619,10 +697,30 @@
       ],
       5: [
         {
-          id: 'e5-prayer', section: 'Unit 5 · PA-2', title: 'Unit 5: Hamara Bharat, Prepositions & Conjunctions',
-          idea: 'Gratitude and empathy make friendships meaningful — caring for friends in both joy and sorrow.',
-          explain: 'The poet wishes to be the kind of friend who understands unspoken feelings and stands beside friends without judging. Conjunctions (and, but, because, although) join clauses smoothly.',
-          example: 'Interjections express sudden emotion: "Hurrah!", "Alas!", "Oh!"',
+          id: 'e5-bharat', section: 'Unit 5 · Culture', title: 'Hamara Bharat — Incredible India!',
+          idea: 'India’s strength lies in its unity in diversity — hundreds of crafts, festivals, and traditions.',
+          explain: 'Children from across India share their states’ proud heritage: Aipan folk art (Uttarakhand), Dhokra metal craft (Odisha), Coconut shell craft (Kerala), and Kondapalli toys (Andhra Pradesh) — showing how creativity connects our nation.',
+          example: 'Theme: "Ek Bharat, Shreshtha Bharat" — different regions, one shared pride.',
+          check: [
+            { q: 'What is "Hamara Bharat — Incredible India!" mainly celebrating?', options: ['Only modern cities', 'India’s diverse regional arts, crafts, and cultural heritage', 'Only cricket tournaments', 'Foreign travel'], correct: 1, why: 'Students present unique folk arts and traditional crafts from different Indian states.' },
+            { q: 'Which famous folk art from Uttarakhand uses white rice-paste patterns on red clay?', options: ['Aipan', 'Warli', 'Madhubani', 'Pattachitra'], correct: 0, why: 'Aipan is Uttarakhand’s traditional geometric folk art.' }
+          ]
+        },
+        {
+          id: 'e5-ila', section: 'Unit 5 · Inspiration', title: 'Ila Sachani — Embroidering Dreams with Her Feet',
+          idea: 'Determination and family support can turn any challenge into a masterpiece.',
+          explain: 'Born in Gujarat without usable hands, Ila Sachani refused to give up. Encouraged by her mother and grandmother, she learned to thread needles and create intricate Kathiawar embroidery using her feet — earning national recognition and inspiring millions.',
+          example: 'Life lesson: "Where there is a will, there is a way."',
+          check: [
+            { q: 'Which traditional embroidery style did Ila Sachani master using her feet?', options: ['Chikankari', 'Kathiawar embroidery', 'Banarasi silk', 'Phulkari'], correct: 1, why: 'From Gujarat, Ila mastered intricate Kathiawar embroidery with her feet.' },
+            { q: 'Who encouraged and trained Ila Sachani to stitch with her feet?', options: ['Her mother and grandmother', 'A foreign tourist', 'A factory boss', 'Her school bus driver'], correct: 0, why: 'Her family stood by her and patiently taught her how to thread and sew.' }
+          ]
+        },
+        {
+          id: 'e5-prayer', section: 'Unit 5 · Grammar', title: 'Prepositions, Conjunctions & Interjections',
+          idea: 'Small linking words glue ideas together and show exact time, place, or emotion.',
+          explain: 'Prepositions show relation (in, on, at, under, beside). Conjunctions join words or clauses (and, but, because, although, yet). Interjections express sudden feelings (Bravo!, Alas!, Hurrah!).',
+          example: '"She practiced yoga daily because she wanted better focus."',
           check: [
             { q: 'Choose the correct conjunction: "She practiced yoga daily ___ she wanted better focus."', options: ['but', 'because', 'or', 'unless'], correct: 1, why: '"Because" introduces the reason why she practiced daily.' },
             { q: 'Which word is an interjection in "Bravo! You won the race."?', options: ['You', 'won', 'Bravo!', 'race'], correct: 2, why: '"Bravo!" expresses sudden praise/emotion.' }
@@ -631,13 +729,33 @@
       ],
       6: [
         {
-          id: 'e6-chair', section: 'Unit 5 · PA-2 / Annual', title: 'Unit 5: The Kites, Clauses & Diary/Essay Writing',
-          idea: 'True friends stand by you during hard times; fair-mindedness and sportsmanship matter more than winning.',
-          explain: 'Mario discovers with an invisible magic chair who his real friends are when he falls—only Goga, Julio, and Teresa catch him. In PA-2 Poorvi Unit 4 (Change of Heart, The Winner, Yoga) & Unit 5 (Hamara Bharat), we celebrate inner strength, mindfulness, and India’s diverse heritage.',
-          example: 'Diary Entry format starts with Date, Day, Time, Salutation ("Dear Diary"), and first-person reflection.',
+          id: 'e6-chair', section: 'Unit 5 · Poem', title: 'The Kites — Freedom, Imagination & Imagery',
+          idea: 'Vivid imagery lets readers feel the thrill of flying high above the rooftops.',
+          explain: 'In Daphne Lister’s poem "The Kites", colourful kites soar like birds on the wind. The poet wishes to ride the paper kite up into the sky, looking down at parks, rooftops, and tiny people below.',
+          example: 'Simile: "Up in the air, see the kites fly like coloured birds."',
           check: [
-            { q: 'In "The Winner" (Unit 4), what happens at dusk when the game ends?', options: ['The sun rises', 'Night wins and the children must go home', 'It starts snowing', 'The ball disappears'], correct: 1, why: 'In the poem, "Night wins!" as evening darkness brings play to a close.' },
-            { q: 'Which preposition correctly completes: "Yoga keeps our mind ___ peace."?', options: ['at', 'into', 'over', 'between'], correct: 0, why: 'The standard idiomatic prepositional phrase is "at peace".' }
+            { q: 'In "The Kites", what are the colourful kites compared to?', options: ['Heavy stones', 'Coloured birds floating in the wind', 'Speeding trains', 'Falling leaves'], correct: 1, why: 'The poet compares soaring kites to brightly coloured birds in the sky.' },
+            { q: 'What figure of speech compares two things using "like" or "as"?', options: ['Simile', 'Alliteration', 'Onomatopoeia', 'Hyperbole'], correct: 0, why: 'Similes use "like" or "as" to make vivid comparisons.' }
+          ]
+        },
+        {
+          id: 'e6-clauses', section: 'Unit 5 · Grammar', title: 'Phrases vs. Clauses (Main & Subordinate)',
+          idea: 'A clause has a subject and a finite verb; a phrase does not.',
+          explain: 'An independent (main) clause makes complete sense alone ("the kites soar high"). A dependent (subordinate) clause starts with words like when, because, if, or although and needs a main clause to finish the thought.',
+          example: '"When the wind blows" (dependent clause) + "the kites soar high" (main clause).',
+          check: [
+            { q: 'Which preposition correctly completes: "Yoga keeps our mind ___ peace."?', options: ['at', 'into', 'over', 'between'], correct: 0, why: 'The standard idiomatic prepositional phrase is "at peace".' },
+            { q: 'Which of these is a dependent (subordinate) clause?', options: ['under the blue sky', 'because she practised hard', 'bright yellow kite', 'ran quickly home'], correct: 1, why: 'It has a subject ("she") + verb ("practised") and starts with "because", so it cannot stand alone.' }
+          ]
+        },
+        {
+          id: 'e6-writing', section: 'Unit 5 · Writing', title: 'Diary Entry, Notice & Paragraph Structure',
+          idea: 'Clear structure earns full format marks in every school exam writing task.',
+          explain: 'A Diary Entry starts with Date, Day, Time, and "Dear Diary," in first person. A School Notice sits inside a box with School Name, NOTICE, Date, Heading, Body (What/When/Where), and Name/Post. A strong Paragraph has a Topic Sentence, supporting details, and a conclusion.',
+          example: 'Keep notices crisp (40–50 words) and diaries reflective and personal.',
+          check: [
+            { q: 'Which of these MUST appear at the top of a Diary Entry?', options: ['Box border and "NOTICE"', 'Date, Day, Time, and "Dear Diary,"', 'Receiver’s PIN code', 'Signature of the Principal'], correct: 1, why: 'A diary entry records a personal memory anchored with Date, Day, Time, and salutation.' },
+            { q: 'What is the ideal word limit for a crisp school Notice in Class VI exams?', options: ['5–10 words', '40–50 words', '400–500 words', '1000 words'], correct: 1, why: 'Notices should be concise and factual — typically 40–50 words.' }
           ]
         }
       ]
