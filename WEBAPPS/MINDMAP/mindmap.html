@@ -21,15 +21,15 @@
         <button id="btnRadial" class="active" type="button">Radial</button>
         <button id="btnTree" type="button">Tree</button>
       </div>
-      <button id="btnRecall" class="mm-btn" type="button">🧠 Recall</button>
-      <button id="btnReplay" class="mm-btn accent" type="button" title="Watch the mind map draw step by step">▶ Draw</button>
+      <button id="btnRecall" class="mm-btn" type="button" title="Hide leaves to test yourself">Recall</button>
+      <button id="btnReplay" class="mm-btn accent" type="button" title="Replay drawing">▶</button>
       <button id="btnSpeed" class="mm-btn" type="button" title="Drawing speed">1×</button>
-      <a id="wbLink" class="mm-btn mm-hide-sm" href="../WHITEBOARD/whiteboard.html?subject=MATH&ch=6">🪜 Whiteboard</a>
+      <a id="wbLink" class="mm-btn mm-hide-sm" href="../WHITEBOARD/whiteboard.html?subject=MATH&ch=6">Whiteboard</a>
     </div>
   </header>
 
   <main class="mm-viewport" id="viewport">
-    <svg class="mm-canvas" id="mindmapSvg" aria-label="Interactive Chapter Mind Map">
+    <svg class="mm-canvas" id="mindmapSvg" aria-label="Mind Map">
       <g id="world"></g>
     </svg>
   </main>
@@ -40,8 +40,6 @@
     <button id="zoomIn" type="button" aria-label="Zoom in">+</button>
     <button id="zoomFit" type="button" aria-label="Fit map to screen">Fit</button>
   </div>
-
-  <div class="mm-hint">Drag to pan · Scroll to zoom · ← / → switch chapters · Click any node · + / − fold</div>
 
   <aside class="mm-drawer closed" id="drawer" aria-live="polite">
     <div id="drawerBody"></div>

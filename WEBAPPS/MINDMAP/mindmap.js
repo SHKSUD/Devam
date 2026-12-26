@@ -22,8 +22,8 @@
   const FLAGSHIP_MATH_6 = {
     id: 'root',
     label: 'Perimeter & Area',
-    sub: 'Math · Ch 6 · Core Concept Map',
-    badge: 'Center Topic',
+    sub: 'Math · Ch 6',
+    badge: 'Math · Ch 6',
     color: '#38bdf8',
     detail: {
       text: 'One map connecting the formulas, visual intuition, worked example, and quick recall quiz for Perimeter and Area of rectangles and squares.',
@@ -34,7 +34,7 @@
       {
         id: 'b_formulas',
         label: 'Core Formulas',
-        sub: '4 must-know rules',
+        sub: '',
         badge: 'Formulas',
         color: '#38bdf8',
         detail: {
@@ -63,7 +63,7 @@
       {
         id: 'b_intuition',
         label: 'Visual Intuition',
-        sub: 'See it before solving',
+        sub: '',
         badge: 'Intuition',
         color: '#a78bfa',
         detail: {
@@ -88,8 +88,8 @@
       {
         id: 'b_example',
         label: 'Worked Example',
-        sub: '12 m × 8 m garden',
-        badge: 'Step-by-Step',
+        sub: '12 m × 8 m',
+        badge: 'Example',
         color: '#34d399',
         detail: { text: 'Follow these 3 clean steps on any exam word problem so you never drop a mark on units or calculations.', formula: 'Given → Formula → Answer + Unit' },
         children: [
@@ -109,9 +109,9 @@
       },
       {
         id: 'b_quiz',
-        label: 'Quick Recall Quiz',
-        sub: 'Tap to test yourself',
-        badge: 'Active Recall',
+        label: 'Quick Quiz',
+        sub: '',
+        badge: 'Quiz',
         color: '#fbbf24',
         detail: { text: 'Click any question node below to answer inside this card. Try Recall Mode in the top bar to hide all map hints first!' },
         children: [
@@ -201,8 +201,8 @@
     });
     const quizNodes = quizPool.slice(0, 3).map((q, idx) => ({
       id: `q_${idx}`,
-      label: `Q${idx + 1}: ${trunc(q.q, 20)}`,
-      sub: 'Tap to answer',
+      label: `Q${idx + 1}: ${trunc(q.q, 22)}`,
+      sub: '',
       badge: `Quiz · Q${idx + 1}`,
       color: '#fbbf24',
       quiz: {
@@ -218,36 +218,36 @@
     if (pdfPath) {
       actionNodes.push({
         id: 'a_pdf',
-        label: 'NCERT Chapter PDF',
-        sub: `Open Ch ${chNum}`,
-        badge: 'Textbook',
+        label: 'Chapter PDF',
+        sub: '',
+        badge: 'PDF',
         color: '#34d399',
-        detail: { text: `Read the official NCERT PDF for ${chTitle} directly.` },
-        link: { label: '📄 Open Chapter PDF', href: pdfPath, external: true }
+        detail: { text: chTitle },
+        link: { label: 'Open PDF', href: pdfPath, external: true }
       });
     }
     if (vid) {
       actionNodes.push({
         id: 'a_vid',
-        label: trunc(vid.title, 24),
-        sub: vid.duration || 'Video Guide',
+        label: 'Video Lesson',
+        sub: vid.duration || '',
         badge: 'Video',
         color: '#34d399',
-        detail: { text: vid.description || `Curated video guide for ${chTitle}.`, example: `Source: ${vid.source || 'Curated'}` },
+        detail: { text: vid.title || chTitle, example: vid.description || '' },
         link: vid.embedId
-          ? { label: '▶ Watch Video', href: `https://www.youtube.com/watch?v=${encodeURIComponent(vid.embedId)}`, external: true }
-          : (ytSearchUrl ? { label: '🔍 Search Ad-Free Video', href: ytSearchUrl, external: true } : null)
+          ? { label: 'Watch Video', href: `https://www.youtube.com/watch?v=${encodeURIComponent(vid.embedId)}`, external: true }
+          : (ytSearchUrl ? { label: 'Search Video', href: ytSearchUrl, external: true } : null)
       });
     }
     if (wbUrl) {
       actionNodes.push({
         id: 'a_wb',
-        label: 'Whiteboard Solver',
-        sub: 'Step-by-step practice',
-        badge: 'Interactive',
+        label: 'Whiteboard',
+        sub: '',
+        badge: 'Board',
         color: '#34d399',
-        detail: { text: `Practice guided steps and Jumble Puzzles for ${chTitle} on the interactive Whiteboard.` },
-        link: { label: '🪜 Open Whiteboard', href: wbUrl, external: false }
+        detail: { text: chTitle },
+        link: { label: 'Open Whiteboard', href: wbUrl, external: false }
       });
     }
 
@@ -256,43 +256,43 @@
       children.push({
         id: 'b_concepts',
         label: 'Key Concepts',
-        sub: `${conceptNodes.length} core idea${conceptNodes.length === 1 ? '' : 's'}`,
+        sub: '',
         badge: 'Concepts',
         color: accent,
-        detail: { text: conceptsList[0].idea || `Core ideas for ${chTitle}.`, example: conceptsList[0].explain || '' },
+        detail: { text: conceptsList[0].idea || '', example: conceptsList[0].explain || '' },
         children: conceptNodes
       });
     }
     if (ruleNodes.length) {
       children.push({
         id: 'b_rules',
-        label: sub.id === 'HINDI' || sub.id === 'SANSKRIT' ? 'व्याकरण / सूत्र' : 'Rules & Reference',
-        sub: `${ruleNodes.length} quick takeaways`,
-        badge: 'Reference',
+        label: sub.id === 'HINDI' || sub.id === 'SANSKRIT' ? 'व्याकरण / सूत्र' : 'Rules',
+        sub: '',
+        badge: 'Rules',
         color: '#a78bfa',
-        detail: { text: `Fast-revision formulas, rules, and grammar anchors from ${sub.name} reference sheets.` },
+        detail: { text: `${sub.name} quick-reference rules.` },
         children: ruleNodes
       });
     }
     if (actionNodes.length) {
       children.push({
         id: 'b_study',
-        label: 'Study Resources',
-        sub: 'PDF · Video · Board',
-        badge: 'Actions',
+        label: 'Resources',
+        sub: '',
+        badge: 'Links',
         color: '#34d399',
-        detail: { text: 'Jump straight from this mind map into the textbook PDF, curated video, or step-by-step Whiteboard solver.' },
+        detail: { text: `${sub.name} · Ch ${chNum}` },
         children: actionNodes
       });
     }
     if (quizNodes.length) {
       children.push({
         id: 'b_quiz',
-        label: 'Quick Recall Quiz',
-        sub: `${quizNodes.length} self-check Qs`,
-        badge: 'Active Recall',
+        label: 'Quick Quiz',
+        sub: '',
+        badge: 'Quiz',
         color: '#fbbf24',
-        detail: { text: 'Tap any question node to test your understanding right inside this drawer. Turn on Recall Mode to hide all labels first!' },
+        detail: { text: 'Test recall directly in this panel.' },
         children: quizNodes
       });
     }
@@ -300,7 +300,7 @@
     return {
       id: 'root',
       label: trunc(chTitle, 24),
-      sub: `${sub.name} · Ch ${chNum} · ${sub.book}`,
+      sub: `${sub.name} · Ch ${chNum}`,
       badge: `${sub.name} · Ch ${chNum}`,
       color: accent,
       detail: {
@@ -342,7 +342,7 @@
 
   const statusEl = document.createElement('div');
   statusEl.className = 'mm-draw-status hidden';
-  statusEl.innerHTML = `<span class="mm-draw-dot"></span><span id="drawStatusText">Drawing concept…</span><button class="mm-skip-btn" id="btnSkipDraw" type="button">Show all</button>`;
+  statusEl.innerHTML = `<span class="mm-draw-dot"></span><span id="drawStatusText"></span><button class="mm-skip-btn" id="btnSkipDraw" type="button">Skip</button>`;
   document.body.appendChild(statusEl);
   const statusText = document.getElementById('drawStatusText');
   const statusDot = statusEl.querySelector('.mm-draw-dot');
@@ -369,7 +369,7 @@
     const sub = SUBJECTS.find(s => s.id === state.subjectId) || SUBJECTS[0];
     chapterSelect.innerHTML = sub.chapters.map((title, idx) => {
       const ch = idx + 1;
-      return `<option value="${ch}" ${ch === state.chNum ? 'selected' : ''}>Ch ${String(ch).padStart(2, '0')} · ${escapeHtml(trunc(title, 30))}</option>`;
+      return `<option value="${ch}" ${ch === state.chNum ? 'selected' : ''}>${String(ch).padStart(2, '0')} · ${escapeHtml(trunc(title, 30))}</option>`;
     }).join('');
   }
 
@@ -585,7 +585,7 @@
     if (rootEl) {
       statusDot.style.background = MAP_DATA.color;
       statusDot.style.boxShadow = `0 0 10px ${MAP_DATA.color}`;
-      statusText.textContent = `Center: ${MAP_DATA.label}`;
+      statusText.textContent = MAP_DATA.label;
       schedule(t, () => {
         rootEl.classList.remove('anim-hidden');
         rootEl.classList.add('anim-visible');
@@ -600,7 +600,7 @@
       schedule(t, () => {
         statusDot.style.background = branch.color;
         statusDot.style.boxShadow = `0 0 10px ${branch.color}`;
-        statusText.textContent = `${bi + 1}/${MAP_DATA.children.length} · ${branch.label}`;
+        statusText.textContent = branch.label;
         if (bEdge) {
           bEdge.classList.remove('anim-hidden');
           void bEdge.getBoundingClientRect();
@@ -692,34 +692,35 @@
       });
       g.appendChild(rect);
 
-      if (!isRoot) {
+      if (!isRoot && !isBranch) {
         g.appendChild(svgEl('circle', {
-          cx: -p.w / 2 + 14, cy: 0, r: isBranch ? 5 : 4,
+          cx: -p.w / 2 + 14, cy: 0, r: 4,
           fill: isMasked ? '#fbbf24' : n.color
         }));
       }
 
+      const hasSub = !isMasked && Boolean(n.sub);
       const title = svgEl('text', {
         class: 'mm-node-title',
-        x: isRoot ? 0 : -p.w / 2 + 26,
-        y: n.sub ? -6 : 1,
-        'text-anchor': isRoot ? 'middle' : 'start',
+        x: (isRoot || isMasked) ? 0 : isBranch ? -p.w / 2 + 20 : -p.w / 2 + 26,
+        y: hasSub ? -6 : 1,
+        'text-anchor': (isRoot || isMasked) ? 'middle' : 'start',
         'dominant-baseline': 'central',
-        'font-size': isRoot ? 15.5 : isBranch ? 13.5 : 12.2
+        'font-size': isRoot ? 15.5 : isMasked ? 16 : isBranch ? 13.5 : 12.2
       });
-      title.textContent = isMasked ? 'Tap to recall ?' : n.label;
+      title.textContent = isMasked ? '?' : n.label;
       g.appendChild(title);
 
-      if (n.sub) {
+      if (hasSub) {
         const sub = svgEl('text', {
           class: 'mm-node-sub',
-          x: isRoot ? 0 : -p.w / 2 + 26,
+          x: isRoot ? 0 : isBranch ? -p.w / 2 + 20 : -p.w / 2 + 26,
           y: isRoot ? 15 : 12,
           'text-anchor': isRoot ? 'middle' : 'start',
           'dominant-baseline': 'central',
           'font-size': isRoot ? 11.2 : 10.6
         });
-        sub.textContent = isMasked ? n.badge : n.sub;
+        sub.textContent = n.sub;
         g.appendChild(sub);
       }
 
@@ -780,7 +781,7 @@
     const padLeft = 36;
     const padRight = drawerOpen ? 386 : 36;
     const padTop = 24;
-    const padBottom = 86;
+    const padBottom = 64;
 
     const svgH = Math.max(240, rect.height - 62);
     const availW = Math.max(260, rect.width - padLeft - padRight);
@@ -849,7 +850,7 @@
     if (state.subjectId !== 'FRENCH') {
       html += `
         <div class="mm-drawer-actions">
-          <a class="mm-btn accent" style="flex:1;justify-content:center;" href="../WHITEBOARD/whiteboard.html?subject=${state.subjectId}&ch=${state.chNum}">🪜 Practice on Whiteboard</a>
+          <a class="mm-btn accent" style="flex:1;justify-content:center;" href="../WHITEBOARD/whiteboard.html?subject=${state.subjectId}&ch=${state.chNum}">Open Whiteboard</a>
         </div>
       `;
     }
@@ -963,9 +964,9 @@
     e.currentTarget.classList.toggle('active', state.recallMode);
     if (state.recallMode) {
       state.revealedIds = new Set(['root']);
-      e.currentTarget.textContent = '👁 Reveal';
+      e.currentTarget.textContent = 'Reveal';
     } else {
-      e.currentTarget.textContent = '🧠 Recall';
+      e.currentTarget.textContent = 'Recall';
     }
     render(false);
   });

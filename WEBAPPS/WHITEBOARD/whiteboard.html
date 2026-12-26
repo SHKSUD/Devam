@@ -17,14 +17,14 @@
       <div class="aa-wrap">
         <button class="aa-btn" id="aaBtn" type="button" aria-expanded="false" aria-controls="aaPopover" title="Whiteboard font size &amp; typing speed">Aa</button>
         <div class="aa-popover" id="aaPopover" hidden>
-          <p class="aa-label">Whiteboard Text Size</p>
+          <p class="aa-label">Text Size</p>
           <div class="aa-group" id="aaSizeGroup">
             <button type="button" class="aa-opt" data-size="sm">S</button>
             <button type="button" class="aa-opt" data-size="md">M</button>
             <button type="button" class="aa-opt" data-size="lg">L</button>
             <button type="button" class="aa-opt" data-size="xl">XL</button>
           </div>
-          <p class="aa-label">Typing Speed</p>
+          <p class="aa-label">Speed</p>
           <div class="aa-group" id="aaSpeedGroup">
             <button type="button" class="aa-opt" data-speed="slow">Slow</button>
             <button type="button" class="aa-opt" data-speed="normal">Norm</button>
@@ -36,18 +36,18 @@
       <button class="focus-btn" id="focusModeBtn" type="button" aria-pressed="false" title="Focus mode: Question and Whiteboard only (F)">⛶ <span class="focus-lbl">Focus</span></button>
     </div>
   </header>
-  <button class="focus-exit-fab" id="focusExitBtn" type="button" aria-label="Exit focus mode">✕ Exit Focus</button>
+  <button class="focus-exit-fab" id="focusExitBtn" type="button" aria-label="Exit focus mode">✕ Exit</button>
 
   <main class="wrap">
     <div class="controls-row">
       <div class="tier-seg" role="tablist" aria-label="Difficulty level">
-        <button class="tier-btn active" data-level="1">L1 · Starter</button>
-        <button class="tier-btn" data-level="2">L2 · Builder</button>
-        <button class="tier-btn" data-level="3">L3 · Boss</button>
+        <button class="tier-btn active" data-level="1">L1</button>
+        <button class="tier-btn" data-level="2">L2</button>
+        <button class="tier-btn" data-level="3">L3</button>
       </div>
       <div class="mode-wrap">
         <span class="ch-progress-pill" id="chProgressPill">✓ 0 / 30</span>
-        <span class="mode-hint" id="modeHint">Step-by-step on board</span>
+        <span class="mode-hint" id="modeHint" hidden></span>
         <div class="mode-switch" role="tablist" aria-label="Practice mode">
           <button class="mode-btn active" data-mode="guided" title="Reveal exact minimum steps one by one">Guided</button>
           <button class="mode-btn" data-mode="jumble" title="Arrange shuffled steps in order">Jumble</button>
@@ -66,7 +66,6 @@
 
     <section class="card" id="questionCard"></section>
     <section class="card" id="workArea"></section>
-    <div class="kbd-tip">Shortcuts: ← / → change question · 1 / 2 / 3 switch level · F focus mode</div>
   </main>
 
   <div class="mobile-dock" id="mobileDock" aria-label="Quick actions">

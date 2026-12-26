@@ -767,14 +767,14 @@ function renderIvePractice() {
         </div>
       </div>
 
-      <div class="ive-today-label" style="margin-top:8px;">🪜 STEP-BY-STEP WHITEBOARD SOLVER (GUIDED + JUMBLE)</div>
+      <div class="ive-today-label" style="margin-top:8px;">WHITEBOARD &amp; MIND MAPS</div>
       <div class="ive-hairline-table" style="margin-bottom:32px;">
         <a class="ive-hairline-row" style="text-decoration:none;color:inherit;" href="WEBAPPS/MINDMAP/mindmap.html?subject=MATH&ch=6">
           <div class="ive-row-left">
             <span class="ive-subject-dot" style="background:#38BDF8;"></span>
             <div>
-              <div class="ive-row-title">Interactive Mind Maps · All 76 Chapters</div>
-              <div class="ive-row-sub">Slow step-by-step drawing · Radial/Tree · Recall Mode · Inline Quiz</div>
+              <div class="ive-row-title">Mind Maps · 76 Chapters</div>
+              <div class="ive-row-sub">Radial · Tree · Recall</div>
             </div>
           </div>
           <div class="ive-row-right">
@@ -784,7 +784,7 @@ function renderIvePractice() {
         ${typeof getWhiteboardSubjectRowsHtml === 'function' ? getWhiteboardSubjectRowsHtml(false) : ''}
       </div>
 
-      <div class="ive-today-label" style="margin-top:8px;">TERM &amp; CHAPTER QUIZZES (25–30 EXAM · 15+ REGULAR)</div>
+      <div class="ive-today-label" style="margin-top:8px;">QUIZZES</div>
       <div class="ive-hairline-table" style="margin-bottom:40px;">
         ${['SCIENCE', 'MATH', 'SSC', 'HINDI', 'ENGLISH', 'SANSKRIT'].map((id) => {
           const s = SUBJECTS.find(x => x.id === id);
@@ -797,7 +797,7 @@ function renderIvePractice() {
                 <span class="ive-subject-dot" style="background:${col};"></span>
                 <div>
                   <div class="ive-row-title">${escapeHtml(SUBJECT_SHORT_NAMES[s.id] || s.name)} Quiz</div>
-                  <div class="ive-row-sub">Up to 25–30 chapter-stratified Exam questions from ${escapeHtml(s.book)}${annChs ? ` (${annChs.length} Chs)` : ''}</div>
+                  <div class="ive-row-sub">${escapeHtml(s.book)}${annChs ? ` · ${annChs.length} ch` : ''}</div>
                 </div>
               </div>
               <div class="ive-row-right" style="gap:8px;">
@@ -809,14 +809,14 @@ function renderIvePractice() {
         }).join('')}
       </div>
 
-      <div class="ive-today-label">60-MARK ANNUAL EXAM PAPERS (BLOOM PUBLIC SCHOOL)</div>
+      <div class="ive-today-label">EXAM PAPERS</div>
       <div class="ive-hairline-table" style="margin-bottom:40px;">
         <button class="ive-hairline-row" onclick="openAnnualPaperStudio('SCIENCE')">
           <div class="ive-row-left">
             <span class="ive-subject-dot" style="background:#16A34A;"></span>
             <div>
-              <div class="ive-row-title">Science — 60-Mark Annual Exam Paper</div>
-              <div class="ive-row-sub">31 questions · 2h 30m timer · Socratic hints, scratchpad &amp; school print replica</div>
+              <div class="ive-row-title">Science · 60M</div>
+              <div class="ive-row-sub">31 Qs · 2h 30m</div>
             </div>
           </div>
           <div class="ive-row-right"><span>Open</span><span class="ive-row-chevron">›</span></div>
@@ -826,8 +826,8 @@ function renderIvePractice() {
           <div class="ive-row-left">
             <span class="ive-subject-dot" style="background:#2563EB;"></span>
             <div>
-              <div class="ive-row-title">Maths — 60-Mark Annual Exam Paper</div>
-              <div class="ive-row-sub">29 questions · 2h 30m timer · Socratic hints, scratchpad &amp; school print replica</div>
+              <div class="ive-row-title">Maths · 60M</div>
+              <div class="ive-row-sub">29 Qs · 2h 30m</div>
             </div>
           </div>
           <div class="ive-row-right"><span>Open</span><span class="ive-row-chevron">›</span></div>
@@ -837,8 +837,8 @@ function renderIvePractice() {
           <div class="ive-row-left">
             <span class="ive-subject-dot" style="background:#D97706;"></span>
             <div>
-              <div class="ive-row-title">Social Science — 60-Mark Annual Exam Paper</div>
-              <div class="ive-row-sub">27 questions + India Map skill · 2h 30m timer · Socratic hints &amp; marking scheme</div>
+              <div class="ive-row-title">Social Science · 60M</div>
+              <div class="ive-row-sub">27 Qs + Map · 2h 30m</div>
             </div>
           </div>
           <div class="ive-row-right"><span>Open</span><span class="ive-row-chevron">›</span></div>
@@ -848,22 +848,22 @@ function renderIvePractice() {
           <div class="ive-row-left">
             <span class="ive-subject-dot" style="background:#DB2777;"></span>
             <div>
-              <div class="ive-row-title">English (Poorvi) — 25M PA-2 &amp; 60M Exam Paper</div>
-              <div class="ive-row-sub">Reading Comprehension, Grammar, Creative Writing &amp; Literature · Timed &amp; printable</div>
+              <div class="ive-row-title">English · 25M / 60M</div>
+              <div class="ive-row-sub">PA-2 &amp; Annual</div>
             </div>
           </div>
           <div class="ive-row-right"><span>Open</span><span class="ive-row-chevron">›</span></div>
         </button>
       </div>
 
-      <div class="ive-today-label">PUZZLES &amp; INTERACTIVE LABS</div>
+      <div class="ive-today-label">LABS &amp; PUZZLES</div>
       <div class="ive-hairline-table">
         <button class="ive-hairline-row" onclick="switchTab('quest')">
           <div class="ive-row-left">
             <span class="ive-row-num">01</span>
             <div>
-              <div class="ive-row-title">Today's Curiosity Quest${quest ? `: ${escapeHtml(quest.title)}` : ''}</div>
-              <div class="ive-row-sub">One daily thinking puzzle with step-by-step hints</div>
+              <div class="ive-row-title">Daily Quest${quest ? `: ${escapeHtml(quest.title)}` : ''}</div>
+              <div class="ive-row-sub">Thinking puzzle</div>
             </div>
           </div>
           <div class="ive-row-right"><span class="ive-row-chevron">›</span></div>
@@ -874,7 +874,7 @@ function renderIvePractice() {
             <span class="ive-row-num">02</span>
             <div>
               <div class="ive-row-title">Interactive Labs (${WEBAPPS_DATA.length})</div>
-              <div class="ive-row-sub">Data Handling chart builder, 50-question Number Play &amp; NCERT sandbox</div>
+              <div class="ive-row-sub">Visual math &amp; science labs</div>
             </div>
           </div>
           <div class="ive-row-right"><span class="ive-row-chevron">›</span></div>
@@ -884,8 +884,8 @@ function renderIvePractice() {
           <div class="ive-row-left">
             <span class="ive-row-num">03</span>
             <div>
-              <div class="ive-row-title">Frontier Deep Learning Lab (${(DEEP_LEARNING_DATA.missions || []).length} Simulators)</div>
-              <div class="ive-row-sub">SpaceX rockets, YC compounding, RSA prime locks, biomimicry &amp; Eratosthenes</div>
+              <div class="ive-row-title">Deep Learning Lab (${(DEEP_LEARNING_DATA.missions || []).length})</div>
+              <div class="ive-row-sub">Interactive STEM simulators</div>
             </div>
           </div>
           <div class="ive-row-right"><span>Explore</span><span class="ive-row-chevron">›</span></div>
@@ -983,7 +983,7 @@ function renderIveMore() {
       <div class="ive-page-header">
         <div>
           <h1 class="ive-page-title">More</h1>
-          <p class="ive-page-sub">Reference tables, school sample PDFs, exam dates, focus music, and appearance.</p>
+          <p class="ive-page-sub">Search, study tools, and settings.</p>
         </div>
       </div>
 
@@ -1005,8 +1005,8 @@ function renderIveMore() {
           <div class="ive-row-left">
             <span class="ive-row-num">🧠</span>
             <div>
-              <div class="ive-row-title">Interactive Mind Maps (All 76 Chapters)</div>
-              <div class="ive-row-sub">Slow animated drawing, Radial &amp; Tree layouts, Recall Mode &amp; Quick Quiz</div>
+              <div class="ive-row-title">Mind Maps · 76 Chapters</div>
+              <div class="ive-row-sub">Radial · Tree · Recall</div>
             </div>
           </div>
           <div class="ive-row-right"><span>Open</span><span class="ive-row-chevron">›</span></div>
@@ -1015,8 +1015,8 @@ function renderIveMore() {
           <div class="ive-row-left">
             <span class="ive-row-num">🚀</span>
             <div>
-              <div class="ive-row-title">Frontier Deep Learning Lab (${(DEEP_LEARNING_DATA.missions || []).length} Simulators)</div>
-              <div class="ive-row-sub">First-principles derivations, 10-second prediction gates &amp; live physics/math labs</div>
+              <div class="ive-row-title">Deep Learning Lab (${(DEEP_LEARNING_DATA.missions || []).length})</div>
+              <div class="ive-row-sub">First-principles STEM sims</div>
             </div>
           </div>
           <div class="ive-row-right"><span>Open</span><span class="ive-row-chevron">›</span></div>
@@ -1026,8 +1026,8 @@ function renderIveMore() {
           <div class="ive-row-left">
             <span class="ive-row-num">⏱</span>
             <div>
-              <div class="ive-row-title">Focus Mode (Pomodoro + Split PDF)</div>
-              <div class="ive-row-sub">25m/50m timer, ambient sound, and side-by-side textbook notes</div>
+              <div class="ive-row-title">Focus Mode</div>
+              <div class="ive-row-sub">Timer &amp; split PDF</div>
             </div>
           </div>
           <div class="ive-row-right"><span>${appState.focusSessions || 0} sessions</span><span class="ive-row-chevron">›</span></div>
