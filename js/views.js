@@ -52,10 +52,14 @@ function setStudyMode(mode) {
 }
 
 function openDeepSplitChapter(subjectId, chapterNum) {
-  const sub = SUBJECTS.find(s => s.id === subjectId);
+  const c6Subs = (typeof CLASS_DATA !== 'undefined' && CLASS_DATA['6'] && CLASS_DATA['6'].subjects) || [];
+  const sub = SUBJECTS.find(s => s.id === subjectId) || c6Subs.find(s => s.id === subjectId);
   if (!sub) return;
   const chTitle = sub.chapters[chapterNum - 1] || `Chapter ${chapterNum}`;
-  openChapter(subjectId, chapterNum);
+  // Stay inside Deep Learning workbench so NCERT PDF docks on the left while the live simulator stays interactive on the right
+  if (appState.activeTab !== 'deep') {
+    openChapter(subjectId, chapterNum);
+  }
   openReader(sub.filePattern(chapterNum), `${sub.name} — Chapter ${chapterNum}: ${chTitle}`, sub.code, {
     preferSplit: true,
     subjectId: sub.id,
@@ -233,6 +237,11 @@ function renderIveHome() {
             <button class="btn-suave" onclick="openDeepSplitChapter('${sub.id}', ${chNum})">
               ◫ Split-View ${escapeHtml(SUBJECT_SHORT_NAMES[sub.id] || sub.name)} Ch ${chNum}
             </button>
+            ${DEEP_LEARNING_DATA.isFallbackClass6 ? `
+              <button class="btn-suave" onclick="setActiveClass('6')" title="Switch workspace back to Class VI">
+                Switch to Class VI ›
+              </button>
+            ` : ''}
           </div>
         </div>
 
@@ -263,7 +272,7 @@ function renderIveHome() {
         </div>
 
         <div class="deep-mission-grid">
-          ${filteredMissions.slice(0, 6).map(m => {
+          ${filteredMissions.map(m => {
             const vMeta = dlVerts.find(v => v.id === m.vertical) || {};
             const solved = Boolean(appState.deepMastered[m.id]);
             return `
@@ -580,12 +589,18 @@ function renderIveLearn() {
           <h1 class="ive-page-title">Learn</h1>
           <p class="ive-page-sub">${escapeHtml(sub.name)} &nbsp;·&nbsp; ${escapeHtml(sub.book)} &nbsp;·&nbsp; ${sub.count} chapters</p>
         </div>
-        ${sub.syllabus ? `
-          <button class="ive-quiet-accent-link" onclick="openReader('${escapeJs(sub.syllabus)}', '${escapeJs(sub.name)} Syllabus', 'SYLLABUS', { subjectId: '${sub.id}' })">
-            <span>Syllabus PDF</span>
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+          <button class="ive-quiet-accent-link" onclick="switchTab('deep')">
+            <span>🚀 Deep Learning Lab</span>
             <span>›</span>
           </button>
-        ` : ''}
+          ${sub.syllabus ? `
+            <button class="ive-quiet-accent-link" onclick="openReader('${escapeJs(sub.syllabus)}', '${escapeJs(sub.name)} Syllabus', 'SYLLABUS', { subjectId: '${sub.id}' })">
+              <span>Syllabus PDF</span>
+              <span>›</span>
+            </button>
+          ` : ''}
+        </div>
       </div>
 
       <div class="ive-text-tabs" role="tablist" aria-label="Select Subject">
@@ -618,10 +633,8 @@ function renderIveLearn() {
             metaParts.push('NCERT PDF');
           }
 
-          const wbUrl = typeof getWhiteboardUrl === 'function' ? getWhiteboardUrl(sub.id, chNum) : '';
-
           return `
-            <div class="ive-hairline-row" style="cursor:pointer;" onclick="openChapter('${sub.id}', ${chNum})">
+            <button class="ive-hairline-row" onclick="openChapter('${sub.id}', ${chNum})">
               <div class="ive-row-left">
                 <span class="ive-row-num ${done ? 'done' : ''}">${done ? '✓' : numStr}</span>
                 <div>
@@ -629,11 +642,10 @@ function renderIveLearn() {
                   <div class="ive-row-sub">${escapeHtml(metaParts.join('  ·  '))}</div>
                 </div>
               </div>
-              <div class="ive-row-right" style="gap:8px;">
-                ${wbUrl ? `<a class="btn-suave" style="font-size:11px;padding:4px 10px;text-decoration:none;" href="${wbUrl}" onclick="event.stopPropagation();">🪜 Whiteboard</a>` : ''}
+              <div class="ive-row-right">
                 <span class="ive-row-chevron">›</span>
               </div>
-            </div>
+            </button>
           `;
         }).join('')}
       </div>
@@ -756,6 +768,17 @@ function renderIvePractice() {
           </div>
           <div class="ive-row-right"><span class="ive-row-chevron">›</span></div>
         </button>
+
+        <button class="ive-hairline-row" onclick="switchTab('deep')">
+          <div class="ive-row-left">
+            <span class="ive-row-num">03</span>
+            <div>
+              <div class="ive-row-title">Frontier Deep Learning Lab (${(DEEP_LEARNING_DATA.missions || []).length} Simulators)</div>
+              <div class="ive-row-sub">SpaceX rockets, YC compounding, RSA prime locks, biomimicry &amp; Eratosthenes</div>
+            </div>
+          </div>
+          <div class="ive-row-right"><span>Explore</span><span class="ive-row-chevron">›</span></div>
+        </button>
       </div>
     </div>
   `;
@@ -867,6 +890,16 @@ function renderIveMore() {
 
       <div class="ive-today-label">STUDY MODES</div>
       <div class="ive-hairline-table" style="margin-bottom:36px;">
+        <button class="ive-hairline-row" onclick="switchTab('deep')">
+          <div class="ive-row-left">
+            <span class="ive-row-num">🚀</span>
+            <div>
+              <div class="ive-row-title">Frontier Deep Learning Lab (${(DEEP_LEARNING_DATA.missions || []).length} Simulators)</div>
+              <div class="ive-row-sub">First-principles derivations, 10-second prediction gates &amp; live physics/math labs</div>
+            </div>
+          </div>
+          <div class="ive-row-right"><span>Open</span><span class="ive-row-chevron">›</span></div>
+        </button>
         ${typeof getWhiteboardSubjectRowsHtml === 'function' ? getWhiteboardSubjectRowsHtml(true) : ''}
         <button class="ive-hairline-row" onclick="switchTab('focus')">
           <div class="ive-row-left">

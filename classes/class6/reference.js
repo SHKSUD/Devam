@@ -515,6 +515,20 @@
       description: 'Organising unstructured information into readable frequency charts and visual bars.'
     },
     {
+      id: 'vid_math_ch5',
+      subjectId: 'MATH',
+      subjectName: 'Mathematics',
+      chapterNum: 5,
+      chapterTitle: 'Prime Time',
+      title: 'Factors, Multiples, Prime Factorisation, HCF & LCM',
+      duration: '20 min',
+      source: 'Khan Academy India',
+      embedId: '',
+      embedUrl: '',
+      khanQuery: 'prime factorisation factors multiples class 6 ganita prakash khan academy',
+      description: 'Master prime vs composite numbers, factor trees, division method, and finding HCF and LCM.'
+    },
+    {
       id: 'vid_math_ch6',
       subjectId: 'MATH',
       subjectName: 'Mathematics',
@@ -541,6 +555,48 @@
       embedUrl: 'https://www.youtube-nocookie.com/embed/videoseries?list=PL4wbsp29g8758XvX9k_p2bX8Q1mZ_xV5k',
       khanQuery: 'class 6 fractions ncert ganita prakash',
       description: 'Fraction number line representations, equivalent fractions, and simplest forms.'
+    },
+    {
+      id: 'vid_math_ch8',
+      subjectId: 'MATH',
+      subjectName: 'Mathematics',
+      chapterNum: 8,
+      chapterTitle: 'Playing with Constructions',
+      title: 'Constructing Circles, Squares & Rectangles with Compass and Ruler',
+      duration: '17 min',
+      source: 'Khan Academy India',
+      embedId: '',
+      embedUrl: '',
+      khanQuery: 'construction of circle compass ruler class 6 ganita prakash khan academy',
+      description: 'Step-by-step compass and straightedge techniques to construct accurate circles, arcs, and right-angled figures.'
+    },
+    {
+      id: 'vid_math_ch9',
+      subjectId: 'MATH',
+      subjectName: 'Mathematics',
+      chapterNum: 9,
+      chapterTitle: 'Symmetry',
+      title: 'Multiple Lines of Symmetry & Mirror Reflection',
+      duration: '15 min',
+      source: 'Khan Academy India',
+      embedId: 'jg84L1LTqe4',
+      embedUrl: 'https://www.youtube-nocookie.com/embed/jg84L1LTqe4',
+      khanQuery: 'symmetry multiple lines of symmetry class 6 ganita prakash khan academy',
+      description: 'Identify lines of symmetry in polygons, letters, and patterns using reflection and rotational intuition.'
+    },
+    {
+      id: 'vid_math_ch10',
+      subjectId: 'MATH',
+      subjectName: 'Mathematics',
+      chapterNum: 10,
+      chapterTitle: 'The Other Side of Zero (Integers)',
+      title: 'Negative Numbers, Integers & Number Line Operations',
+      duration: '19 min',
+      source: 'Khan Academy India',
+      embedId: '',
+      embedUrl: '',
+      khanQuery: 'integers negative numbers number line class 6 ganita prakash khan academy',
+      description: 'Understand integers on the number line, compare positive and negative values, and add or subtract visually.'
     },
   
     // SCIENCE — All 13 NCERT Curiosity Chapters Stitched with Khan Academy Topic Sequences
