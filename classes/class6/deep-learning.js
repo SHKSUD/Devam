@@ -94,6 +94,7 @@
       sim: {
         type: 'rocket_twr',
         title: 'Starship Liftoff & T/W Physics Simulator',
+        targetGoal: 'Goal: Tune thrust & mass to reach Optimal Liftoff (T/W ≥ 1.25×) without wasting dead dry mass.',
         controls: [
           { key: 'thrustMN', label: 'Total Engine Thrust', min: 20, max: 90, step: 1, default: 75, unit: 'MN' },
           { key: 'fuelTonnes', label: 'Propellant Load', min: 1000, max: 4000, step: 50, default: 3400, unit: 't' },
@@ -167,6 +168,7 @@
       sim: {
         type: 'heat_shield',
         title: 'Orbital Re-entry & Ceramic Tile Thermal Drop Lab',
+        targetGoal: 'Goal: Keep inner steel hull safely ≤ 175 °C at orbital entry speed (7.8 km/s).',
         controls: [
           { key: 'entrySpeedKms', label: 'Atmosphere Entry Speed', min: 4, max: 11, step: 0.2, default: 7.8, unit: 'km/s' },
           { key: 'tileThicknessMm', label: 'Silica Tile Thickness', min: 20, max: 80, step: 2, default: 45, unit: 'mm' }
@@ -238,6 +240,7 @@
       sim: {
         type: 'mars_window',
         title: 'Hohmann Transfer Window & Phase Angle Simulator',
+        targetGoal: 'Goal: Align Mars within ±4° of the 44° acute Hohmann intercept angle.',
         controls: [
           { key: 'phaseAngleDeg', label: 'Mars Lead Angle Ahead of Earth', min: 0, max: 180, step: 1, default: 44, unit: '°' }
         ]
@@ -313,6 +316,7 @@
       sim: {
         type: 'yc_compounding',
         title: 'Linear (+ Users) vs. YC Compounding (% Weekly) Visualizer',
+        targetGoal: 'Goal: Compare Week 12 vs Week 52 at 7% weekly compounding to spot the exponential takeoff.',
         controls: [
           { key: 'weeklyRatePct', label: 'Weekly Compounding Rate', min: 1, max: 12, step: 1, default: 7, unit: '%' },
           { key: 'weeks', label: 'Horizon (Starting from 100 Users)', min: 4, max: 52, step: 2, default: 36, unit: 'wks' }
@@ -380,6 +384,7 @@
       sim: {
         type: 'prime_lock',
         title: 'RSA Trapdoor Public Lock N = p × q Builder',
+        targetGoal: 'Goal: Choose two distinct large primes (p ≠ q) to maximize public lock N and totient φ(N).',
         controls: [
           { key: 'primeIndexA', label: 'Secret Prime p', min: 0, max: 9, step: 1, default: 2, unit: '' },
           { key: 'primeIndexB', label: 'Secret Prime q', min: 0, max: 9, step: 1, default: 6, unit: '' }
@@ -453,6 +458,7 @@
       sim: {
         type: 'unit_economics',
         title: 'YC Unit Margin & Repeat Cohort Calculator',
+        targetGoal: 'Goal: Achieve a healthy ≥ 30% gross margin and positive 100-customer cohort profit.',
         controls: [
           { key: 'priceRs', label: 'Selling Price per Order', min: 20, max: 150, step: 5, default: 60, unit: '₹' },
           { key: 'costRs', label: 'Direct Making + Delivery Cost', min: 10, max: 120, step: 5, default: 25, unit: '₹' },
@@ -524,6 +530,7 @@
       sim: {
         type: 'biomimicry_hex',
         title: 'Same-Area Wall Efficiency: Triangle vs. Square vs. Hexagon',
+        targetGoal: 'Goal: Compare Triangle, Square, and Hexagon perimeters at 36 cm² and 100 cm².',
         controls: [
           { key: 'cellAreaCm2', label: 'Target Honeycomb Cell Area', min: 10, max: 100, step: 2, default: 36, unit: 'cm²' }
         ]
@@ -595,6 +602,7 @@
       sim: {
         type: 'water_loop',
         title: 'Space Station Water Recovery & Launch Cost Simulator',
+        targetGoal: 'Goal: Push recovery to 90%–98% for a 7-astronaut crew to minimize orbital resupply mass.',
         controls: [
           { key: 'crewCount', label: 'Astronaut Crew Size', min: 2, max: 8, step: 1, default: 4, unit: 'crew' },
           { key: 'recycleEffPct', label: 'Separation Loop Recovery %', min: 50, max: 98, step: 2, default: 98, unit: '%' }
@@ -671,13 +679,14 @@
       sim: {
         type: 'eratosthenes',
         title: "Eratosthenes' Shadow-to-Planet Circumference Calculator",
+        targetGoal: 'Goal: Dial in 7.2° over 800 km to estimate Earth’s circumference within ~1% of satellites.',
         controls: [
           { key: 'shadowAngleDeg', label: 'Noon Stick Shadow Angle θ', min: 3, max: 15, step: 0.2, default: 7.2, unit: '°' },
           { key: 'cityDistKm', label: 'North-South City Distance', min: 400, max: 1400, step: 25, default: 800, unit: 'km' }
         ]
       },
       challenge: {
-        q: 'On the June solstice at solar noon, a vertical stick 600 km north of the Tropic of Cancer casts a 5.4° shadow (where 5.4° is 1/66.7 of 360°). Wait: if θ = 6° and distance = 667 km, what is the planet’s circumference?',
+        q: 'On the June solstice at solar noon, a vertical stick 667 km north of the Tropic of Cancer casts a 6° shadow (while a stick at the Tropic casts no shadow). Using Eratosthenes’ ratio, what is the planet’s circumference?',
         options: ['4,002 km', '20,010 km', '40,020 km', '80,040 km'],
         correct: 2,
         hint: 'How many 6° slices fit inside a full 360° circle? Multiply 667 km by (360° ÷ 6°).',

@@ -11,7 +11,20 @@ const SAMPLE_PAPERS_DATA = ACTIVE_CLASS.data.samplePapers || [];
 const WEBAPPS_DATA = ACTIVE_CLASS.data.webapps || [];
 const EXAM_SCHEDULE_DATA = ACTIVE_CLASS.data.examSchedule || [];
 const DATESHEETS_DATA = ACTIVE_CLASS.data.datesheets || {};
-const DEEP_LEARNING_DATA = ACTIVE_CLASS.data.deepLearning || { verticals: [], missions: [] };
+const DEEP_LEARNING_DATA = (ACTIVE_CLASS.data.deepLearning && Array.isArray(ACTIVE_CLASS.data.deepLearning.missions) && ACTIVE_CLASS.data.deepLearning.missions.length)
+  ? ACTIVE_CLASS.data.deepLearning
+  : Object.assign(
+      { verticals: [], missions: [] },
+      (CLASS_DATA['6'] && CLASS_DATA['6'].deepLearning) || {},
+      { isFallbackClass6: ACTIVE_CLASS.id !== '6' }
+    );
+
+function getDeepMissionsForChapter(subjectId, chapterNum) {
+  const missions = (DEEP_LEARNING_DATA && Array.isArray(DEEP_LEARNING_DATA.missions)) ? DEEP_LEARNING_DATA.missions : [];
+  if (!subjectId || !chapterNum) return [];
+  const chN = Number(chapterNum);
+  return missions.filter(m => m.ncert && m.ncert.subjectId === subjectId && Number(m.ncert.chapterNum) === chN);
+}
 
 // One-time move of old (pre-registry) Class 6 progress into class-scoped keys
 (function migrateLegacyStorage() {

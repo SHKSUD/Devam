@@ -1767,6 +1767,7 @@ function renderChapterPage() {
 
   const cleanVideoDur = video && video.duration ? video.duration.split('•')[0].trim() : '';
   const subtitleMeta = `${sub.book}  ·  Chapter ${n}${cleanVideoDur ? `  ·  ${cleanVideoDur}` : ''}`;
+  const chapterDeepMissions = typeof getDeepMissionsForChapter === 'function' ? getDeepMissionsForChapter(sub.id, n) : [];
 
   view.innerHTML = `
     <div class="ive-chapter-wrap">
@@ -1784,6 +1785,11 @@ function renderChapterPage() {
           <p class="ive-chapter-meta">${escapeHtml(subtitleMeta)}</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          ${chapterDeepMissions.length ? `
+            <button class="ive-btn-outline-pill" onclick="openDeepMission('${escapeJs(chapterDeepMissions[0].id)}')" title="${escapeHtml(chapterDeepMissions[0].title)}">
+              🚀 Frontier Lab
+            </button>
+          ` : ''}
           <button class="ive-btn-outline-pill" data-idle-label="🔊 Auto-Read" onclick="speakStudyText('${escapeJs(concepts.length ? [`${sub.name}, Chapter ${n}: ${name}.`, ...concepts.map((c, i) => `Concept ${i + 1}: ${c.title}. ${c.idea}. ${c.explain}`)].join(' ') : `${sub.name}, Chapter ${n}: ${name}.`)}', '${sub.id}', this)" title="Auto-read chapter concepts aloud offline">
             🔊 Auto-Read
           </button>

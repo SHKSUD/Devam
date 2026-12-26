@@ -555,7 +555,7 @@ body.focus-zen-active .ive-main-stage {
   font-size: 11px;
   font-weight: 700;
   color: var(--cog-col, #38bdf8);
-  background: rgba(15, 23, 42, 0.55);
+  background: var(--bg-surface-subtle);
   border: 1px solid color-mix(in srgb, var(--cog-col, #38bdf8) 45%, transparent);
 }
 
@@ -621,7 +621,7 @@ body.focus-zen-active .ive-main-stage {
   padding: 10px 12px;
   border-radius: 10px;
   border: 1px solid var(--border-subtle);
-  background: rgba(15, 23, 42, 0.45);
+  background: var(--bg-surface);
   color: var(--text-primary);
   font-size: 12.5px;
   font-weight: 500;
@@ -655,12 +655,22 @@ body.focus-zen-active .ive-main-stage {
   flex-wrap: wrap;
   padding: 10px 12px;
   border-radius: 10px;
-  background: rgba(15, 23, 42, 0.5);
+  background: var(--bg-surface);
   border-left: 3px solid #34d399;
 }
 
 .cog-predict-result.surprised {
   border-left-color: #fbbf24;
+}
+
+@keyframes cogPredictPulse {
+  0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.55); }
+  70% { box-shadow: 0 0 0 10px rgba(52, 211, 153, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+}
+
+.cog-predict-nudge {
+  animation: cogPredictPulse 0.65s ease-out;
 }
 
 .cog-revised-tag {
@@ -673,10 +683,14 @@ body.focus-zen-active .ive-main-stage {
 }
 
 .cog-sim-softlocked .deep-sim-controls {
-  opacity: 0.48;
-  pointer-events: none;
-  filter: saturate(0.6);
+  opacity: 0.52;
+  cursor: pointer;
+  filter: saturate(0.65);
   transition: opacity 0.2s ease;
+}
+
+.cog-sim-softlocked .deep-sim-controls input[type="range"] {
+  pointer-events: none;
 }
 
 .cog-scaffold-drawer {
@@ -699,7 +713,7 @@ body.focus-zen-active .ive-main-stage {
   font-size: 13px;
   color: var(--text-primary);
   padding: 5px 0;
-  border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
+  border-bottom: 1px dashed var(--border-subtle);
   line-height: 1.45;
 }
 
@@ -748,7 +762,7 @@ body.focus-zen-active .ive-main-stage {
   padding: 10px 13px;
   border-radius: 10px;
   border: 1px solid var(--border-subtle);
-  background: rgba(15, 23, 42, 0.55);
+  background: var(--bg-surface);
   color: var(--text-primary);
   font-size: 13.5px;
   outline: none;
@@ -779,7 +793,7 @@ body.focus-zen-active .ive-main-stage {
   justify-content: center;
   padding: 10px;
   border-radius: 14px;
-  background: rgba(15, 23, 42, 0.45);
+  background: var(--bg-surface-subtle);
   border: 1px solid var(--border-subtle);
 }
 
@@ -792,8 +806,8 @@ body.focus-zen-active .ive-main-stage {
 .parent-cog-bar-item {
   padding: 8px 10px;
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.025);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--bg-surface-subtle);
+  border: 1px solid var(--border-subtle);
 }
 
 .parent-cog-bar-top {
@@ -810,7 +824,8 @@ body.focus-zen-active .ive-main-stage {
   font-weight: 700;
   padding: 2px 7px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   color: var(--text-secondary);
 }
 

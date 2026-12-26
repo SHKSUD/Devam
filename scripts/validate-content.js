@@ -224,6 +224,10 @@ function validateAndBuildReport() {
       errors.push(`[DeepLearning ${m.id}] Invalid NCERT chapter ${m.ncert.chapterNum} for ${anchorSub.id}`);
     }
 
+    if (m.challenge && typeof m.challenge.q === 'string' && /\bWait:\b/i.test(m.challenge.q)) {
+      errors.push(`[DeepLearning ${m.id}] Draft wording "Wait:" found in challenge prompt`);
+    }
+
     for (const bound of ['min', 'default', 'max']) {
       const vals = {};
       ((m.sim && m.sim.controls) || []).forEach(c => { vals[c.key] = Number(c[bound]); });
@@ -231,6 +235,9 @@ function validateAndBuildReport() {
       if (!res || !res.status || !Array.isArray(res.kpis) || res.kpis.length === 0) {
         errors.push(`[DeepLearning ${m.id}] Empty simulator output at ${bound}`);
       } else {
+        if (!res.svgHtml || !String(res.svgHtml).includes('<svg')) {
+          errors.push(`[DeepLearning ${m.id}] Missing live SVG visual output at ${bound}`);
+        }
         for (const k of res.kpis) {
           if (String(k.val).includes('NaN') || String(k.val).includes('undefined')) {
             errors.push(`[DeepLearning ${m.id}] NaN/undefined KPI at ${bound}: ${JSON.stringify(k)}`);
