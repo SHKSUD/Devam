@@ -31,6 +31,63 @@ const EXPERIMENTS_DATABASE = ACTIVE_CLASS.data.experiments || [];
 const CONCEPTS = ACTIVE_CLASS.data.concepts || {};
 const EXAM_BLUEPRINTS = ACTIVE_CLASS.data.examBlueprints || {};
 
+function getWhiteboardManifest() {
+  return (typeof window !== 'undefined' && window.DEVAM_WB_MANIFEST) ? window.DEVAM_WB_MANIFEST : {};
+}
+
+function getWhiteboardUrl(subjectId, chNum) {
+  const m = getWhiteboardManifest();
+  const sub = m[subjectId];
+  if (!sub || !sub.chapters) return '';
+  const n = Number(chNum) || 0;
+  if (n > 0 && sub.chapters[n]) {
+    return `WEBAPPS/WHITEBOARD/whiteboard.html?subject=${encodeURIComponent(subjectId)}&ch=${n}`;
+  }
+  if (!chNum) {
+    const firstCh = Object.keys(sub.chapters).map(Number).sort((a, b) => a - b)[0];
+    if (firstCh) return `WEBAPPS/WHITEBOARD/whiteboard.html?subject=${encodeURIComponent(subjectId)}&ch=${firstCh}`;
+  }
+  return '';
+}
+
+function getWhiteboardSubjectRowsHtml(compact) {
+  const m = getWhiteboardManifest();
+  return Object.keys(m).filter(sid => Object.keys(m[sid].chapters || {}).length > 0).map(sid => {
+    const s = m[sid];
+    const chNums = Object.keys(s.chapters).map(Number).sort((a, b) => a - b);
+    const firstCh = chNums[0];
+    const lastCh = chNums[chNums.length - 1];
+    const href = `WEBAPPS/WHITEBOARD/whiteboard.html?subject=${encodeURIComponent(sid)}&ch=${firstCh}`;
+    const qTotal = chNums.length * 30;
+    if (compact) {
+      return `
+        <a class="ive-hairline-row" style="text-decoration:none;color:inherit;" href="${href}">
+          <div class="ive-row-left">
+            <span class="ive-row-num" style="color:${s.accent};">🪜</span>
+            <div>
+              <div class="ive-row-title">${s.label} Whiteboard · Ch ${firstCh}–${lastCh}</div>
+              <div class="ive-row-sub">${chNums.length} chapters · Guided + Jumble · Focus Mode</div>
+            </div>
+          </div>
+          <div class="ive-row-right"><span>Open</span><span class="ive-row-chevron">›</span></div>
+        </a>`;
+    }
+    return `
+      <a class="ive-hairline-row" style="text-decoration:none;color:inherit;" href="${href}">
+        <div class="ive-row-left">
+          <span class="ive-subject-dot" style="background:${s.accent};"></span>
+          <div>
+            <div class="ive-row-title">${s.label} Whiteboard · Ch ${firstCh}–${lastCh}</div>
+            <div class="ive-row-sub">${chNums.length} chapters (${qTotal} graded steps target) · Live sketches · Focus Mode</div>
+          </div>
+        </div>
+        <div class="ive-row-right">
+          <span class="btn-suave primary" style="font-size:11px;padding:4px 10px;">Open ›</span>
+        </div>
+      </a>`;
+  }).join('');
+}
+
 function todayIsoKey(d = new Date()) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }

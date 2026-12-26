@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>Step-by-Step Whiteboard · Devam</title>
+<link rel="stylesheet" href="whiteboard.css" />
+</head>
+<body>
+  <header class="sticky-header">
+    <div class="header-inner">
+      <a class="back-link" href="../../index.html" aria-label="Back to Devam">← <span class="back-lbl">Devam</span></a>
+      <select class="subject-select" id="subjectSelect" aria-label="Select subject"></select>
+      <nav class="chapter-strip" id="chapterStrip" aria-label="Chapters"></nav>
+      <div class="aa-wrap">
+        <button class="aa-btn" id="aaBtn" type="button" aria-expanded="false" aria-controls="aaPopover" title="Whiteboard font size &amp; typing speed">Aa</button>
+        <div class="aa-popover" id="aaPopover" hidden>
+          <p class="aa-label">Whiteboard Text Size</p>
+          <div class="aa-group" id="aaSizeGroup">
+            <button type="button" class="aa-opt" data-size="sm">S</button>
+            <button type="button" class="aa-opt" data-size="md">M</button>
+            <button type="button" class="aa-opt" data-size="lg">L</button>
+            <button type="button" class="aa-opt" data-size="xl">XL</button>
+          </div>
+          <p class="aa-label">Typing Speed</p>
+          <div class="aa-group" id="aaSpeedGroup">
+            <button type="button" class="aa-opt" data-speed="slow">Slow</button>
+            <button type="button" class="aa-opt" data-speed="normal">Norm</button>
+            <button type="button" class="aa-opt" data-speed="fast">Fast</button>
+            <button type="button" class="aa-opt" data-speed="instant">Off</button>
+          </div>
+        </div>
+      </div>
+      <button class="focus-btn" id="focusModeBtn" type="button" aria-pressed="false" title="Focus mode: Question and Whiteboard only (F)">⛶ <span class="focus-lbl">Focus</span></button>
+    </div>
+  </header>
+  <button class="focus-exit-fab" id="focusExitBtn" type="button" aria-label="Exit focus mode">✕ Exit Focus</button>
+
+  <main class="wrap">
+    <div class="controls-row">
+      <div class="tier-seg" role="tablist" aria-label="Difficulty level">
+        <button class="tier-btn active" data-level="1">L1 · Starter</button>
+        <button class="tier-btn" data-level="2">L2 · Builder</button>
+        <button class="tier-btn" data-level="3">L3 · Boss</button>
+      </div>
+      <div class="mode-wrap">
+        <span class="ch-progress-pill" id="chProgressPill">✓ 0 / 30</span>
+        <span class="mode-hint" id="modeHint">Step-by-step on board</span>
+        <div class="mode-switch" role="tablist" aria-label="Practice mode">
+          <button class="mode-btn active" data-mode="guided" title="Reveal exact minimum steps one by one">Guided</button>
+          <button class="mode-btn" data-mode="jumble" title="Arrange shuffled steps in order">Jumble</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="stepper-bar" aria-label="Question progress">
+      <button class="step-arrow" id="prevQBtn" aria-label="Previous question">‹</button>
+      <div class="stepper-mid">
+        <span class="stepper-text" id="qCounter">Q 1 / 10</span>
+        <div class="dots-track" id="dotsTrack" aria-label="Jump to question"></div>
+      </div>
+      <button class="step-arrow" id="nextQBtn" aria-label="Next question">›</button>
+    </div>
+
+    <section class="card" id="questionCard"></section>
+    <section class="card" id="workArea"></section>
+    <div class="kbd-tip">Shortcuts: ← / → change question · 1 / 2 / 3 switch level · F focus mode</div>
+  </main>
+
+  <div class="mobile-dock" id="mobileDock" aria-label="Quick actions">
+    <button class="step-arrow" id="dockPrevBtn" aria-label="Previous question">‹</button>
+    <button class="btn" id="dockHintBtn">💡 Hint</button>
+    <button class="btn primary dock-primary" id="dockPrimaryBtn">Next Step ›</button>
+    <button class="step-arrow" id="dockNextBtn" aria-label="Next question">›</button>
+  </div>
+
+<script src="manifest.js"></script>
+<script src="whiteboard_shapes.js"></script>
+<script src="whiteboard.js"></script>
+</body>
+</html>

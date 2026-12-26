@@ -1,0 +1,104 @@
+/**
+ * Devam Unified Step-by-Step Whiteboard Manifest
+ * Single source of truth for all Class VI whiteboard subjects, chapters & data packs.
+ * Loaded by WEBAPPS/WHITEBOARD/whiteboard.html and scripts/validate-content.js.
+ */
+(function (root) {
+  const MANIFEST = {
+    MATH: {
+      label: 'Mathematics',
+      shortLabel: 'Maths',
+      book: 'Ganita Prakash',
+      accent: '#38BDF8',
+      accentSoft: 'rgba(56, 189, 248, 0.16)',
+      accentBorder: 'rgba(56, 189, 248, 0.48)',
+      script: 'latin',
+      sketchTitle: 'Live Sketch',
+      pauseChars: ['=', ',', '·'],
+      chapters: {
+        1:  { title: 'Step-by-Step Math · Ch 1 Patterns',           chip: 'Ch 1 · Patterns',          file: '../GANITAPRAKAASH_MATH/data/ch1_patterns.js',       global: 'STEP_SOLVER_DATA' },
+        2:  { title: 'Step-by-Step Math · Ch 2 Lines & Angles',     chip: 'Ch 2 · Lines & Angles',    file: '../GANITAPRAKAASH_MATH/data/ch2_lines_angles.js',   global: 'STEP_SOLVER_DATA' },
+        3:  { title: 'Step-by-Step Math · Ch 3 Number Play',        chip: 'Ch 3 · Number Play',       file: '../GANITAPRAKAASH_MATH/data/ch3_number_play.js',    global: 'STEP_SOLVER_DATA' },
+        4:  { title: 'Step-by-Step Math · Ch 4 Data Handling',      chip: 'Ch 4 · Data Handling',     file: '../GANITAPRAKAASH_MATH/data/ch4_data_handling.js',  global: 'STEP_SOLVER_DATA' },
+        5:  { title: 'Step-by-Step Math · Ch 5 Prime Time',         chip: 'Ch 5 · Prime Time',        file: '../GANITAPRAKAASH_MATH/data/ch5_prime_time.js',     global: 'STEP_SOLVER_DATA' },
+        6:  { title: 'Step-by-Step Math · Ch 6 Perimeter & Area',   chip: 'Ch 6 · Perimeter & Area',  file: '../GANITAPRAKAASH_MATH/data/ch6_perimeter_area.js', global: 'STEP_SOLVER_DATA' },
+        7:  { title: 'Step-by-Step Math · Ch 7 Fractions',          chip: 'Ch 7 · Fractions',         file: '../GANITAPRAKAASH_MATH/data/ch7_fractions.js',      global: 'STEP_SOLVER_DATA' },
+        8:  { title: 'Step-by-Step Math · Ch 8 Constructions',      chip: 'Ch 8 · Constructions',     file: '../GANITAPRAKAASH_MATH/data/ch8_constructions.js',  global: 'STEP_SOLVER_DATA' },
+        9:  { title: 'Step-by-Step Math · Ch 9 Symmetry',           chip: 'Ch 9 · Symmetry',          file: '../GANITAPRAKAASH_MATH/data/ch9_symmetry.js',       global: 'STEP_SOLVER_DATA' },
+        10: { title: 'Step-by-Step Math · Ch 10 Integers',          chip: 'Ch 10 · Integers',         file: '../GANITAPRAKAASH_MATH/data/ch10_integers.js',      global: 'STEP_SOLVER_DATA' }
+      }
+    },
+    ENGLISH: {
+      label: 'English',
+      shortLabel: 'English',
+      book: 'Poorvi',
+      accent: '#A78BFA',
+      accentSoft: 'rgba(167, 139, 250, 0.16)',
+      accentBorder: 'rgba(167, 139, 250, 0.48)',
+      script: 'latin',
+      sketchTitle: 'Answer Map',
+      pauseChars: ['.', ',', '—'],
+      chapters: {
+        1: { title: 'Step-by-Step English · Ch 1 A Bottle of Dew',     chip: 'Ch 1 · Bottle of Dew',     file: '../POORVI_ENGLISH/data/ch1_bottle_of_dew.js',      global: 'ENG_STEP_SOLVER_DATA' },
+        2: { title: 'Step-by-Step English · Ch 2 The Raven & the Fox', chip: 'Ch 2 · Raven & Fox',       file: '../POORVI_ENGLISH/data/ch2_raven_and_fox.js',      global: 'ENG_STEP_SOLVER_DATA' },
+        3: { title: 'Step-by-Step English · Ch 3 Rama to the Rescue',  chip: 'Ch 3 · Rama to Rescue',    file: '../POORVI_ENGLISH/data/ch3_rama_to_the_rescue.js', global: 'ENG_STEP_SOLVER_DATA' },
+        4: { title: 'Step-by-Step English · Ch 4 Sports & Wellness',   chip: 'Ch 4 · Sports & Wellness', file: '../POORVI_ENGLISH/data/ch4_sports_wellness.js',    global: 'ENG_STEP_SOLVER_DATA' },
+        5: { title: 'Step-by-Step English · Ch 5 Culture & Tradition', chip: 'Ch 5 · Culture',           file: '../POORVI_ENGLISH/data/ch5_culture_tradition.js',  global: 'ENG_STEP_SOLVER_DATA' },
+        6: { title: 'Step-by-Step English · Ch 6 Grammar Practice',    chip: 'Ch 6 · Grammar',           file: '../POORVI_ENGLISH/data/ch6_grammar_practice.js',   global: 'ENG_STEP_SOLVER_DATA' }
+      }
+    },
+    SCIENCE: {
+      label: 'Science',
+      shortLabel: 'Science',
+      book: 'Curiosity',
+      accent: '#34D399',
+      accentSoft: 'rgba(52, 211, 153, 0.16)',
+      accentBorder: 'rgba(52, 211, 153, 0.48)',
+      script: 'latin',
+      sketchTitle: 'Concept Sketch',
+      pauseChars: ['.', ',', '→'],
+      chapters: {}
+    },
+    SSC: {
+      label: 'Social Science',
+      shortLabel: 'SSC',
+      book: 'Exploring Society',
+      accent: '#FB923C',
+      accentSoft: 'rgba(251, 146, 60, 0.16)',
+      accentBorder: 'rgba(251, 146, 60, 0.48)',
+      script: 'latin',
+      sketchTitle: 'Concept Map',
+      pauseChars: ['.', ',', '→'],
+      chapters: {}
+    },
+    HINDI: {
+      label: 'Hindi',
+      shortLabel: 'हिंदी',
+      book: 'Malhaar',
+      accent: '#F472B6',
+      accentSoft: 'rgba(244, 114, 182, 0.16)',
+      accentBorder: 'rgba(244, 114, 182, 0.48)',
+      script: 'devanagari',
+      sketchTitle: 'भाव एवं क्रम',
+      pauseChars: ['।', ',', '—'],
+      chapters: {}
+    },
+    SANSKRIT: {
+      label: 'Sanskrit',
+      shortLabel: 'संस्कृतम्',
+      book: 'Deepakam',
+      accent: '#FBBF24',
+      accentSoft: 'rgba(251, 191, 36, 0.16)',
+      accentBorder: 'rgba(251, 191, 36, 0.48)',
+      script: 'devanagari',
+      sketchTitle: 'पद-योजना',
+      pauseChars: ['।', ',', '—'],
+      chapters: {}
+    }
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = MANIFEST;
+  }
+  root.DEVAM_WB_MANIFEST = MANIFEST;
+})(typeof window !== 'undefined' ? window : globalThis);

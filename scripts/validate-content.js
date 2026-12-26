@@ -499,6 +499,63 @@ function validateAndBuildReport() {
     }
   }
 
+  // -------------------------------------------------------------------------
+  // Gate 8: Unified Whiteboard Solver Schema & Coverage
+  // -------------------------------------------------------------------------
+  let wbChaptersChecked = 0;
+  let wbQuestionsTotal = 0;
+  const wbSummary = [];
+  const wbManifestPath = path.join(ROOT, 'WEBAPPS', 'WHITEBOARD', 'manifest.js');
+  const wbShapesPath = path.join(ROOT, 'WEBAPPS', 'WHITEBOARD', 'whiteboard_shapes.js');
+  if (fs.existsSync(wbManifestPath) && fs.existsSync(wbShapesPath)) {
+    const wbManifest = require(wbManifestPath);
+    const wbShapes = require(wbShapesPath);
+    const validShapeTypes = new Set(wbShapes.SHAPE_TYPES || []);
+    for (const [sid, sCfg] of Object.entries(wbManifest)) {
+      const chEntries = Object.entries(sCfg.chapters || {});
+      let subQs = 0;
+      for (const [chNum, chCfg] of chEntries) {
+        const dataFile = path.resolve(ROOT, 'WEBAPPS', 'WHITEBOARD', chCfg.file);
+        if (!fs.existsSync(dataFile)) {
+          errors.push(`[Whiteboard ${sid} Ch ${chNum}] Missing data file: ${chCfg.file}`);
+          continue;
+        }
+        const wbBox = { window: {} };
+        wbBox.globalThis = wbBox;
+        vm.createContext(wbBox);
+        vm.runInContext(fs.readFileSync(dataFile, 'utf8'), wbBox, { filename: dataFile });
+        let pkg = null;
+        if (chCfg.global === 'DEVAM_WB_DATA') {
+          pkg = ((wbBox.window.DEVAM_WB_DATA || {})[sid] || {})[chNum] || null;
+        } else {
+          pkg = (wbBox.window[chCfg.global] || {})[chNum] || null;
+        }
+        if (!pkg || !Array.isArray(pkg.problems) || pkg.problems.length === 0) {
+          errors.push(`[Whiteboard ${sid} Ch ${chNum}] Missing or empty problems[] in ${chCfg.file}`);
+          continue;
+        }
+        const seenIds = new Set();
+        for (const p of pkg.problems) {
+          if (!p.id || seenIds.has(p.id)) errors.push(`[Whiteboard ${sid} Ch ${chNum}] Missing or duplicate problem id: ${p.id}`);
+          seenIds.add(p.id);
+          if (![1, 2, 3].includes(Number(p.level))) errors.push(`[Whiteboard ${sid} Ch ${chNum} ${p.id}] Invalid level: ${p.level}`);
+          if (!p.tag || !p.question || !p.hint) errors.push(`[Whiteboard ${sid} Ch ${chNum} ${p.id}] Missing tag/question/hint`);
+          if (p.shape && p.shape.type && !validShapeTypes.has(p.shape.type)) {
+            errors.push(`[Whiteboard ${sid} Ch ${chNum} ${p.id}] Unknown shape.type: ${p.shape.type}`);
+          }
+          if (!Array.isArray(p.steps) || p.steps.length < 2) errors.push(`[Whiteboard ${sid} Ch ${chNum} ${p.id}] steps[] must have >= 2 items`);
+          else if (p.steps.some(s => !s || !s.label || !s.text)) errors.push(`[Whiteboard ${sid} Ch ${chNum} ${p.id}] Step missing label/text`);
+          if (!Array.isArray(p.distractors) || p.distractors.length < 1) errors.push(`[Whiteboard ${sid} Ch ${Num} ${p.id}] distractors[] must have >= 1 item`);
+          else if (p.distractors.some(d => !d || !d.text || !d.why)) errors.push(`[Whiteboard ${sid} Ch ${chNum} ${p.id}] Distractor missing text/why`);
+        }
+        wbChaptersChecked++;
+        subQs += pkg.problems.length;
+        wbQuestionsTotal += pkg.problems.length;
+      }
+      if (chEntries.length > 0) wbSummary.push(`${sid}: ${chEntries.length} ch (${subQs} Qs)`);
+    }
+  }
+
   // Generate COVERAGE_REPORT.md
   const lines = [
     '# Class VI (NCERT) Content Schema & Coverage Report',
@@ -523,6 +580,7 @@ function validateAndBuildReport() {
     `- **Bloom Public School 2026–27 Datesheets Verified:** ${termKeys.length} terms (${totalDatesheetRows} Class VI exam dates)`,
     `- **Frontier Deep Learning Lab Simulators Verified:** ${simChecksPassed} / 9 across \`min\`, \`default\`, and \`max\` bounds`,
     `- **PWA \`CORE_ASSETS\` & Manifest Icon Parity:** ${pwaAssetsChecked} index.html assets & ${(manifestObj.icons || []).length} manifest icons verified`,
+    `- **Unified Whiteboard Solver Coverage:** ${wbChaptersChecked} chapters, ${wbQuestionsTotal} graded step problems (${wbSummary.join(' · ') || 'none'})`,
     `- **Schema & Validator Errors:** ${errors.length}`,
     '',
     ...(unmappedDiskPdfs.length ? [

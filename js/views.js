@@ -453,7 +453,7 @@ function renderIveHome() {
             <button class="btn-suave" onclick="focusState.subjectId='${sub.id}'; focusState.chapterNum=${chNum}; switchTab('focus');">
               ⏱ 25m Focus Session
             </button>
-            <a class="btn-suave" style="text-decoration:none;" href="${sub.id === 'ENGLISH' && chNum >= 1 && chNum <= 6 ? `WEBAPPS/POORVI_ENGLISH/step_solver.html?ch=${chNum}` : (sub.id === 'MATH' ? `WEBAPPS/GANITAPRAKAASH_MATH/step_solver.html?ch=${chNum}` : 'WEBAPPS/GANITAPRAKAASH_MATH/step_solver.html?ch=1')}">
+            <a class="btn-suave" style="text-decoration:none;" href="${getWhiteboardUrl(sub.id, chNum) || getWhiteboardUrl('MATH', 1)}">
               🪜 Whiteboard
             </a>
           </div>
@@ -618,9 +618,7 @@ function renderIveLearn() {
             metaParts.push('NCERT PDF');
           }
 
-          const wbUrl = sub.id === 'MATH'
-            ? `WEBAPPS/GANITAPRAKAASH_MATH/step_solver.html?ch=${chNum}`
-            : (sub.id === 'ENGLISH' && chNum >= 1 && chNum <= 6 ? `WEBAPPS/POORVI_ENGLISH/step_solver.html?ch=${chNum}` : '');
+          const wbUrl = typeof getWhiteboardUrl === 'function' ? getWhiteboardUrl(sub.id, chNum) : '';
 
           return `
             <div class="ive-hairline-row" style="cursor:pointer;" onclick="openChapter('${sub.id}', ${chNum})">
@@ -660,30 +658,7 @@ function renderIvePractice() {
 
       <div class="ive-today-label" style="margin-top:8px;">🪜 STEP-BY-STEP WHITEBOARD SOLVER (GUIDED + JUMBLE)</div>
       <div class="ive-hairline-table" style="margin-bottom:32px;">
-        <a class="ive-hairline-row" style="text-decoration:none;color:inherit;" href="WEBAPPS/GANITAPRAKAASH_MATH/step_solver.html?ch=1">
-          <div class="ive-row-left">
-            <span class="ive-subject-dot" style="background:#38BDF8;"></span>
-            <div>
-              <div class="ive-row-title">Mathematics Whiteboard · Ch 1–10</div>
-              <div class="ive-row-sub">300 graded problems (L1–L3) · Live SVG sketches · Focus Mode</div>
-            </div>
-          </div>
-          <div class="ive-row-right">
-            <span class="btn-suave primary" style="font-size:11px;padding:4px 10px;">Open ›</span>
-          </div>
-        </a>
-        <a class="ive-hairline-row" style="text-decoration:none;color:inherit;" href="WEBAPPS/POORVI_ENGLISH/step_solver.html?ch=1">
-          <div class="ive-row-left">
-            <span class="ive-subject-dot" style="background:#A78BFA;"></span>
-            <div>
-              <div class="ive-row-title">English Whiteboard · Ch 1–6 (All Units)</div>
-              <div class="ive-row-sub">180 graded answers, vocab &amp; grammar (L1–L3) · Focus Mode</div>
-            </div>
-          </div>
-          <div class="ive-row-right">
-            <span class="btn-suave primary" style="font-size:11px;padding:4px 10px;">Open ›</span>
-          </div>
-        </a>
+        ${typeof getWhiteboardSubjectRowsHtml === 'function' ? getWhiteboardSubjectRowsHtml(false) : ''}
       </div>
 
       <div class="ive-today-label" style="margin-top:8px;">TERM &amp; CHAPTER QUIZZES (25–30 EXAM · 15+ REGULAR)</div>
@@ -892,26 +867,7 @@ function renderIveMore() {
 
       <div class="ive-today-label">STUDY MODES</div>
       <div class="ive-hairline-table" style="margin-bottom:36px;">
-        <a class="ive-hairline-row" style="text-decoration:none;color:inherit;" href="WEBAPPS/GANITAPRAKAASH_MATH/step_solver.html?ch=1">
-          <div class="ive-row-left">
-            <span class="ive-row-num">🪜</span>
-            <div>
-              <div class="ive-row-title">Mathematics Whiteboard · Ch 1–10</div>
-              <div class="ive-row-sub">300 graded problems (L1–L3), live SVG sketches &amp; Focus Mode</div>
-            </div>
-          </div>
-          <div class="ive-row-right"><span>Open</span><span class="ive-row-chevron">›</span></div>
-        </a>
-        <a class="ive-hairline-row" style="text-decoration:none;color:inherit;" href="WEBAPPS/POORVI_ENGLISH/step_solver.html?ch=1">
-          <div class="ive-row-left">
-            <span class="ive-row-num">🪜</span>
-            <div>
-              <div class="ive-row-title">English Whiteboard · Ch 1–6 (All Units)</div>
-              <div class="ive-row-sub">180 graded answers, vocab &amp; grammar (L1–L3) &amp; Focus Mode</div>
-            </div>
-          </div>
-          <div class="ive-row-right"><span>Open</span><span class="ive-row-chevron">›</span></div>
-        </a>
+        ${typeof getWhiteboardSubjectRowsHtml === 'function' ? getWhiteboardSubjectRowsHtml(true) : ''}
         <button class="ive-hairline-row" onclick="switchTab('focus')">
           <div class="ive-row-left">
             <span class="ive-row-num">⏱</span>
