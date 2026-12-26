@@ -450,6 +450,60 @@
         options: ["पानी", "नीर", "अनल", "वारि"],
         correct: 2,
         explanation: "'अनल' अग्नि (आग) का पर्यायवाची है, जल का नहीं।"
+      },
+      {
+        id: "h14",
+        conceptId: "h3-pahli-boond",
+        chapter: "Chapter 3 - पहली बूँद",
+        question: "'पहली बूँद' कविता में वर्षा की पहली बूँद के गिरने से किसमें नई उमंग और हरियाली छा जाती है?",
+        options: ["प्यासी धरती में", "बंद कमरों में", "केवल बर्फ़ीले पहाड़ों में", "रेगिस्तानी सड़कों पर"],
+        correct: 0,
+        explanation: "ग्रीष्म से तपती हुई प्यासी धरती पहली बूँद पाकर अंकुरित और हरी-भरी हो जाती है।"
+      },
+      {
+        id: "h15",
+        conceptId: "h3-pahli-boond",
+        chapter: "Chapter 3 - पहली बूँद",
+        question: "'पहली बूँद' कविता के रचयिता कौन हैं?",
+        options: ["प्रेमचंद", "गोपालकृष्ण कौल", "सूरदास", "सुभद्रा कुमारी चौहान"],
+        correct: 1,
+        explanation: "'पहली बूँद' कविता गोपालकृष्ण कौल द्वारा लिखी गई है।"
+      },
+      {
+        id: "h16",
+        conceptId: "h6-meri-maa",
+        chapter: "Chapter 6 - मेरी माँ",
+        question: "'मेरी माँ' पाठ किस महान क्रांतिकारी की आत्मकथा का अंश है?",
+        options: ["भगत सिंह", "रामप्रसाद बिस्मिल", "सुभाषचंद्र बोस", "चंद्रशेखर आज़ाद"],
+        correct: 1,
+        explanation: "'मेरी माँ' अमर शहीद रामप्रसाद बिस्मिल की आत्मकथा से लिया गया प्रेरक पाठ है।"
+      },
+      {
+        id: "h17",
+        conceptId: "h6-meri-maa",
+        chapter: "Chapter 6 - मेरी माँ",
+        question: "बिस्मिल जी के जीवन में सही मार्ग और शिक्षा का सबसे बड़ा श्रेय वे किसे देते हैं?",
+        options: ["अपनी माँ को", "धनवान पड़ोसियों को", "केवल पुस्तकों को", "राजदरबार को"],
+        correct: 0,
+        explanation: "बिस्मिल जी की माँ ने कठिन परिस्थितियों में भी उन्हें स्वाभिमान, साहस और सत्य का मार्ग दिखाया।"
+      },
+      {
+        id: "h18",
+        conceptId: "h7-boond-samudra",
+        chapter: "Chapter 7 - जलाते चलो",
+        question: "कविता के अनुसार छोटे-छोटे दीप जलाते चलने से क्या दूर होता है?",
+        options: ["प्रकाश", "निराशा और अँधेरा", "मित्रता", "साहस"],
+        correct: 1,
+        explanation: "लगातार आशा और स्नेह का दीप जलाते चलने से समाज का अँधेरा और निराशा मिट जाती है।"
+      },
+      {
+        id: "h19",
+        conceptId: "h7-boond-samudra",
+        chapter: "Chapter 7 - जलाते चलो",
+        question: "'जलाते चलो ये दिये स्नेह भर-भर' हमें किस मूल्य की प्रेरणा देता है?",
+        options: ["स्वार्थ और घमंड", "आशा, एकता और परोपकार", "आलस्य और डर", "केवल प्रतिस्पर्धा"],
+        correct: 1,
+        explanation: "यह कविता मिलकर आशा, प्रेम और भाईचारे का प्रकाश फैलाने का संदेश देती है।"
       }
     ],
     SSC: [
@@ -479,6 +533,60 @@
         options: ["Low land between hills", "Flat-topped elevated landform", "Vast water body", "Steep mountain peak"],
         correct: 1,
         explanation: "A plateau is a flat-topped tableland elevated above surrounding areas."
+      },
+      {
+        id: "ssc4",
+        conceptId: "ssc8-unity",
+        chapter: "Chapter 8 - Unity in Diversity",
+        question: "Which famous Indian scholar coined the phrase 'Unity in Diversity' to describe India?",
+        options: ["Mahatma Gandhi", "Jawaharlal Nehru", "Dr. B.R. Ambedkar", "Rabindranath Tagore"],
+        correct: 1,
+        explanation: "Jawaharlal Nehru popularized the phrase 'Unity in Diversity' in 'The Discovery of India'."
+      },
+      {
+        id: "ssc5",
+        conceptId: "ssc8-unity",
+        chapter: "Chapter 8 - Unity in Diversity",
+        question: "What best reflects India's unity across diverse regions and cultures?",
+        options: ["Shared epics like Ramayana and Mahabharata, staple foods, and festivals", "Everyone speaking only one single language", "Wearing identical clothes in all climates", "Having only one festival across the country"],
+        correct: 0,
+        explanation: "Despite regional variety in food, dress, and language, shared traditions, grains, and stories unite India."
+      },
+      {
+        id: "ssc6",
+        conceptId: "ssc9-family",
+        chapter: "Chapter 9 - Family and Community",
+        question: "What is the key difference between a joint family and a nuclear family?",
+        options: ["A joint family includes multiple generations living together", "A nuclear family has only neighbours", "A joint family never shares responsibilities", "A nuclear family cannot have children"],
+        correct: 0,
+        explanation: "A joint family includes grandparents, parents, uncles, aunts, and cousins living together and sharing duties."
+      },
+      {
+        id: "ssc7",
+        conceptId: "ssc9-family",
+        chapter: "Chapter 9 - Family and Community",
+        question: "What does a 'community' such as a neighbourhood or village primarily provide to families?",
+        options: ["Mutual support, cooperation, and shared festivals/services", "Strict isolation from neighbours", "Only entertainment with no rules", "Complete replacement of parents"],
+        correct: 0,
+        explanation: "Communities cooperate during festivals, emergencies, and shared civic care."
+      },
+      {
+        id: "ssc8",
+        conceptId: "ssc13-work",
+        chapter: "Chapter 13 - The Value of Work",
+        question: "Which of the following is an example of a NON-economic activity?",
+        options: ["A baker selling bread for money", "A parent cooking dinner for the family out of love", "A doctor charging a consultation fee", "A driver earning wages at a company"],
+        correct: 1,
+        explanation: "Non-economic activities are performed out of care, duty, or love without monetary payment."
+      },
+      {
+        id: "ssc9",
+        conceptId: "ssc13-work",
+        chapter: "Chapter 13 - The Value of Work",
+        question: "Which term describes work performed in exchange for a salary, wage, or profit?",
+        options: ["Economic activity", "Non-economic activity", "Volunteer hobby", "Family tradition"],
+        correct: 0,
+        explanation: "Economic activities generate income or money's worth through goods or services."
       }
     ],
     SANSKRIT: [
@@ -562,6 +670,222 @@
         options: ["10", "12", "15", "20"],
         correct: 3,
         explanation: "'विंशतिः' इत्यस्य अर्थः 20 (बीस) भवति।"
+      },
+      {
+        id: "san10",
+        conceptId: "san2-sarvanama",
+        chapter: "Chapter 2 - एषः कः / एषा का",
+        question: "समीपवर्ती पुंलिङ्ग एकवचन के लिए कौन-सा सर्वनाम सही है?",
+        options: ["एषः", "एषा", "एतत्", "ते"],
+        correct: 0,
+        explanation: "'एषः' पुंलिङ्ग, 'एषा' स्त्रीलिङ्ग और 'एतत्' नपुंसकलिङ्ग (यह) के लिए प्रयोग होता है।"
+      },
+      {
+        id: "san11",
+        conceptId: "san2-sarvanama",
+        chapter: "Chapter 2 - एषः कः / एषा का",
+        question: "'एतत् फलम् अस्ति' में 'एतत्' का लिङ्ग क्या है?",
+        options: ["पुंलिङ्ग", "स्त्रीलिङ्ग", "नपुंसकलिङ्ग", "सर्वलिङ्ग"],
+        correct: 2,
+        explanation: "'फलम्' नपुंसकलिङ्ग है, अतः समीपवर्ती सर्वनाम 'एतत्' लगा है।"
+      },
+      {
+        id: "san12",
+        conceptId: "san3-prashna",
+        chapter: "Chapter 3 - अहं च त्वं च",
+        question: "पुंलिङ्ग एकवचन में 'कौन?' पूछने के लिए कौन-सा प्रश्नवाचक पद आता है?",
+        options: ["कः", "का", "किम्", "कुत्र"],
+        correct: 0,
+        explanation: "कः (पुं.), का (स्त्री.), किम् (नपुं.)।"
+      },
+      {
+        id: "san13",
+        conceptId: "san3-prashna",
+        chapter: "Chapter 3 - अहं च त्वं च",
+        question: "'एषा बालिका अस्ति।' का सही प्रश्ननिर्माण क्या होगा?",
+        options: ["एषा कः अस्ति?", "एषा का अस्ति?", "एषा किम् अस्ति?", "एषः का अस्ति?"],
+        correct: 1,
+        explanation: "'बालिका' स्त्रीलिङ्ग एकवचन है, अतः 'का' उपयुक्त प्रश्नवाचक है।"
+      },
+      {
+        id: "san14",
+        conceptId: "san4-vachana",
+        chapter: "Chapter 4 - अहं प्रातः उत्तिष्ठामि",
+        question: "उत्तम पुरुष बहुवचन ('हम सब') का सही संस्कृत सर्वनाम क्या है?",
+        options: ["अहम्", "आवाम्", "वयम्", "यूयम्"],
+        correct: 2,
+        explanation: "अहम् (मैं), आवाम् (हम दोनों), वयम् (हम सब)।"
+      },
+      {
+        id: "san15",
+        conceptId: "san4-vachana",
+        chapter: "Chapter 4 - अहं प्रातः उत्तिष्ठामि",
+        question: "'आवाम् विद्यालयं ____।' सही क्रियापद चुनिए:",
+        options: ["गच्छामि", "गच्छावः", "गच्छामः", "गच्छन्ति"],
+        correct: 1,
+        explanation: "'आवाम्' उत्तम पुरुष द्विवचन है, इसलिए 'गच्छावः' लगता है।"
+      },
+      {
+        id: "san16",
+        conceptId: "san5-madhyama",
+        chapter: "Chapter 5 - शूराः वयं धीराः वयम्",
+        question: "मध्यम पुरुष बहुवचन ('तुम सब') के लिए कौन-सा सर्वनाम प्रयुक्त होता है?",
+        options: ["त्वम्", "युवाम्", "यूयम्", "वयम्"],
+        correct: 2,
+        explanation: "त्वम् (तुम), युवाम् (तुम दोनों), यूयम् (तुम सब)।"
+      },
+      {
+        id: "san17",
+        conceptId: "san5-madhyama",
+        chapter: "Chapter 5 - शूराः वयं धीराः वयम्",
+        question: "'यूयम् सत्यं ____।' (लट् लकार) सही क्रिया चुनिए:",
+        options: ["वदसि", "वदथः", "वदथ", "वदामः"],
+        correct: 2,
+        explanation: "'यूयम्' मध्यम पुरुष बहुवचन के साथ 'वदथ' आता है।"
+      },
+      {
+        id: "san18",
+        conceptId: "san6-karaka-1",
+        chapter: "Chapter 6 - महान् चित्रकारः",
+        question: "कर्म कारक (द्वितीया विभक्ति) का हिंदी चिह्न क्या है?",
+        options: ["ने", "को", "से (अलग होना)", "में / पर"],
+        correct: 1,
+        explanation: "प्रथमा (कर्ता: ने), द्वितीया (कर्म: को), तृतीया (करण: से/के द्वारा)।"
+      },
+      {
+        id: "san19",
+        conceptId: "san6-karaka-1",
+        chapter: "Chapter 6 - महान् चित्रकारः",
+        question: "'सः कलमेन लिखति' में 'कलमेन' में कौन-सी विभक्ति है?",
+        options: ["प्रथमा", "द्वितीया", "तृतीया (करण कारक)", "चतुर्थी"],
+        correct: 2,
+        explanation: "लिखने के साधन (कलम से) में तृतीया विभक्ति ('कलमेन') लगती है।"
+      },
+      {
+        id: "san20",
+        conceptId: "san7-karaka-2",
+        chapter: "Chapter 7 - अतिथिदेवो भव",
+        question: "'वने सिंहाः वसन्ति' में 'वने' (वन में) में कौन-सी विभक्ति है?",
+        options: ["चतुर्थी", "पञ्चमी", "षष्ठी", "सप्तमी (अधिकरण)"],
+        correct: 3,
+        explanation: "स्थान ('में/पर') बताने के लिए अधिकरण कारक (सप्तमी विभक्ति) लगती है।"
+      },
+      {
+        id: "san21",
+        conceptId: "san7-karaka-2",
+        chapter: "Chapter 7 - अतिथिदेवो भव",
+        question: "'अतिथिदेवो भव' सूक्ति का क्या अर्थ है?",
+        options: ["अतिथि को देवता के समान सम्मान दें", "अतिथि से बातचीत न करें", "केवल राजा ही अतिथि हैं", "अतिथि का अर्थ शत्रु है"],
+        correct: 0,
+        explanation: "अतिथि = बिना पूर्व सूचना आए मेहमान; उन्हें देवतुल्य प्रेम व सत्कार देना भारतीय संस्कार है।"
+      },
+      {
+        id: "san22",
+        conceptId: "san12-lang",
+        chapter: "Chapter 12 - लङ् लकारः",
+        question: "'ते छात्राः पत्रम् ____।' (लङ् लकार बहुवचन) सही रूप क्या है?",
+        options: ["अलिखत्", "अलिखताम्", "अलिखन्", "लिखन्ति"],
+        correct: 2,
+        explanation: "लङ् लकार प्रथम पुरुष बहुवचन में 'अलिखन्' रूप बनता है।"
+      },
+      {
+        id: "san23",
+        conceptId: "san12-lang",
+        chapter: "Chapter 12 - लङ् लकारः",
+        question: "भूतकाल 'ह्यः' (बीता कल) के साथ किस लकार की क्रिया लगती है?",
+        options: ["लट् लकारः", "लृट् लकारः", "लङ् लकारः", "लोट् लकारः"],
+        correct: 2,
+        explanation: "बीते कल ('ह्यः') के साथ सदैव भूतकाल (लङ् लकार) आता है।"
+      },
+      {
+        id: "san24",
+        conceptId: "san13-lot",
+        chapter: "Chapter 13 - लोट् लकारः",
+        question: "'सः विद्यालयं गच्छतु' में कौन-सा लकार है?",
+        options: ["लट् लकारः", "लोट् लकारः (आज्ञार्थक)", "लङ् लकारः", "लृट् लकारः"],
+        correct: 1,
+        explanation: "'-तु' प्रत्यय लोट् लकार प्रथम पुरुष एकवचन (आज्ञा/आशीर्वाद) की पहचान है।"
+      },
+      {
+        id: "san25",
+        conceptId: "san13-lot",
+        chapter: "Chapter 13 - लोट् लकारः",
+        question: "'सर्वे ____ सुखिनः।' रिक्त स्थान में सही लोट् बहुवचन रूप भरिए:",
+        options: ["भवतु", "भवताम्", "भवन्तु", "भवति"],
+        correct: 2,
+        explanation: "'सर्वे' बहुवचन के साथ लोट् बहुवचन 'भवन्तु' लगता है।"
+      },
+      {
+        id: "san26",
+        conceptId: "san14-subhashitani",
+        chapter: "Chapter 14 - सुभाषितानि",
+        question: "'विद्या ददाति ____।' रिक्त स्थान भरिए:",
+        options: ["विनयम्", "क्रोधम्", "आलस्यम्", "भयम्"],
+        correct: 0,
+        explanation: "सच्ची विद्या विनम्रता ('विनयम्') देती है।"
+      },
+      {
+        id: "san27",
+        conceptId: "san14-subhashitani",
+        chapter: "Chapter 14 - सुभाषितानि",
+        question: "सुभाषित के अनुसार मनुष्य का शरीर में स्थित सबसे बड़ा शत्रु कौन है?",
+        options: ["उद्यमः", "आलस्यम्", "विद्या", "सत्यम्"],
+        correct: 1,
+        explanation: "'आलस्यं हि मनुष्याणां शरीरस्थो महान् रिपुः' — आलस्य सबसे बड़ा शत्रु है।"
+      },
+      {
+        id: "san28",
+        conceptId: "san15-samaya",
+        chapter: "Chapter 15 - समय-लेखनम्",
+        question: "संस्कृत में '5:45' (पौने छह बजे) को क्या लिखते हैं?",
+        options: ["पादोन-पञ्चवादनम्", "पादोन-षड्वादनम्", "सपाद-षड्वादनम्", "सार्ध-पञ्चवादनम्"],
+        correct: 1,
+        explanation: "पौने लिखते समय अगला घंटा लिखा जाता है — 6 बजने में 15 मिनट कम = पादोन-षड्वादनम्।"
+      },
+      {
+        id: "san29",
+        conceptId: "san15-samaya",
+        chapter: "Chapter 15 - समय-लेखनम्",
+        question: "'सपाद-अष्टवादनम्' घड़ी के किस समय को दर्शाता है?",
+        options: ["8:00", "8:15", "8:30", "7:45"],
+        correct: 1,
+        explanation: "'सपाद' का अर्थ सवा (15 मिनट अधिक) होता है — 8:15।"
+      },
+      {
+        id: "san30",
+        conceptId: "san16-pratyaya",
+        chapter: "Chapter 16 - क्त्वा एवं तुमुन् प्रत्यय",
+        question: "'पठितुम्' शब्द में कौन-सा प्रत्यय है?",
+        options: ["क्त्वा", "तुमुन्", "ल्यप्", "शतृ"],
+        correct: 1,
+        explanation: "'-तुम्' अंत वाले शब्द ('के लिए' अर्थ) तुमुन् प्रत्यय से बनते हैं।"
+      },
+      {
+        id: "san31",
+        conceptId: "san16-pratyaya",
+        chapter: "Chapter 16 - क्त्वा एवं तुमुन् प्रत्यय",
+        question: "'गम् + क्त्वा' से कौन-सा शुद्ध अव्यय शब्द बनता है?",
+        options: ["गमित्वा", "गत्वा", "गन्तुम्", "आगत्य"],
+        correct: 1,
+        explanation: "गम् + क्त्वा = गत्वा (जाकर)।"
+      },
+      {
+        id: "san32",
+        conceptId: "san17-varnaparichaya",
+        chapter: "Chapter 17 - विलोम व पर्यायपदानि",
+        question: "निम्नलिखित में से 'जलम्' का पर्यायवाची कौन-सा है?",
+        options: ["वारि", "अनलः", "गगनम्", "रविः"],
+        correct: 0,
+        explanation: "जलम् = वारि, नीरम्, तोयम्।"
+      },
+      {
+        id: "san33",
+        conceptId: "san17-varnaparichaya",
+        chapter: "Chapter 17 - विलोम व पर्यायपदानि",
+        question: "'सुखम्' शब्द का सही विलोम पद क्या है?",
+        options: ["हर्षः", "दुःखम्", "मित्रम्", "प्रकाशः"],
+        correct: 1,
+        explanation: "सुखम् × दुःखम्।"
       }
     ],
     FRENCH: [
@@ -572,6 +896,22 @@
         options: ["Bonjour", "Bonsoir", "Merci", "Au revoir"],
         correct: 0,
         explanation: "'Bonjour' is the standard French greeting for Good morning/Hello."
+      },
+      {
+        id: "fr2",
+        chapter: "Basic Expressions",
+        question: "How do you say 'Thank you' in French?",
+        options: ["Salut", "Merci", "Oui", "Pardon"],
+        correct: 1,
+        explanation: "'Merci' means 'Thank you' in French."
+      },
+      {
+        id: "fr3",
+        chapter: "Numbers 0-20",
+        question: "Which French word means the number '10'?",
+        options: ["Cinq", "Sept", "Dix", "Vingt"],
+        correct: 2,
+        explanation: "Cinq = 5, Sept = 7, Dix = 10, Vingt = 20."
       }
     ]
   };
