@@ -82,7 +82,15 @@
       script: 'latin',
       sketchTitle: 'Concept Map',
       pauseChars: ['.', ',', '→'],
-      chapters: {}
+      chapters: {
+        1: { title: 'Step-by-Step SSC · Ch 1 Locating Places on the Earth',    chip: 'Ch 1 · Locating Places',   file: '../SSC/data/ch1_locating_places.js',     global: 'DEVAM_WB_DATA' },
+        2: { title: 'Step-by-Step SSC · Ch 2 Oceans and Continents',          chip: 'Ch 2 · Oceans & Cont.',    file: '../SSC/data/ch2_oceans_continents.js',   global: 'DEVAM_WB_DATA' },
+        3: { title: 'Step-by-Step SSC · Ch 3 Landforms and Life',             chip: 'Ch 3 · Landforms',         file: '../SSC/data/ch3_landforms_and_life.js',  global: 'DEVAM_WB_DATA' },
+        4: { title: 'Step-by-Step SSC · Ch 4 Timeline & Sources of History',  chip: 'Ch 4 · Timeline',          file: '../SSC/data/ch4_timeline_sources.js',    global: 'DEVAM_WB_DATA' },
+        5: { title: 'Step-by-Step SSC · Ch 5 India, That is Bharat',          chip: 'Ch 5 · India / Bharat',    file: '../SSC/data/ch5_india_bharat.js',        global: 'DEVAM_WB_DATA' },
+        6: { title: 'Step-by-Step SSC · Ch 6 Beginnings of Indian Civ.',      chip: 'Ch 6 · Harappa',           file: '../SSC/data/ch6_indian_civilisation.js', global: 'DEVAM_WB_DATA' },
+        7: { title: "Step-by-Step SSC · Ch 7 India's Cultural Roots",         chip: 'Ch 7 · Cultural Roots',    file: '../SSC/data/ch7_cultural_roots.js',      global: 'DEVAM_WB_DATA' }
+      }
     },
     HINDI: {
       label: 'Hindi',
