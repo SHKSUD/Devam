@@ -563,6 +563,30 @@
             { q: 'Transporting AMUL milk in refrigerated trucks and selling it in retail shops is part of which sector?', options: ['Primary sector', 'Secondary sector', 'Tertiary sector', 'Mining sector'], correct: 2, why: 'Transport, distribution, banking, and retail are service (Tertiary) activities.' }
           ]
         }
+      ],
+      15: [
+        {
+          id: 'ssc15-glossary', section: 'Glossary', title: 'Key Social Science Terms — Quick Glossary',
+          idea: 'Core vocabulary connects geography (latitude, plateau), history (BCE/CE, archaeology), civics (democracy, Gram Sabha), and economics (sectors).',
+          explain: 'Latitude and longitude locate any place on Earth. BCE counts years before the Common Era (descending), while CE counts forward. Archaeology studies physical remains like pottery and seals. Gram Sabha includes all adult voters of a village participating in grassroots democracy.',
+          example: 'A plateau is an elevated flat-topped landform, whereas a plain is flat lowland fertile for farming.',
+          check: [
+            { q: 'What does "archaeology" primarily study?', options: ['Weather forecasts', 'Physical remains of the past like tools, buildings, and seals', 'Modern mobile networks', 'Ocean currents only'], correct: 1, why: 'Archaeologists excavate and analyze material evidence left by earlier societies.' },
+            { q: 'Who are the members of a Gram Sabha?', options: ['Only the Sarpanch', 'All adult citizens registered as voters in the village', 'Only school students', 'District judges'], correct: 1, why: 'Every adult voter in the village is part of the Gram Sabha.' }
+          ]
+        }
+      ],
+      16: [
+        {
+          id: 'ssc16-preamble', section: 'Preamble', title: 'Preamble of the Constitution of India',
+          idea: 'The Preamble is the soul and introduction of the Constitution, declaring India a Sovereign, Socialist, Secular, Democratic Republic.',
+          explain: 'It promises Justice (social, economic, political), Liberty (of thought, expression, belief, faith, and worship), Equality (of status and opportunity), and Fraternity (brotherhood assuring individual dignity and national unity).',
+          example: '"We, the People of India..." shows that ultimate power rests with the citizens of India.',
+          check: [
+            { q: 'What does "Secular" in the Indian Preamble mean?', options: ['The state has one official religion', 'The state respects all religions equally with no official religion', 'No festivals are allowed', 'Only one language is spoken'], correct: 1, why: 'Secularism means equal respect and freedom of religion for every citizen.' },
+            { q: 'Which ideal in the Preamble promotes brotherhood and unity among citizens?', options: ['Fraternity', 'Monarchy', 'Taxation', 'Isolation'], correct: 0, why: 'Fraternity stands for the spirit of brotherhood, dignity, and national unity.' }
+          ]
+        }
       ]
     },
 
@@ -1116,6 +1140,20 @@
           example: 'सत्यमेव जयते। (सत्य की ही विजय होती है।)',
           check: [
             { q: 'संस्कृत में "मित्रम्" शब्द का सही विलोम पद क्या है?', options: ['सखा', 'शत्रुः', 'बन्धुः', 'गुरुः'], correct: 1, why: '"मित्रम्" का विपरीतार्थक पद "शत्रुः" (दुश्मन) होता है।' }
+          ]
+        }
+      ]
+    },
+    FRENCH: {
+      1: [
+        {
+          id: 'frn1-basics', section: 'Unit 1', title: 'French Greetings, Pronouns & Verb "Être"',
+          idea: 'Basic French conversations start with polite greetings (Bonjour, Merci), subject pronouns (Je, Tu, Il/Elle), and the essential verb "être" (to be).',
+          explain: 'Use "tu" with friends and "vous" for elders or teachers. Conjugation of être: je suis (I am), tu es (you are), il/elle est (he/she is), nous sommes (we are), vous êtes (you are), ils/elles sont (they are).',
+          example: 'Bonjour ! Je suis élève. Comment ça va ? — Ça va bien, merci !',
+          check: [
+            { q: 'Which French pronoun is used politely for a teacher or elder?', options: ['Tu', 'Vous', 'Il', 'Je'], correct: 1, why: '"Vous" is both plural "you" and the polite singular form.' },
+            { q: 'Complete: "Je ____ élève." (I am a student.)', options: ['es', 'est', 'suis', 'sont'], correct: 2, why: 'With "je", the verb être takes the form "suis".' }
           ]
         }
       ]
