@@ -19,6 +19,8 @@
     --green: #34D399;
     --amber: #FBBF24;
     --rose: #FB7185;
+    --wb-font-size: 1.44rem;
+    --q-font-size: 1.26rem;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   button, a { touch-action: manipulation; }
@@ -60,6 +62,40 @@
     transition: border-color 160ms ease, background 160ms ease;
   }
   .focus-btn:hover { border-color: var(--accent); background: var(--elevated); }
+  .aa-wrap { position: relative; flex-shrink: 0; }
+  .aa-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    border-radius: 10px; padding: 0 12px; min-height: 40px; min-width: 44px;
+    font-size: 0.9rem; font-weight: 800; letter-spacing: 0.01em; cursor: pointer;
+    transition: border-color 160ms ease, background 160ms ease;
+  }
+  .aa-btn:hover, .aa-btn[aria-expanded="true"] { border-color: var(--accent); background: var(--elevated); }
+  .aa-popover {
+    position: absolute; top: calc(100% + 8px); right: 0; z-index: 70;
+    width: 248px; padding: 14px; border-radius: 14px;
+    background: rgba(16, 20, 38, 0.96);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(148, 163, 255, 0.28);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.52);
+  }
+  .aa-popover[hidden] { display: none; }
+  .aa-label {
+    font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.06em; color: var(--muted); margin: 0 0 8px;
+  }
+  .aa-group { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+  .aa-group:last-child { margin-bottom: 0; }
+  .aa-opt {
+    border: 1px solid var(--border); background: var(--bg); color: var(--muted);
+    border-radius: 8px; padding: 8px 4px; min-height: 36px;
+    font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
+  }
+  .aa-opt:hover { color: var(--text); border-color: rgba(56, 189, 248, 0.5); }
+  .aa-opt.active {
+    background: rgba(56, 189, 248, 0.2); border-color: var(--accent); color: #fff;
+  }
   .focus-exit-fab {
     display: none; position: fixed;
     top: calc(12px + env(safe-area-inset-top));
@@ -191,7 +227,7 @@
 
   .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px 18px; margin-bottom: 12px; }
   .q-meta { font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; letter-spacing: 0.02em; }
-  .q-text { font-size: 1.22rem; line-height: 1.48; margin: 0; }
+  .q-text { font-size: var(--q-font-size); line-height: 1.48; margin: 0; }
 
   .steps-list {
     display: grid; grid-template-columns: minmax(0, 1.38fr) minmax(230px, 0.82fr);
@@ -227,7 +263,7 @@
   .step-card.final .step-num { border-color: #15803d; color: #15803d; }
   .step-label { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #475569; margin-bottom: 2px; }
   .step-body {
-    font-size: 1.24rem; line-height: 1.5; font-weight: 600; color: #1e3a8a;
+    font-size: var(--wb-font-size); line-height: 1.5; font-weight: 600; color: #1e3a8a;
     font-family: "Segoe Print", "Bradley Hand", "Chalkboard SE", "Comic Sans MS", cursive, sans-serif;
   }
   .step-card.final .step-body { color: #15803d; font-weight: 700; }
@@ -303,6 +339,25 @@
       <nav class="chapter-strip" aria-label="English Chapters">
         <a class="ch-pill active" data-ch="1" href="step_solver.html?ch=1">Ch 1 · A Bottle of Dew</a>
       </nav>
+      <div class="aa-wrap">
+        <button class="aa-btn" id="aaBtn" type="button" aria-expanded="false" aria-controls="aaPopover" title="Whiteboard font size &amp; typing speed">Aa</button>
+        <div class="aa-popover" id="aaPopover" hidden>
+          <p class="aa-label">Whiteboard Text Size</p>
+          <div class="aa-group" id="aaSizeGroup">
+            <button type="button" class="aa-opt" data-size="sm">S</button>
+            <button type="button" class="aa-opt" data-size="md">M</button>
+            <button type="button" class="aa-opt" data-size="lg">L</button>
+            <button type="button" class="aa-opt" data-size="xl">XL</button>
+          </div>
+          <p class="aa-label">Typing Speed</p>
+          <div class="aa-group" id="aaSpeedGroup">
+            <button type="button" class="aa-opt" data-speed="slow">Slow</button>
+            <button type="button" class="aa-opt" data-speed="normal">Norm</button>
+            <button type="button" class="aa-opt" data-speed="fast">Fast</button>
+            <button type="button" class="aa-opt" data-speed="instant">Off</button>
+          </div>
+        </div>
+      </div>
       <button class="focus-btn" id="focusModeBtn" type="button" aria-pressed="false" title="Focus mode: show Question and Whiteboard only (F)">⛶ Focus</button>
     </div>
   </header>
@@ -441,16 +496,52 @@ function renderWhiteboardDiagram(prob, revealed, total) {
     </div>`;
 }
 
+const WB_PREFS_KEY = 'devam_wb_prefs';
+const WB_SIZES = {
+  sm: { wb: '1.18rem', q: '1.12rem' },
+  md: { wb: '1.44rem', q: '1.26rem' },
+  lg: { wb: '1.68rem', q: '1.4rem' },
+  xl: { wb: '1.9rem', q: '1.54rem' }
+};
+const WB_SPEEDS = {
+  slow:    { char: 44, pause: 115 },
+  normal:  { char: 32, pause: 92 },
+  fast:    { char: 18, pause: 55 },
+  instant: { char: 0,  pause: 0 }
+};
+function loadWbPrefs() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(WB_PREFS_KEY) || '{}');
+    return {
+      size: WB_SIZES[raw.size] ? raw.size : 'md',
+      speed: WB_SPEEDS[raw.speed] ? raw.speed : 'normal'
+    };
+  } catch (e) { return { size: 'md', speed: 'normal' }; }
+}
+let wbPrefs = loadWbPrefs();
+function applyWbPrefs() {
+  const s = WB_SIZES[wbPrefs.size] || WB_SIZES.md;
+  document.documentElement.style.setProperty('--wb-font-size', s.wb);
+  document.documentElement.style.setProperty('--q-font-size', s.q);
+  document.querySelectorAll('#aaSizeGroup .aa-opt').forEach(b => b.classList.toggle('active', b.dataset.size === wbPrefs.size));
+  document.querySelectorAll('#aaSpeedGroup .aa-opt').forEach(b => b.classList.toggle('active', b.dataset.speed === wbPrefs.speed));
+  try { localStorage.setItem(WB_PREFS_KEY, JSON.stringify(wbPrefs)); } catch (e) {}
+}
+applyWbPrefs();
+
 function typeWriteElement(el, text) {
   if (typeTimer) { clearTimeout(typeTimer); typeTimer = null; }
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = text; return; }
+  const spd = WB_SPEEDS[wbPrefs.speed] || WB_SPEEDS.normal;
+  if (spd.char === 0 || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    el.textContent = text; el.classList.remove('typing'); return;
+  }
   el.textContent = ''; el.classList.add('typing');
   let idx = 0;
   function tick() {
     if (idx >= text.length) { el.classList.remove('typing'); typeTimer = null; return; }
     const ch = text[idx++];
     el.textContent += ch;
-    typeTimer = setTimeout(tick, (ch === '.' || ch === ',' || ch === '—') ? 70 : 24);
+    typeTimer = setTimeout(tick, (ch === '.' || ch === ',' || ch === '—') ? spd.pause : spd.char);
   }
   tick();
 }
@@ -640,6 +731,29 @@ function setFocusMode(enabled) {
 document.getElementById('focusModeBtn').addEventListener('click', () => setFocusMode(!document.body.classList.contains('focus-mode')));
 document.getElementById('focusExitBtn').addEventListener('click', () => setFocusMode(false));
 
+const aaBtn = document.getElementById('aaBtn');
+const aaPopover = document.getElementById('aaPopover');
+function closeAaMenu() {
+  if (!aaPopover || !aaBtn) return;
+  aaPopover.hidden = true;
+  aaBtn.setAttribute('aria-expanded', 'false');
+}
+aaBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  const next = aaPopover.hidden;
+  aaPopover.hidden = !next;
+  aaBtn.setAttribute('aria-expanded', String(next));
+});
+document.querySelectorAll('#aaSizeGroup .aa-opt').forEach(b => b.addEventListener('click', () => {
+  wbPrefs.size = b.dataset.size; applyWbPrefs();
+}));
+document.querySelectorAll('#aaSpeedGroup .aa-opt').forEach(b => b.addEventListener('click', () => {
+  wbPrefs.speed = b.dataset.speed; applyWbPrefs();
+}));
+document.addEventListener('click', (e) => {
+  if (!aaPopover.hidden && !e.target.closest('.aa-wrap')) closeAaMenu();
+});
+
 document.addEventListener('keydown', (e) => {
   const tag = (e.target && e.target.tagName) || '';
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -649,7 +763,10 @@ document.addEventListener('keydown', (e) => {
   else if (e.key === '2') setLevel(2);
   else if (e.key === '3') setLevel(3);
   else if (e.key === 'f' || e.key === 'F') setFocusMode(!document.body.classList.contains('focus-mode'));
-  else if (e.key === 'Escape' && document.body.classList.contains('focus-mode')) setFocusMode(false);
+  else if (e.key === 'Escape') {
+    if (!aaPopover.hidden) closeAaMenu();
+    else if (document.body.classList.contains('focus-mode')) setFocusMode(false);
+  }
 });
 
 const script = document.createElement('script');
