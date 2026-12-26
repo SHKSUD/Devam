@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Devam Mind Map · All 76 Class VI Chapters</title>
+  <link rel="stylesheet" href="mindmap.css" />
+</head>
+<body>
+  <header class="mm-topbar">
+    <div class="mm-brand">
+      <a class="mm-back" href="../../index.html">← <span class="mm-hide-sm">Devam</span></a>
+      <div class="mm-pickers">
+        <select id="subjectSelect" class="mm-select" aria-label="Select subject"></select>
+        <select id="chapterSelect" class="mm-select mm-select-ch" aria-label="Select chapter"></select>
+      </div>
+    </div>
+
+    <div class="mm-controls">
+      <div class="mm-seg" role="group" aria-label="Layout mode">
+        <button id="btnRadial" class="active" type="button">Radial</button>
+        <button id="btnTree" type="button">Tree</button>
+      </div>
+      <button id="btnRecall" class="mm-btn" type="button">🧠 Recall</button>
+      <button id="btnReplay" class="mm-btn accent" type="button" title="Watch the mind map draw step by step">▶ Draw</button>
+      <button id="btnSpeed" class="mm-btn" type="button" title="Drawing speed">1×</button>
+      <a id="wbLink" class="mm-btn mm-hide-sm" href="../WHITEBOARD/whiteboard.html?subject=MATH&ch=6">🪜 Whiteboard</a>
+    </div>
+  </header>
+
+  <main class="mm-viewport" id="viewport">
+    <svg class="mm-canvas" id="mindmapSvg" aria-label="Interactive Chapter Mind Map">
+      <g id="world"></g>
+    </svg>
+  </main>
+
+  <div class="mm-zoom-dock" aria-label="Zoom controls">
+    <button id="zoomOut" type="button" aria-label="Zoom out">−</button>
+    <span class="mm-zoom-pct" id="zoomPct">100%</span>
+    <button id="zoomIn" type="button" aria-label="Zoom in">+</button>
+    <button id="zoomFit" type="button" aria-label="Fit map to screen">Fit</button>
+  </div>
+
+  <div class="mm-hint">Drag to pan · Scroll to zoom · ← / → switch chapters · Click any node · + / − fold</div>
+
+  <aside class="mm-drawer closed" id="drawer" aria-live="polite">
+    <div id="drawerBody"></div>
+  </aside>
+
+  <!-- Zero-duplication offline Class VI curriculum data -->
+  <script src="../../classes/registry.js"></script>
+  <script src="../../classes/class6/curriculum.js"></script>
+  <script src="../../classes/class6/quiz.js"></script>
+  <script src="../../classes/class6/reference.js"></script>
+  <script src="../../classes/class6/concepts.js"></script>
+  <script src="../../classes/class6/concepts-science.js"></script>
+  <script src="mindmap.js"></script>
+</body>
+</html>

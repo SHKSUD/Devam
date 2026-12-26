@@ -574,6 +574,17 @@ function completeTodayVideoTask(subjectId, chapterNum) {
 
 // ---------------------------------------------------------------------------
 
+function setLearnFilter(filterKey) {
+  appState.learnFilter = filterKey || 'ALL';
+  renderIveLearn();
+}
+
+function setLearnViewMode(mode) {
+  appState.learnViewMode = mode === 'list' ? 'list' : 'grid';
+  try { localStorage.setItem('study_learn_view_mode', appState.learnViewMode); } catch (e) {}
+  renderIveLearn();
+}
+
 function renderIveLearn() {
   const el = document.getElementById('iveLearnPage');
   if (!el) return;
@@ -581,74 +592,162 @@ function renderIveLearn() {
   const activeSubId = appState.learnSubjectId || 'SCIENCE';
   const sub = SUBJECTS.find(s => s.id === activeSubId) || SUBJECTS[0];
   const learnSubjects = SUBJECTS.filter(s => s.id !== 'FRENCH');
+  const col = SUBJECT_ACCENT_COLORS[sub.id] || '#4F46E5';
+  const viewMode = appState.learnViewMode || localStorage.getItem('study_learn_view_mode') || 'grid';
+  const activeFilter = appState.learnFilter || 'ALL';
+
+  const termSyllabi = sub.termSyllabi || {};
+  const termChips = Object.keys(termSyllabi).filter(k => Array.isArray(termSyllabi[k].chapters) && termSyllabi[k].chapters.length > 0);
+  const validFilter = (activeFilter === 'ALL' || activeFilter === 'PENDING' || activeFilter === 'DONE' || termSyllabi[activeFilter]) ? activeFilter : 'ALL';
+
+  const doneCount = sub.chapters.filter((_, i) => isChapterDone(sub.id, i + 1)).length;
+  const subPct = Math.round((doneCount / Math.max(1, sub.count)) * 100);
+  const lastStudied = appState.lastStudied && appState.lastStudied.subjectId === sub.id ? Number(appState.lastStudied.chapterNum) : null;
+  const firstPendingIdx = sub.chapters.findIndex((_, i) => !isChapterDone(sub.id, i + 1));
+  const continueCh = (lastStudied && lastStudied >= 1 && lastStudied <= sub.count)
+    ? lastStudied
+    : (firstPendingIdx >= 0 ? firstPendingIdx + 1 : 1);
+  const continueTitle = sub.chapters[continueCh - 1] || `Chapter ${continueCh}`;
+  const subWbUrl = typeof getWhiteboardUrl === 'function' ? getWhiteboardUrl(sub.id) : '';
+
+  const allRows = sub.chapters.map((chTitle, idx) => {
+    const chNum = idx + 1;
+    const done = isChapterDone(sub.id, chNum);
+    const vid = chapterVideo(sub.id, chNum);
+    const cs = getChapterConcepts(sub.id, chNum);
+    const m = chapterMasteryCount(sub.id, chNum);
+    const wbUrl = typeof getWhiteboardUrl === 'function' ? getWhiteboardUrl(sub.id, chNum) : '';
+    const dlMatches = typeof getDeepMissionsForChapter === 'function' ? getDeepMissionsForChapter(sub.id, chNum) : [];
+    return { chNum, chTitle, done, vid, cs, m, wbUrl, dlMatches };
+  });
+
+  const filteredRows = allRows.filter(r => {
+    if (validFilter === 'PENDING') return !r.done;
+    if (validFilter === 'DONE') return r.done;
+    if (termSyllabi[validFilter]) return termSyllabi[validFilter].chapters.includes(r.chNum);
+    return true;
+  });
 
   el.innerHTML = `
-    <div class="ive-page-wrap">
-      <div class="ive-page-header">
+    <div class="ive-page-wrap learn-page-wrap">
+      <div class="ive-page-header" style="margin-bottom:18px;">
         <div>
           <h1 class="ive-page-title">Learn</h1>
-          <p class="ive-page-sub">${escapeHtml(sub.name)} &nbsp;·&nbsp; ${escapeHtml(sub.book)} &nbsp;·&nbsp; ${sub.count} chapters</p>
+          <p class="ive-page-sub">Pick a subject, continue where you left off, and jump into concepts, videos &amp; labs.</p>
         </div>
-        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
-          <button class="ive-quiet-accent-link" onclick="switchTab('deep')">
-            <span>🚀 Deep Learning Lab</span>
-            <span>›</span>
-          </button>
-          ${sub.syllabus ? `
-            <button class="ive-quiet-accent-link" onclick="openReader('${escapeJs(sub.syllabus)}', '${escapeJs(sub.name)} Syllabus', 'SYLLABUS', { subjectId: '${sub.id}' })">
-              <span>Syllabus PDF</span>
-              <span>›</span>
-            </button>
-          ` : ''}
-        </div>
+        <button class="btn-suave" onclick="switchTab('deep')" title="Open Frontier Deep Learning Lab">
+          🚀 Deep Learning Lab ›
+        </button>
       </div>
 
-      <div class="ive-text-tabs" role="tablist" aria-label="Select Subject">
+      <div class="ive-text-tabs learn-subject-tabs" role="tablist" aria-label="Select Subject">
         ${learnSubjects.map(s => {
           const shortName = SUBJECT_SHORT_NAMES[s.id] || s.name;
-          const col = SUBJECT_ACCENT_COLORS[s.id] || '#4F46E5';
+          const sCol = SUBJECT_ACCENT_COLORS[s.id] || '#4F46E5';
           const isAct = s.id === sub.id;
           return `
-            <button class="ive-text-tab ${isAct ? 'active' : ''}" onclick="openSubjectInLearn('${s.id}')" role="tab" aria-selected="${isAct}">
-              <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${col};margin-right:6px;"></span>${escapeHtml(shortName)}
+            <button class="ive-text-tab ${isAct ? 'active' : ''}" onclick="appState.learnFilter='ALL'; openSubjectInLearn('${s.id}')" role="tab" aria-selected="${isAct}">
+              <span class="learn-sub-dot" style="background:${sCol};"></span>${escapeHtml(shortName)}
             </button>
           `;
         }).join('')}
       </div>
 
-      <div class="ive-hairline-table">
-        ${sub.chapters.map((chTitle, idx) => {
-          const chNum = idx + 1;
-          const numStr = String(chNum).padStart(2, '0');
-          const done = isChapterDone(sub.id, chNum);
-          const vid = chapterVideo(sub.id, chNum);
-          const cs = getChapterConcepts(sub.id, chNum);
-          const m = chapterMasteryCount(sub.id, chNum);
-          const metaParts = [];
-          if (vid) metaParts.push(vid.duration || 'Video');
-          if (cs.length) {
-            metaParts.push(`${m}/${cs.length} concepts`);
-            if (!vid && cs[0].idea) metaParts.push(cs[0].idea.slice(0, 68) + (cs[0].idea.length > 68 ? '…' : ''));
-          } else {
-            metaParts.push('NCERT PDF');
-          }
+      <!-- Compact Subject Hero Summary -->
+      <div class="learn-hero-card" style="--sub-col:${col};">
+        <div class="learn-hero-left">
+          <div class="learn-hero-kicker">${escapeHtml(sub.book)} · ${sub.count} Chapters</div>
+          <div class="learn-hero-title">${escapeHtml(sub.name)}</div>
+          <div class="learn-hero-progress">
+            <div class="learn-progress-track">
+              <div class="learn-progress-fill" style="width:${subPct}%;background:${col};"></div>
+            </div>
+            <span class="learn-progress-label">${doneCount}/${sub.count} done (${subPct}%)</span>
+          </div>
+        </div>
+        <div class="learn-hero-actions">
+          <button class="ive-btn-primary-pill" style="padding:10px 18px;font-size:13.5px;" onclick="openChapter('${sub.id}', ${continueCh})">
+            Continue Ch ${continueCh}: ${escapeHtml(continueTitle.length > 22 ? continueTitle.slice(0, 22) + '…' : continueTitle)} ›
+          </button>
+          <div class="learn-hero-links">
+            ${subWbUrl ? `<a class="btn-suave" style="text-decoration:none;font-size:12px;padding:6px 11px;" href="${subWbUrl}">🪜 Whiteboard</a>` : ''}
+            ${sub.syllabus ? `<button class="btn-suave" style="font-size:12px;padding:6px 11px;" onclick="openReader('${escapeJs(sub.syllabus)}', '${escapeJs(sub.name)} Syllabus', 'SYLLABUS', { subjectId: '${sub.id}' })">📄 Syllabus</button>` : ''}
+          </div>
+        </div>
+      </div>
 
-          return `
-            <button class="ive-hairline-row" onclick="openChapter('${sub.id}', ${chNum})">
-              <div class="ive-row-left">
-                <span class="ive-row-num ${done ? 'done' : ''}">${done ? '✓' : numStr}</span>
-                <div>
-                  <div class="ive-row-title">${escapeHtml(chTitle)}</div>
-                  <div class="ive-row-sub">${escapeHtml(metaParts.join('  ·  '))}</div>
+      <!-- Filter Strip + Grid/List Toggle -->
+      <div class="learn-toolbar">
+        <div class="learn-filter-pills" role="tablist" aria-label="Filter chapters">
+          <button class="pill-filter-btn ${validFilter === 'ALL' ? 'active' : ''}" onclick="setLearnFilter('ALL')">All (${allRows.length})</button>
+          <button class="pill-filter-btn ${validFilter === 'PENDING' ? 'active' : ''}" onclick="setLearnFilter('PENDING')">Pending (${allRows.filter(r => !r.done).length})</button>
+          <button class="pill-filter-btn ${validFilter === 'DONE' ? 'active' : ''}" onclick="setLearnFilter('DONE')">Done (${doneCount})</button>
+          ${termChips.map(tk => `
+            <button class="pill-filter-btn ${validFilter === tk ? 'active' : ''}" onclick="setLearnFilter('${tk}')">${escapeHtml(termSyllabi[tk].label ? termSyllabi[tk].label.split('(')[0].trim() : tk)} (${termSyllabi[tk].chapters.length})</button>
+          `).join('')}
+        </div>
+        <div class="mode-seg-pill" role="group" aria-label="Chapter layout">
+          <button class="mode-seg-btn ${viewMode === 'grid' ? 'active' : ''}" onclick="setLearnViewMode('grid')">⊞ Cards</button>
+          <button class="mode-seg-btn ${viewMode === 'list' ? 'active' : ''}" onclick="setLearnViewMode('list')">≡ List</button>
+        </div>
+      </div>
+
+      ${filteredRows.length === 0 ? `
+        <div class="learn-empty-state">
+          <div>No chapters match this filter.</div>
+          <button class="btn-suave" onclick="setLearnFilter('ALL')">Show all ${allRows.length} chapters</button>
+        </div>
+      ` : viewMode === 'grid' ? `
+        <div class="learn-chapter-grid">
+          ${filteredRows.map(r => {
+            const numStr = String(r.chNum).padStart(2, '0');
+            const ideaSnippet = r.cs.length && r.cs[0].idea ? r.cs[0].idea : '';
+            const isCont = r.chNum === continueCh && !r.done;
+            return `
+              <div class="learn-ch-card ${r.done ? 'done' : ''} ${isCont ? 'current' : ''}" role="button" tabindex="0" onclick="openChapter('${sub.id}', ${r.chNum})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openChapter('${sub.id}', ${r.chNum});}">
+                <div class="learn-ch-top">
+                  <span class="learn-ch-num ${r.done ? 'done' : ''}" style="--sub-col:${col};">${r.done ? '✓' : numStr}</span>
+                  <span class="learn-ch-status">${r.done ? 'Completed' : (isCont ? 'Up Next' : (r.cs.length ? `${r.m}/${r.cs.length} concepts` : 'Ready'))}</span>
+                </div>
+                <div class="learn-ch-title">${escapeHtml(r.chTitle)}</div>
+                ${ideaSnippet ? `<div class="learn-ch-desc">${escapeHtml(ideaSnippet)}</div>` : `<div class="learn-ch-desc">${escapeHtml(r.vid ? `Video (${r.vid.duration || 'Lesson'}) + NCERT PDF` : 'NCERT Textbook Chapter PDF')}</div>`}
+                <div class="learn-ch-chips">
+                  ${r.vid ? `<span class="learn-meta-chip">▶ Video</span>` : ''}
+                  ${r.cs.length ? `<span class="learn-meta-chip">💡 ${r.cs.length}</span>` : ''}
+                  ${r.wbUrl ? `<a class="learn-meta-chip action" href="${r.wbUrl}" onclick="event.stopPropagation();">🪜 Whiteboard</a>` : ''}
+                  ${r.dlMatches.length ? `<button type="button" class="learn-meta-chip frontier" onclick="event.stopPropagation(); openDeepMission('${escapeJs(r.dlMatches[0].id)}')">🚀 Frontier</button>` : ''}
                 </div>
               </div>
-              <div class="ive-row-right">
-                <span class="ive-row-chevron">›</span>
+            `;
+          }).join('')}
+        </div>
+      ` : `
+        <div class="ive-hairline-table">
+          ${filteredRows.map(r => {
+            const numStr = String(r.chNum).padStart(2, '0');
+            const metaParts = [];
+            if (r.vid) metaParts.push(r.vid.duration || 'Video');
+            if (r.cs.length) metaParts.push(`${r.m}/${r.cs.length} concepts`);
+            if (!metaParts.length) metaParts.push('NCERT PDF');
+            return `
+              <div class="ive-hairline-row" style="cursor:pointer;" onclick="openChapter('${sub.id}', ${r.chNum})">
+                <div class="ive-row-left">
+                  <span class="ive-row-num ${r.done ? 'done' : ''}">${r.done ? '✓' : numStr}</span>
+                  <div>
+                    <div class="ive-row-title">${escapeHtml(r.chTitle)}</div>
+                    <div class="ive-row-sub">${escapeHtml(metaParts.join('  ·  '))}</div>
+                  </div>
+                </div>
+                <div class="ive-row-right" style="gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+                  ${r.dlMatches.length ? `<button type="button" class="btn-suave" style="font-size:11px;padding:4px 9px;" onclick="event.stopPropagation(); openDeepMission('${escapeJs(r.dlMatches[0].id)}')">🚀 Frontier</button>` : ''}
+                  ${r.wbUrl ? `<a class="btn-suave" style="font-size:11px;padding:4px 9px;text-decoration:none;" href="${r.wbUrl}" onclick="event.stopPropagation();">🪜 Whiteboard</a>` : ''}
+                  <span class="ive-row-chevron">›</span>
+                </div>
               </div>
-            </button>
-          `;
-        }).join('')}
-      </div>
+            `;
+          }).join('')}
+        </div>
+      `}
     </div>
   `;
 }
@@ -670,6 +769,18 @@ function renderIvePractice() {
 
       <div class="ive-today-label" style="margin-top:8px;">🪜 STEP-BY-STEP WHITEBOARD SOLVER (GUIDED + JUMBLE)</div>
       <div class="ive-hairline-table" style="margin-bottom:32px;">
+        <a class="ive-hairline-row" style="text-decoration:none;color:inherit;" href="WEBAPPS/MINDMAP/mindmap.html?subject=MATH&ch=6">
+          <div class="ive-row-left">
+            <span class="ive-subject-dot" style="background:#38BDF8;"></span>
+            <div>
+              <div class="ive-row-title">Interactive Mind Maps · All 76 Chapters</div>
+              <div class="ive-row-sub">Slow step-by-step drawing · Radial/Tree · Recall Mode · Inline Quiz</div>
+            </div>
+          </div>
+          <div class="ive-row-right">
+            <span class="btn-suave primary" style="font-size:11px;padding:4px 10px;">Open ›</span>
+          </div>
+        </a>
         ${typeof getWhiteboardSubjectRowsHtml === 'function' ? getWhiteboardSubjectRowsHtml(false) : ''}
       </div>
 
@@ -890,6 +1001,16 @@ function renderIveMore() {
 
       <div class="ive-today-label">STUDY MODES</div>
       <div class="ive-hairline-table" style="margin-bottom:36px;">
+        <a class="ive-hairline-row" style="text-decoration:none;color:inherit;" href="WEBAPPS/MINDMAP/mindmap.html?subject=MATH&ch=6">
+          <div class="ive-row-left">
+            <span class="ive-row-num">🧠</span>
+            <div>
+              <div class="ive-row-title">Interactive Mind Maps (All 76 Chapters)</div>
+              <div class="ive-row-sub">Slow animated drawing, Radial &amp; Tree layouts, Recall Mode &amp; Quick Quiz</div>
+            </div>
+          </div>
+          <div class="ive-row-right"><span>Open</span><span class="ive-row-chevron">›</span></div>
+        </a>
         <button class="ive-hairline-row" onclick="switchTab('deep')">
           <div class="ive-row-left">
             <span class="ive-row-num">🚀</span>
