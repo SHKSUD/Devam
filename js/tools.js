@@ -839,14 +839,14 @@ function openReader(docUrl, title, badge = 'DOCUMENT', preferSplitOrOpts = false
     khanBtn.onclick = () => window.open(`https://www.khanacademy.org/search?page_search_query=${query}`, '_blank');
   }
 
-  // Setup Whiteboard Solver button (Maths Ch 1–10 & English Ch 1)
+  // Setup Whiteboard Solver button (Maths Ch 1–10 & English Ch 1–3)
   const wbBtn = document.getElementById('readerWhiteboardBtn');
   if (wbBtn) {
     const chN = Number(chapterNum) || 0;
     const wbHref = subjectId === 'MATH' && chN >= 1 && chN <= 10
       ? `WEBAPPS/GANITAPRAKAASH_MATH/step_solver.html?ch=${chN}`
-      : (subjectId === 'ENGLISH' && chN === 1
-        ? 'WEBAPPS/POORVI_ENGLISH/step_solver.html?ch=1'
+      : (subjectId === 'ENGLISH' && chN >= 1 && chN <= 3
+        ? `WEBAPPS/POORVI_ENGLISH/step_solver.html?ch=${chN}`
         : '');
     if (wbHref) {
       wbBtn.style.display = 'inline-flex';

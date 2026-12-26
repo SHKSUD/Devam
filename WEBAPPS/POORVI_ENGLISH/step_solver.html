@@ -337,7 +337,9 @@
     <div class="header-inner">
       <a class="back-link" href="../../index.html" aria-label="Back to Devam">← Devam</a>
       <nav class="chapter-strip" aria-label="English Chapters">
-        <a class="ch-pill active" data-ch="1" href="step_solver.html?ch=1">Ch 1 · A Bottle of Dew</a>
+        <a class="ch-pill" data-ch="1" href="step_solver.html?ch=1">Ch 1 · A Bottle of Dew</a>
+        <a class="ch-pill" data-ch="2" href="step_solver.html?ch=2">Ch 2 · Raven &amp; Fox</a>
+        <a class="ch-pill" data-ch="3" href="step_solver.html?ch=3">Ch 3 · Rama to the Rescue</a>
       </nav>
       <div class="aa-wrap">
         <button class="aa-btn" id="aaBtn" type="button" aria-expanded="false" aria-controls="aaPopover" title="Whiteboard font size &amp; typing speed">Aa</button>
@@ -402,11 +404,17 @@
 
 <script>
 const params = new URLSearchParams(window.location.search);
-const VALID_CHS = ['1'];
+const VALID_CHS = ['1', '2', '3'];
 const CH = VALID_CHS.includes(params.get('ch')) ? params.get('ch') : '1';
 const DATA_MAP = {
-  '1': 'data/ch1_bottle_of_dew.js'
+  '1': 'data/ch1_bottle_of_dew.js',
+  '2': 'data/ch2_raven_and_fox.js',
+  '3': 'data/ch3_rama_to_the_rescue.js'
 };
+
+document.querySelectorAll('.ch-pill').forEach(a => {
+  a.classList.toggle('active', a.dataset.ch === CH);
+});
 
 let PROBLEMS = [];
 let state = {

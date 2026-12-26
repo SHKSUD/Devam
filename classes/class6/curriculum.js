@@ -524,6 +524,26 @@
       description: '30 graded whiteboard questions (L1–L3) + Jumble Steps Puzzle + Focus Mode for Poorvi Ch 1.'
     },
     {
+      id: 'eng_ch2_step_solver',
+      cognitive: {"primary":"step_decomposition","secondary":"metacognition","mentalWorkout":"Unpack flattery, fable morals, rhyme, and poetic devices in The Raven and the Fox step by step."},
+      subjectId: 'ENGLISH',
+      chapterNum: 2,
+      title: 'Step-by-Step English Whiteboard · Ch 2 The Raven and the Fox',
+      subject: 'English',
+      path: 'WEBAPPS/POORVI_ENGLISH/step_solver.html?ch=2',
+      description: '30 graded whiteboard questions (L1–L3) + Jumble Steps Puzzle + Focus Mode for Poorvi Ch 2.'
+    },
+    {
+      id: 'eng_ch3_step_solver',
+      cognitive: {"primary":"step_decomposition","secondary":"metacognition","mentalWorkout":"Trace presence of mind, dialogue cues, and structured 3-step answers for Rama to the Rescue."},
+      subjectId: 'ENGLISH',
+      chapterNum: 3,
+      title: 'Step-by-Step English Whiteboard · Ch 3 Rama to the Rescue',
+      subject: 'English',
+      path: 'WEBAPPS/POORVI_ENGLISH/step_solver.html?ch=3',
+      description: '30 graded whiteboard questions (L1–L3) + Jumble Steps Puzzle + Focus Mode for Poorvi Ch 3.'
+    },
+    {
       id: 'eng_voice',
       cognitive: {"primary":"step_decomposition","secondary":"metacognition","mentalWorkout":"Track Subject-Verb-Object swaps cleanly between Active and Passive Voice."},
       subjectId: 'ENGLISH',
