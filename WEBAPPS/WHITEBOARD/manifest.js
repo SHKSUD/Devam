@@ -116,7 +116,14 @@
         4: { title: 'चरण-दर-चरण हिंदी · पाठ 4 हार की जीत',    chip: 'पाठ 4 · हार की जीत',    file: '../MALHAAR_HINDI/data/ch4_haar_ki_jeet.js',  global: 'DEVAM_WB_DATA' },
         5: { title: 'चरण-दर-चरण हिंदी · पाठ 5 रहीम के दोहे',  chip: 'पाठ 5 · रहीम के दोहे',  file: '../MALHAAR_HINDI/data/ch5_rahim_ke_dohe.js', global: 'DEVAM_WB_DATA' },
         6: { title: 'चरण-दर-चरण हिंदी · पाठ 6 मेरी माँ',       chip: 'पाठ 6 · मेरी माँ',       file: '../MALHAAR_HINDI/data/ch6_meri_maa.js',      global: 'DEVAM_WB_DATA' },
-        7: { title: 'चरण-दर-चरण हिंदी · पाठ 7 जलाते चलो',     chip: 'पाठ 7 · जलाते चलो',     file: '../MALHAAR_HINDI/data/ch7_jalate_chalo.js',  global: 'DEVAM_WB_DATA' }
+        7: { title: 'चरण-दर-चरण हिंदी · पाठ 7 जलाते चलो',          chip: 'पाठ 7 · जलाते चलो',      file: '../MALHAAR_HINDI/data/ch7_jalate_chalo.js',      global: 'DEVAM_WB_DATA' },
+        8: { title: 'चरण-दर-चरण हिंदी · पाठ 8 सत्रिया और बिहू',     chip: 'पाठ 8 · सत्रिया व बिहू', file: '../MALHAAR_HINDI/data/ch8_sattriya_bihu.js',     global: 'DEVAM_WB_DATA' },
+        9: { title: 'चरण-दर-चरण हिंदी · पाठ 9 मैया मैं नहिं माखन',  chip: 'पाठ 9 · माखन खायो',      file: '../MALHAAR_HINDI/data/ch9_maiya_makhan.js',      global: 'DEVAM_WB_DATA' },
+        10:{ title: 'चरण-दर-चरण हिंदी · पाठ 10 परीक्षा',            chip: 'पाठ 10 · परीक्षा',        file: '../MALHAAR_HINDI/data/ch10_pariksha.js',         global: 'DEVAM_WB_DATA' },
+        11:{ title: 'चरण-दर-चरण हिंदी · पाठ 11 चेतक की वीरता',      chip: 'पाठ 11 · चेतक',           file: '../MALHAAR_HINDI/data/ch11_chetak_virta.js',     global: 'DEVAM_WB_DATA' },
+        12:{ title: 'चरण-दर-चरण हिंदी · पाठ 12 छोटा-सा हिंदुस्तान', chip: 'पाठ 12 · मॉरीशस',         file: '../MALHAAR_HINDI/data/ch12_chhota_hindustan.js', global: 'DEVAM_WB_DATA' },
+        13:{ title: 'चरण-दर-चरण हिंदी · पाठ 13 पेड़ की बात',         chip: 'पाठ 13 · पेड़ की बात',    file: '../MALHAAR_HINDI/data/ch13_ped_ki_baat.js',      global: 'DEVAM_WB_DATA' },
+        14:{ title: 'चरण-दर-चरण हिंदी · पाठ 14 अभ्यास और व्याकरण',  chip: 'पाठ 14 · व्याकरण',        file: '../MALHAAR_HINDI/data/ch14_vyakaran_abhyas.js',  global: 'DEVAM_WB_DATA' }
       }
     },
     SANSKRIT: {
