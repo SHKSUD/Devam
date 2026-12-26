@@ -143,7 +143,17 @@
         4: { title: 'संस्कृत श्वेतफलकम् · पाठ 4 अहं प्रातः उत्तिष्ठामि', chip: 'पाठ 4 · दिनचर्या',     file: '../DIPAKAM_SANSKRIT/data/ch4_pratah_utthish.js',   global: 'DEVAM_WB_DATA' },
         5: { title: 'संस्कृत श्वेतफलकम् · पाठ 5 शूराः वयं धीराः वयम्',  chip: 'पाठ 5 · शूराः वयम्',    file: '../DIPAKAM_SANSKRIT/data/ch5_shurah_vayam.js',     global: 'DEVAM_WB_DATA' },
         6: { title: 'संस्कृत श्वेतफलकम् · पाठ 6 महान् चित्रकारः',     chip: 'पाठ 6 · चित्रकारः',     file: '../DIPAKAM_SANSKRIT/data/ch6_chitrakarah.js',      global: 'DEVAM_WB_DATA' },
-        7: { title: 'संस्कृत श्वेतफलकम् · पाठ 7 अतिथिदेवो भव',        chip: 'पाठ 7 · अतिथिदेवो भव', file: '../DIPAKAM_SANSKRIT/data/ch7_atithidevo_bhava.js', global: 'DEVAM_WB_DATA' }
+        7: { title: 'संस्कृत श्वेतफलकम् · पाठ 7 अतिथिदेवो भव',        chip: 'पाठ 7 · अतिथिदेवो भव', file: '../DIPAKAM_SANSKRIT/data/ch7_atithidevo_bhava.js', global: 'DEVAM_WB_DATA' },
+        8: { title: 'संस्कृत श्वेतफलकम् · पाठ 8 अव्ययपदानि और सदाचारः',    chip: 'पाठ 8 · अव्ययपदानि',  file: '../DIPAKAM_SANSKRIT/data/ch8_avyaya_sadachara.js', global: 'DEVAM_WB_DATA' },
+        9: { title: 'संस्कृत श्वेतफलकम् · पाठ 9 शब्दरूपाणि (बालक, लता, फल)', chip: 'पाठ 9 · शब्दरूपाणि',   file: '../DIPAKAM_SANSKRIT/data/ch9_shabdroop.js',        global: 'DEVAM_WB_DATA' },
+        10:{ title: 'संस्कृत श्वेतफलकम् · पाठ 10 धातुरूपाणि (लट् एवं लृट्)', chip: 'पाठ 10 · धातुरूपाणि',  file: '../DIPAKAM_SANSKRIT/data/ch10_dhaturoop.js',       global: 'DEVAM_WB_DATA' },
+        11:{ title: 'संस्कृत श्वेतफलकम् · पाठ 11 संस्कृत संख्या और सूक्तयः', chip: 'पाठ 11 · संख्या 1–20', file: '../DIPAKAM_SANSKRIT/data/ch11_sankhya.js',         global: 'DEVAM_WB_DATA' },
+        12:{ title: 'संस्कृत श्वेतफलकम् · पाठ 12 लङ् लकारः (भूतकाल)',       chip: 'पाठ 12 · लङ् लकारः',   file: '../DIPAKAM_SANSKRIT/data/ch12_lang_lakara.js',     global: 'DEVAM_WB_DATA' },
+        13:{ title: 'संस्कृत श्वेतफलकम् · पाठ 13 लोट् लकारः (आज्ञार्थक)',   chip: 'पाठ 13 · लोट् लकारः',  file: '../DIPAKAM_SANSKRIT/data/ch13_lot_lakara.js',      global: 'DEVAM_WB_DATA' },
+        14:{ title: 'संस्कृत श्वेतफलकम् · पाठ 14 सुभाषितानि',              chip: 'पाठ 14 · सुभाषितानि',  file: '../DIPAKAM_SANSKRIT/data/ch14_subhashitani.js',    global: 'DEVAM_WB_DATA' },
+        15:{ title: 'संस्कृत श्वेतफलकम् · पाठ 15 समय-लेखनम्',               chip: 'पाठ 15 · समय-लेखनम्',  file: '../DIPAKAM_SANSKRIT/data/ch15_samaya_lekhanam.js', global: 'DEVAM_WB_DATA' },
+        16:{ title: 'संस्कृत श्वेतफलकम् · पाठ 16 क्त्वा एवं तुमुन् प्रत्यय', chip: 'पाठ 16 · प्रत्यय',     file: '../DIPAKAM_SANSKRIT/data/ch16_pratyaya.js',        global: 'DEVAM_WB_DATA' },
+        17:{ title: 'संस्कृत श्वेतफलकम् · पाठ 17 विलोम, पर्याय व वाक्य',    chip: 'पाठ 17 · विलोम/पर्याय',file: '../DIPAKAM_SANSKRIT/data/ch17_vilom_paryaya.js',   global: 'DEVAM_WB_DATA' }
       }
     }
   };
