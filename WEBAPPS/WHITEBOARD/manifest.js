@@ -63,7 +63,13 @@
         3: { title: 'Step-by-Step Science · Ch 3 Mindful Eating',              chip: 'Ch 3 · Mindful Eating',    file: '../CURIOSITY_SCIENCE/data/ch3_mindful_eating.js',     global: 'DEVAM_WB_DATA' },
         4: { title: 'Step-by-Step Science · Ch 4 Exploring Magnets',           chip: 'Ch 4 · Magnets',           file: '../CURIOSITY_SCIENCE/data/ch4_exploring_magnets.js',  global: 'DEVAM_WB_DATA' },
         5: { title: 'Step-by-Step Science · Ch 5 Measurement & Motion',        chip: 'Ch 5 · Length & Motion',   file: '../CURIOSITY_SCIENCE/data/ch5_measurement_motion.js', global: 'DEVAM_WB_DATA' },
-        6: { title: 'Step-by-Step Science · Ch 6 Materials Around Us',         chip: 'Ch 6 · Materials',         file: '../CURIOSITY_SCIENCE/data/ch6_materials_around_us.js', global: 'DEVAM_WB_DATA' }
+        6: { title: 'Step-by-Step Science · Ch 6 Materials Around Us',         chip: 'Ch 6 · Materials',         file: '../CURIOSITY_SCIENCE/data/ch6_materials_around_us.js', global: 'DEVAM_WB_DATA' },
+        7: { title: 'Step-by-Step Science · Ch 7 Temperature & Measurement',   chip: 'Ch 7 · Temperature',       file: '../CURIOSITY_SCIENCE/data/ch7_temperature.js',         global: 'DEVAM_WB_DATA' },
+        8: { title: 'Step-by-Step Science · Ch 8 States of Water',             chip: 'Ch 8 · States of Water',   file: '../CURIOSITY_SCIENCE/data/ch8_states_of_water.js',     global: 'DEVAM_WB_DATA' },
+        9: { title: 'Step-by-Step Science · Ch 9 Methods of Separation',       chip: 'Ch 9 · Separation',        file: '../CURIOSITY_SCIENCE/data/ch9_separation_methods.js',  global: 'DEVAM_WB_DATA' },
+        10:{ title: 'Step-by-Step Science · Ch 10 Living Creatures',           chip: 'Ch 10 · Living Creatures', file: '../CURIOSITY_SCIENCE/data/ch10_living_creatures.js',   global: 'DEVAM_WB_DATA' },
+        11:{ title: "Step-by-Step Science · Ch 11 Nature's Treasures",         chip: "Ch 11 · Treasures",        file: '../CURIOSITY_SCIENCE/data/ch11_natures_treasures.js',  global: 'DEVAM_WB_DATA' },
+        12:{ title: 'Step-by-Step Science · Ch 12 Beyond Earth',               chip: 'Ch 12 · Beyond Earth',     file: '../CURIOSITY_SCIENCE/data/ch12_beyond_earth.js',       global: 'DEVAM_WB_DATA' }
       }
     },
     SSC: {
