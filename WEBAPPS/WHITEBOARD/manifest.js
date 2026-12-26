@@ -109,7 +109,15 @@
       script: 'devanagari',
       sketchTitle: 'भाव एवं क्रम',
       pauseChars: ['।', ',', '—'],
-      chapters: {}
+      chapters: {
+        1: { title: 'चरण-दर-चरण हिंदी · पाठ 1 मातृभूमि',      chip: 'पाठ 1 · मातृभूमि',      file: '../MALHAAR_HINDI/data/ch1_matribhumi.js',    global: 'DEVAM_WB_DATA' },
+        2: { title: 'चरण-दर-चरण हिंदी · पाठ 2 गोल',           chip: 'पाठ 2 · गोल',           file: '../MALHAAR_HINDI/data/ch2_gol.js',           global: 'DEVAM_WB_DATA' },
+        3: { title: 'चरण-दर-चरण हिंदी · पाठ 3 पहली बूँद',     chip: 'पाठ 3 · पहली बूँद',     file: '../MALHAAR_HINDI/data/ch3_pahli_boond.js',   global: 'DEVAM_WB_DATA' },
+        4: { title: 'चरण-दर-चरण हिंदी · पाठ 4 हार की जीत',    chip: 'पाठ 4 · हार की जीत',    file: '../MALHAAR_HINDI/data/ch4_haar_ki_jeet.js',  global: 'DEVAM_WB_DATA' },
+        5: { title: 'चरण-दर-चरण हिंदी · पाठ 5 रहीम के दोहे',  chip: 'पाठ 5 · रहीम के दोहे',  file: '../MALHAAR_HINDI/data/ch5_rahim_ke_dohe.js', global: 'DEVAM_WB_DATA' },
+        6: { title: 'चरण-दर-चरण हिंदी · पाठ 6 मेरी माँ',       chip: 'पाठ 6 · मेरी माँ',       file: '../MALHAAR_HINDI/data/ch6_meri_maa.js',      global: 'DEVAM_WB_DATA' },
+        7: { title: 'चरण-दर-चरण हिंदी · पाठ 7 जलाते चलो',     chip: 'पाठ 7 · जलाते चलो',     file: '../MALHAAR_HINDI/data/ch7_jalate_chalo.js',  global: 'DEVAM_WB_DATA' }
+      }
     },
     SANSKRIT: {
       label: 'Sanskrit',
