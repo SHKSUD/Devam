@@ -22,6 +22,13 @@ let annualPaperState = {
   stepCoachOpen: {},
   stepCoachProgress: {},
   stepCoachChecks: {},
+  wbOpen: {},
+  wbProgress: {},
+  wbTypedKey: {},
+  wbAnswerPaperOpen: false,
+  wbPaperIndex: 0,
+  wbAaOpen: false,
+  wbReviewedIds: {},
   solveOpenIds: {},
   userDrafts: {},
   checkResults: {},
@@ -526,6 +533,10 @@ function selectAnnualPaperSet(setMode) {
   annualPaperState.mcqPicks = {};
   annualPaperState.revealedIds = {};
   annualPaperState.hintIds = {};
+  annualPaperState.wbOpen = {};
+  annualPaperState.wbProgress = {};
+  annualPaperState.wbTypedKey = {};
+  annualPaperState.wbReviewedIds = {};
   annualPaperState.checkResults = {};
   annualPaperState.paper = buildAnnualPaper(annualPaperState.subjectId, setMode, annualPaperState.termMode);
   renderAnnualPaperStudio();
@@ -542,6 +553,10 @@ function reproduceAnnualPaper() {
   annualPaperState.mcqPicks = {};
   annualPaperState.revealedIds = {};
   annualPaperState.hintIds = {};
+  annualPaperState.wbOpen = {};
+  annualPaperState.wbProgress = {};
+  annualPaperState.wbTypedKey = {};
+  annualPaperState.wbReviewedIds = {};
   annualPaperState.checkResults = {};
   annualPaperState.paper = buildAnnualPaper(annualPaperState.subjectId, 'RANDOM', annualPaperState.termMode);
   renderAnnualPaperStudio();
@@ -581,6 +596,513 @@ function toggleStepCoach(qId) {
   }
   renderAnnualPaperStudio();
 }
+
+// ---------------------------------------------------------------------------
+// WHITEBOARD HANDHOLDING SOLUTIONS (INLINE + FULL GUIDED ANSWER PAPER)
+// Reuses shared localStorage.devam_wb_prefs with WEBAPPS/WHITEBOARD
+// ---------------------------------------------------------------------------
+const PAPER_WB_PREFS_KEY = 'devam_wb_prefs';
+const PAPER_WB_SIZES = {
+  sm: { wb: '15.5px', q: '14.5px' },
+  md: { wb: '18px',   q: '16px' },
+  lg: { wb: '21px',   q: '17.5px' },
+  xl: { wb: '24px',   q: '19px' }
+};
+const PAPER_WB_SPEEDS = {
+  slow:    { char: 42, pause: 120 },
+  normal:  { char: 28, pause: 90 },
+  fast:    { char: 14, pause: 45 },
+  instant: { char: 0,  pause: 0 }
+};
+let paperWbTypeTimer = null;
+
+function loadPaperWbPrefs() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(PAPER_WB_PREFS_KEY) || '{}');
+    return {
+      size: PAPER_WB_SIZES[raw.size] ? raw.size : 'md',
+      speed: PAPER_WB_SPEEDS[raw.speed] ? raw.speed : 'normal'
+    };
+  } catch (e) {
+    return { size: 'md', speed: 'normal' };
+  }
+}
+
+function savePaperWbPrefs(prefs) {
+  try { localStorage.setItem(PAPER_WB_PREFS_KEY, JSON.stringify(prefs)); } catch (e) {}
+}
+
+function setPaperWbSize(size) {
+  if (!PAPER_WB_SIZES[size]) return;
+  const prefs = loadPaperWbPrefs();
+  prefs.size = size;
+  savePaperWbPrefs(prefs);
+  applyPaperWbPrefsToDom();
+}
+
+function setPaperWbSpeed(speed) {
+  if (!PAPER_WB_SPEEDS[speed]) return;
+  const prefs = loadPaperWbPrefs();
+  prefs.speed = speed;
+  savePaperWbPrefs(prefs);
+  applyPaperWbPrefsToDom();
+}
+
+function applyPaperWbPrefsToDom() {
+  const prefs = loadPaperWbPrefs();
+  const s = PAPER_WB_SIZES[prefs.size] || PAPER_WB_SIZES.md;
+  document.documentElement.style.setProperty('--paper-wb-font-size', s.wb);
+  document.documentElement.style.setProperty('--paper-wb-q-size', s.q);
+  document.querySelectorAll('.paper-wb-size-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.size === prefs.size);
+  });
+  document.querySelectorAll('.paper-wb-speed-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.speed === prefs.speed);
+  });
+}
+
+function togglePaperWbAa() {
+  annualPaperState.wbAaOpen = !annualPaperState.wbAaOpen;
+  if (annualPaperState.wbAnswerPaperOpen) {
+    renderPaperWhiteboardModal();
+  } else {
+    renderAnnualPaperStudio();
+  }
+}
+
+function stopPaperWbTyping() {
+  if (paperWbTypeTimer) {
+    clearTimeout(paperWbTypeTimer);
+    paperWbTypeTimer = null;
+  }
+}
+
+function typeWritePaperWbEl(el, text) {
+  stopPaperWbTyping();
+  if (!el) return;
+  const prefs = loadPaperWbPrefs();
+  const spd = PAPER_WB_SPEEDS[prefs.speed] || PAPER_WB_SPEEDS.normal;
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (spd.char === 0 || reduceMotion || !text) {
+    el.textContent = text;
+    el.classList.remove('typing');
+    return;
+  }
+  const pauseChars = ['.', ',', '=', ':', ';', '।'];
+  el.textContent = '';
+  el.classList.add('typing');
+  let i = 0;
+  const step = () => {
+    if (!document.body.contains(el)) {
+      stopPaperWbTyping();
+      return;
+    }
+    if (i >= text.length) {
+      el.classList.remove('typing');
+      paperWbTypeTimer = null;
+      return;
+    }
+    const ch = text[i++];
+    el.textContent += ch;
+    paperWbTypeTimer = setTimeout(step, pauseChars.includes(ch) ? spd.pause : spd.char);
+  };
+  step();
+}
+
+function buildPaperWhiteboardModel(item, ansText, subId) {
+  const coach = item && (item.stepCoach || (item.choiceA && item.choiceA.stepCoach));
+  const hint = typeof synthesizeHintForItem === 'function' ? synthesizeHintForItem(item || {}, subId, item && item.ch) : '';
+  const isDevanagari = subId === 'HINDI' || subId === 'SANSKRIT';
+
+  if (coach && Array.isArray(coach.steps) && coach.steps.length > 0) {
+    return {
+      isDevanagari,
+      given: coach.given || '',
+      goal: coach.goal || '',
+      formula: coach.formula || '',
+      tip: hint,
+      trap: coach.trap || '',
+      steps: coach.steps.map(st => ({
+        text: String(st.math || st.text || '').trim(),
+        why: st.why || '',
+        check: st.check || null
+      }))
+    };
+  }
+
+  const raw = String(ansText || (item && item.ans) || '').trim();
+  let lines = [];
+  if (raw) {
+    const byLine = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    if (byLine.length >= 2) {
+      lines = byLine;
+    } else {
+      const sentenceSplit = raw.split(/(?<=[.!?।])\s+(?=[A-Z0-9(•\-]|Option|Step|Therefore|Thus|Hence|Answer)/i)
+        .map(s => s.trim())
+        .filter(Boolean);
+      lines = sentenceSplit.length >= 2 ? sentenceSplit : [raw];
+    }
+  }
+  if (lines.length === 0) {
+    lines = ['Refer to the chapter concept and write your answer in clear, labelled points.'];
+  }
+
+  // Merge tiny heading-only lines like "Option (I):" with the next line so each step is meaningful
+  const merged = [];
+  for (let i = 0; i < lines.length; i++) {
+    const cur = lines[i];
+    if (/^(Option\s*\(?[A-I0-9]+\)?|OR Option\s*\(?[A-I0-9]+\)?|Answer|Solution):?$/i.test(cur) && i + 1 < lines.length) {
+      merged.push(`${cur.replace(/:$/, '')}: ${lines[i + 1]}`);
+      i++;
+    } else {
+      merged.push(cur);
+    }
+  }
+
+  const steps = merged.slice(0, 10).map((txt, idx) => {
+    const isLast = idx === Math.min(merged.length, 10) - 1;
+    return {
+      text: txt.replace(/^[•\-]\s*/, ''),
+      why: isLast && merged.length > 1
+        ? 'Wrap up clearly with units or the exact key term asked in the question.'
+        : (idx === 0 && hint ? '' : ''),
+      check: null,
+      isFinal: isLast && merged.length > 1
+    };
+  });
+
+  return {
+    isDevanagari,
+    given: '',
+    goal: '',
+    formula: '',
+    tip: hint,
+    trap: '',
+    steps
+  };
+}
+
+function renderPaperWbAaPopover() {
+  if (!annualPaperState.wbAaOpen) return '';
+  const prefs = loadPaperWbPrefs();
+  return `
+    <div class="paper-wb-aa-popover" onclick="event.stopPropagation()">
+      <div class="paper-wb-aa-label">Handwriting Size</div>
+      <div class="paper-wb-aa-group">
+        ${['sm', 'md', 'lg', 'xl'].map(sz => `<button type="button" class="paper-wb-aa-opt paper-wb-size-btn ${prefs.size === sz ? 'active' : ''}" data-size="${sz}" onclick="setPaperWbSize('${sz}')">${sz.toUpperCase()}</button>`).join('')}
+      </div>
+      <div class="paper-wb-aa-label">Writing Speed</div>
+      <div class="paper-wb-aa-group">
+        ${[['slow', 'Slow'], ['normal', 'Norm'], ['fast', 'Fast'], ['instant', 'Off']].map(([k, lbl]) => `<button type="button" class="paper-wb-aa-opt paper-wb-speed-btn ${prefs.speed === k ? 'active' : ''}" data-speed="${k}" onclick="setPaperWbSpeed('${k}')">${lbl}</button>`).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderPaperWbBoardHtml(qKey, model, options = {}) {
+  const { isModal = false } = options;
+  const total = model.steps.length;
+  const shown = Math.max(1, Math.min(total, annualPaperState.wbProgress[qKey] || 1));
+  const typedKey = `${qKey}_${shown}`;
+  const shouldAnimate = annualPaperState.wbTypedKey[qKey] !== typedKey;
+  if (shouldAnimate) {
+    annualPaperState.wbTypedKey[qKey] = typedKey;
+  }
+
+  const linesHtml = model.steps.slice(0, shown).map((st, idx) => {
+    const isCurrent = idx === shown - 1;
+    const chkKey = `${qKey}_${idx}`;
+    const chkRes = annualPaperState.stepCoachChecks[chkKey];
+    const safeId = `pwbLine_${isModal ? 'm_' : ''}${qKey}_${idx}`;
+    return `
+      <div class="paper-wb-line ${isCurrent ? 'current' : ''} ${st.isFinal ? 'final' : ''}">
+        <span class="paper-wb-step-tag">Step ${idx + 1}</span>
+        <div class="paper-wb-step-content">
+          <div class="paper-wb-marker ${shouldAnimate && isCurrent ? 'js-wb-type-target' : ''}" id="${safeId}" data-fulltext="${escapeHtml(st.text)}">${shouldAnimate && isCurrent ? '' : escapeHtml(st.text)}</div>
+          ${st.why ? `<div class="paper-wb-why">↳ ${escapeHtml(st.why)}</div>` : ''}
+          ${st.check ? `
+            <div class="step-coach-check" style="margin-top:6px;">
+              <span>${escapeHtml(st.check.prompt)}</span>
+              <input id="stepCheck_${qKey}_${idx}" type="text" class="step-check-input" value="${escapeHtml(chkRes ? chkRes.val : '')}" placeholder="?" />
+              <button class="btn-coaching-pill solve" onclick="checkStepCoachInput('${qKey}', ${idx}, '${escapeJs(st.check.answer)}')">Check</button>
+              ${chkRes ? `<span class="step-check-badge ${chkRes.ok ? 'ok' : 'warn'}">${chkRes.ok ? '✓ Right!' : `Try again (e.g. ${escapeHtml(st.check.answer)})`}</span>` : ''}
+            </div>
+          ` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  return `
+    <div class="paper-wb-board ${model.isDevanagari ? 'script-devanagari' : ''}" data-wb-qkey="${qKey}">
+      <div class="paper-wb-header">
+        <div class="paper-wb-title">
+          <span class="paper-wb-dot" aria-hidden="true"></span>
+          <span>Whiteboard Solution</span>
+          <span class="paper-wb-count">${shown} / ${total}</span>
+        </div>
+        <div class="paper-wb-tools">
+          <button type="button" class="paper-wb-mini-btn" onclick="replayPaperWhiteboard('${qKey}')" title="Replay marker writing">↺ Replay</button>
+          <div style="position:relative;">
+            <button type="button" class="paper-wb-mini-btn" onclick="togglePaperWbAa()" title="Handwriting size and speed">Aa</button>
+            ${renderPaperWbAaPopover()}
+          </div>
+          ${isModal ? '' : `<button type="button" class="paper-wb-mini-btn" onclick="togglePaperWhiteboard('${qKey}')" aria-label="Close whiteboard">✕</button>`}
+        </div>
+      </div>
+
+      ${(model.given || model.goal || model.formula || model.tip) ? `
+        <div class="paper-wb-guide">
+          ${model.given ? `<span><strong>Given:</strong> ${escapeHtml(model.given)}</span>` : ''}
+          ${model.goal ? `<span><strong>Find:</strong> ${escapeHtml(model.goal)}</span>` : ''}
+          ${model.formula ? `<span class="paper-wb-formula"><strong>Rule:</strong> <code>${escapeHtml(model.formula)}</code></span>` : ''}
+          ${(!model.given && !model.formula && model.tip) ? `<span class="paper-wb-tip"><strong>💡 Handhold:</strong> ${escapeHtml(model.tip)}</span>` : ''}
+        </div>
+      ` : ''}
+
+      <div class="paper-wb-canvas">
+        ${linesHtml}
+      </div>
+
+      <div class="paper-wb-footer">
+        ${shown < total ? `
+          <button type="button" class="paper-wb-next-btn" onclick="advancePaperWhiteboard('${qKey}', ${total})">
+            Write Step ${shown + 1} / ${total} ›
+          </button>
+          <button type="button" class="paper-wb-mini-btn" onclick="showAllPaperWhiteboard('${qKey}', ${total})">
+            Write All Steps
+          </button>
+        ` : `
+          <span class="paper-wb-done">✓ Full answer written!</span>
+          <button type="button" class="paper-wb-mini-btn" onclick="replayPaperWhiteboard('${qKey}')">↺ Watch Again</button>
+        `}
+      </div>
+      ${shown >= total && model.trap ? `
+        <div class="paper-wb-trap"><strong>⚠ Watch Out:</strong> ${escapeHtml(model.trap)}</div>
+      ` : ''}
+    </div>
+  `;
+}
+
+function triggerPendingPaperWbTyping() {
+  applyPaperWbPrefsToDom();
+  const targets = document.querySelectorAll('.js-wb-type-target');
+  if (!targets.length) return;
+  const el = targets[targets.length - 1];
+  const txt = el.getAttribute('data-fulltext') || '';
+  el.classList.remove('js-wb-type-target');
+  typeWritePaperWbEl(el, txt);
+}
+
+function togglePaperWhiteboard(qId) {
+  if (annualPaperState.examTimerActive) {
+    showToast('Whiteboard solutions are locked during Timed Exam Mode — submit to unlock.');
+    return;
+  }
+  const willOpen = !annualPaperState.wbOpen[qId];
+  annualPaperState.wbOpen[qId] = willOpen;
+  if (willOpen) {
+    annualPaperState.wbProgress[qId] = annualPaperState.wbProgress[qId] || 1;
+    annualPaperState.wbTypedKey[qId] = '';
+    annualPaperState.wbReviewedIds[qId] = true;
+  } else {
+    stopPaperWbTyping();
+  }
+  renderAnnualPaperStudio();
+}
+
+function advancePaperWhiteboard(qId, totalSteps) {
+  if (annualPaperState.examTimerActive) return;
+  const cur = annualPaperState.wbProgress[qId] || 1;
+  annualPaperState.wbProgress[qId] = Math.min(totalSteps, cur + 1);
+  annualPaperState.wbReviewedIds[qId] = true;
+  if (annualPaperState.wbAnswerPaperOpen) renderPaperWhiteboardModal();
+  else renderAnnualPaperStudio();
+}
+
+function showAllPaperWhiteboard(qId, totalSteps) {
+  if (annualPaperState.examTimerActive) return;
+  annualPaperState.wbProgress[qId] = totalSteps;
+  annualPaperState.wbTypedKey[qId] = `${qId}_${totalSteps}`;
+  annualPaperState.wbReviewedIds[qId] = true;
+  stopPaperWbTyping();
+  if (annualPaperState.wbAnswerPaperOpen) renderPaperWhiteboardModal();
+  else renderAnnualPaperStudio();
+}
+
+function replayPaperWhiteboard(qId) {
+  if (annualPaperState.examTimerActive) return;
+  annualPaperState.wbProgress[qId] = 1;
+  annualPaperState.wbTypedKey[qId] = '';
+  if (annualPaperState.wbAnswerPaperOpen) renderPaperWhiteboardModal();
+  else renderAnnualPaperStudio();
+}
+
+function getFlattenedPaperQuestions() {
+  const p = annualPaperState.paper;
+  if (!p) return [];
+  const list = [];
+  let qNum = 1;
+  const push = (sec, qKey, item, ansText, marks, extraType) => {
+    list.push({ qNum: qNum++, sec, qKey, item, ansText, marks, extraType: extraType || '' });
+  };
+  (p.secAMcq || []).forEach((it, i) => push('Sec A · MCQ', `mcq_${i}`, it, it.ans, 1, 'mcq'));
+  (p.secAAr || []).forEach((it, i) => push('Sec A · A/R', `ar_${i}`, it, it.ans, 1, 'ar'));
+  (p.secAFill || []).forEach((it, i) => push('Sec A · Fill', `fill_${i}`, it, it.ans, 1, 'fill'));
+  (p.secB || []).forEach((it, i) => {
+    const ans = (it.choiceA && it.choiceB) ? `Option (I):\n${it.choiceA.ans}\n\nOR Option (II):\n${it.choiceB.ans}` : it.ans;
+    push('Sec B · 2M', `secb_${i}`, it, ans, 2);
+  });
+  (p.secC || []).forEach((it, i) => {
+    const ans = (it.choiceA && it.choiceB) ? `Option (I):\n${it.choiceA.ans}\n\nOR Option (II):\n${it.choiceB.ans}` : it.ans;
+    push('Sec C · 3M', `secc_${i}`, it, ans, 3);
+  });
+  (p.secD || []).forEach((it, i) => {
+    const ans = (it.choiceA && it.choiceB) ? `Option (I):\n${it.choiceA.ans}\n\nOR Option (II):\n${it.choiceB.ans}` : it.ans;
+    push('Sec D · 5M', `secd_${i}`, it, ans, 5);
+  });
+  (p.secE || []).forEach((it, i) => {
+    const ans = (it.choiceA && it.choiceB) ? `Option (I):\n${it.choiceA.ans}\n\nOR Option (II):\n${it.choiceB.ans}` : it.ans;
+    push('Sec E · Case', `sece_${i}`, it, ans, 4);
+  });
+  (p.secF || []).forEach((it, i) => push('Sec F · Map', `secf_${i}`, it, it.ans, 3));
+  return list;
+}
+
+function openPaperWhiteboardModal(startIndex) {
+  if (annualPaperState.examTimerActive) {
+    showToast('Guided Answer Paper is locked during Timed Exam Mode — submit first to review.');
+    return;
+  }
+  annualPaperState.wbAnswerPaperOpen = true;
+  if (typeof startIndex === 'number') annualPaperState.wbPaperIndex = startIndex;
+  annualPaperState.wbAaOpen = false;
+  document.body.style.overflow = 'hidden';
+  renderPaperWhiteboardModal();
+}
+
+function closePaperWhiteboardModal() {
+  stopPaperWbTyping();
+  annualPaperState.wbAnswerPaperOpen = false;
+  annualPaperState.wbAaOpen = false;
+  document.body.style.overflow = '';
+  const el = document.getElementById('paperWhiteboardModal');
+  if (el) el.remove();
+}
+
+function jumpPaperWbQuestion(idx) {
+  const flat = getFlattenedPaperQuestions();
+  if (!flat.length) return;
+  annualPaperState.wbPaperIndex = Math.max(0, Math.min(flat.length - 1, idx));
+  const entry = flat[annualPaperState.wbPaperIndex];
+  annualPaperState.wbProgress[entry.qKey] = annualPaperState.wbProgress[entry.qKey] || 1;
+  annualPaperState.wbTypedKey[entry.qKey] = '';
+  annualPaperState.wbReviewedIds[entry.qKey] = true;
+  renderPaperWhiteboardModal();
+}
+
+function renderPaperWhiteboardModal() {
+  const flat = getFlattenedPaperQuestions();
+  if (!flat.length) return;
+  const subId = annualPaperState.subjectId || 'SCIENCE';
+  const bp = getAnnualBlueprint(subId);
+  const termCfg = getActiveTermConfig(bp, annualPaperState.termMode);
+  const idx = Math.max(0, Math.min(flat.length - 1, annualPaperState.wbPaperIndex || 0));
+  annualPaperState.wbPaperIndex = idx;
+  const entry = flat[idx];
+  const { qNum, sec, qKey, item, ansText, marks, extraType } = entry;
+  annualPaperState.wbProgress[qKey] = annualPaperState.wbProgress[qKey] || 1;
+  annualPaperState.wbReviewedIds[qKey] = true;
+
+  const model = buildPaperWhiteboardModel(item, ansText, subId);
+  const diagHtml = item && item.diagramType ? renderAnnualDiagramSvg(item.diagramType) : '';
+
+  let qBodyHtml = '';
+  if (extraType === 'ar') {
+    qBodyHtml = `<strong>Assertion (A):</strong> ${escapeHtml(item.assertion || '')}<br><strong>Reason (R):</strong> ${escapeHtml(item.reason || '')}`;
+  } else if (item && item.choiceA && item.choiceB) {
+    qBodyHtml = `<strong>(I)</strong> ${escapeHtml(item.choiceA.q || '').replace(/\n/g, '<br>')}<div class="exam-or-divider">— OR —</div><strong>(II)</strong> ${escapeHtml(item.choiceB.q || '').replace(/\n/g, '<br>')}`;
+  } else {
+    qBodyHtml = escapeHtml((item && item.q) || '').replace(/\n/g, '<br>');
+  }
+
+  let modal = document.getElementById('paperWhiteboardModal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'paperWhiteboardModal';
+    modal.className = 'paper-wb-modal-overlay';
+    document.body.appendChild(modal);
+  }
+
+  const reviewedCount = flat.filter(f => annualPaperState.wbReviewedIds[f.qKey]).length;
+  const shown = Math.max(1, Math.min(model.steps.length, annualPaperState.wbProgress[qKey] || 1));
+
+  modal.innerHTML = `
+    <div class="paper-wb-modal-shell" role="dialog" aria-modal="true" aria-label="Guided Whiteboard Answer Paper">
+      <header class="paper-wb-modal-header">
+        <button type="button" class="paper-wb-mini-btn" onclick="closePaperWhiteboardModal()">← Paper</button>
+        <div class="paper-wb-modal-meta">
+          <strong>${escapeHtml((bp && bp.subject) || subId)} · ${escapeHtml(termCfg.label)} Answer Paper</strong>
+          <span>${escapeHtml(sec)} · ${marks}M · Reviewed ${reviewedCount}/${flat.length}</span>
+        </div>
+        <button type="button" class="paper-wb-mini-btn" onclick="closePaperWhiteboardModal()" aria-label="Close Answer Paper">✕</button>
+      </header>
+
+      <nav class="paper-wb-q-strip" aria-label="Questions">
+        ${flat.map((f, i) => `<button type="button" class="paper-wb-q-pill ${i === idx ? 'active' : ''} ${annualPaperState.wbReviewedIds[f.qKey] ? 'seen' : ''}" onclick="jumpPaperWbQuestion(${i})">Q${f.qNum}</button>`).join('')}
+      </nav>
+
+      <div class="paper-wb-modal-scroll">
+        <section class="paper-wb-q-card">
+          <div class="paper-wb-q-head">
+            <span class="paper-wb-q-badge">Q${qNum} · ${escapeHtml(sec)} · ${marks} Mark${marks > 1 ? 's' : ''}</span>
+            <button type="button" class="exam-ch-tag clickable" onclick="closePaperWhiteboardModal(); openChapterPdfFromPaper('${subId}', ${item.ch || 1})">📖 Ch ${item.ch || 1}</button>
+          </div>
+          ${diagHtml}
+          <div class="paper-wb-q-text">${qBodyHtml}</div>
+          ${extraType === 'mcq' && Array.isArray(item.options) ? `
+            <div class="paper-wb-mcq-opts">
+              ${item.options.map((opt, oi) => `<span class="paper-wb-mcq-chip ${shown >= model.steps.length && oi === item.correct ? 'correct' : ''}">${escapeHtml(opt)}</span>`).join('')}
+            </div>
+          ` : ''}
+        </section>
+
+        ${renderPaperWbBoardHtml(qKey, model, { isModal: true })}
+      </div>
+
+      <footer class="paper-wb-modal-dock">
+        <button type="button" class="paper-wb-mini-btn" ${idx <= 0 ? 'disabled' : ''} onclick="jumpPaperWbQuestion(${idx - 1})">‹ Prev Q</button>
+        ${shown < model.steps.length ? `
+          <button type="button" class="paper-wb-next-btn" style="flex:1;" onclick="advancePaperWhiteboard('${qKey}', ${model.steps.length})">Write Step ${shown + 1}/${model.steps.length} ›</button>
+        ` : `
+          <button type="button" class="paper-wb-next-btn" style="flex:1;" ${idx >= flat.length - 1 ? 'onclick="closePaperWhiteboardModal()"' : `onclick="jumpPaperWbQuestion(${idx + 1})"`}>${idx >= flat.length - 1 ? 'Finish Answer Paper ✓' : `Next Question (Q${flat[idx + 1].qNum}) ›`}</button>
+        `}
+        <button type="button" class="paper-wb-mini-btn" ${idx >= flat.length - 1 ? 'disabled' : ''} onclick="jumpPaperWbQuestion(${idx + 1})">Next Q ›</button>
+      </footer>
+    </div>
+  `;
+
+  const activePill = modal.querySelector('.paper-wb-q-pill.active');
+  if (activePill && activePill.scrollIntoView) {
+    setTimeout(() => activePill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }), 0);
+  }
+  triggerPendingPaperWbTyping();
+}
+
+document.addEventListener('keydown', (e) => {
+  if (!annualPaperState.wbAnswerPaperOpen) return;
+  const tag = (e.target && e.target.tagName) || '';
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  if (e.key === 'Escape') {
+    closePaperWhiteboardModal();
+  } else if (e.key === 'ArrowRight') {
+    e.preventDefault();
+    jumpPaperWbQuestion((annualPaperState.wbPaperIndex || 0) + 1);
+  } else if (e.key === 'ArrowLeft') {
+    e.preventDefault();
+    jumpPaperWbQuestion((annualPaperState.wbPaperIndex || 0) - 1);
+  }
+});
 
 function advanceStepCoach(qId, totalSteps) {
   if (annualPaperState.examTimerActive) return;
@@ -983,6 +1505,8 @@ function renderAnnualPaperStudio() {
     const hintOpen = !isExamActive && Boolean(annualPaperState.hintIds[qKey]);
     const coachData = item.stepCoach || (item.choiceA && item.choiceA.stepCoach) || null;
     const coachOpen = !isExamActive && Boolean(coachData) && Boolean(annualPaperState.stepCoachOpen[qKey]);
+    const wbOpen = !isExamActive && Boolean(annualPaperState.wbOpen[qKey]);
+    const wbModel = wbOpen ? buildPaperWhiteboardModel(item, ansText, subId) : null;
     const coachShownCount = coachData ? Math.min(coachData.steps.length, annualPaperState.stepCoachProgress[qKey] || 1) : 0;
     const solveOpen = isExamActive ? allowSolvePad : Boolean(annualPaperState.solveOpenIds[qKey]);
     const hintText = synthesizeHintForItem(item, subId, item.ch);
@@ -997,23 +1521,22 @@ function renderAnnualPaperStudio() {
             <button class="btn-coaching-pill hint" onclick="toggleAnnualHint('${qKey}')">
               💡 ${hintOpen ? 'Hide Hint' : 'Hint'}
             </button>
-            ${coachData ? `
-              <button class="btn-coaching-pill coach ${coachOpen ? 'active' : ''}" onclick="toggleStepCoach('${qKey}')">
-                🧭 ${coachOpen ? 'Hide Step Coach' : `Step-Wise Coach (${coachData.steps.length} steps)`}
-              </button>
-            ` : ''}
+            <button class="btn-coaching-pill wb ${wbOpen ? 'active' : ''}" onclick="togglePaperWhiteboard('${qKey}')">
+              🪄 ${wbOpen ? 'Hide Whiteboard' : 'Whiteboard Solution'}
+            </button>
             ${allowSolvePad ? `
               <button class="btn-coaching-pill solve" onclick="toggleAnnualSolvePad('${qKey}')">
                 ✍️ ${solveOpen ? 'Hide Scratchpad' : 'Solve & Auto-Check'}
               </button>
             ` : ''}
             <button class="btn-coaching-pill scheme" onclick="toggleSingleAnnualAnswer('${qKey}')">
-              ${ansOpen ? '▾ Hide Marking Scheme' : '▸ Marking Scheme'}
+              ${ansOpen ? '▾ Hide Key' : '▸ Full Key'}
             </button>
           </div>
         `}
 
         ${hintOpen ? `<div class="paper-hint-box"><strong>💡 Socratic Hint:</strong> ${escapeHtml(hintText)}</div>` : ''}
+        ${wbOpen && wbModel ? renderPaperWbBoardHtml(qKey, wbModel) : ''}
 
         ${coachOpen && coachData ? `
           <div class="step-coach-drawer">
@@ -1238,6 +1761,9 @@ function renderAnnualPaperStudio() {
         ` : `
           <button class="btn-suave ai-btn" onclick="startExamSimulation()" title="Start ${examDurationShort} timed exam simulation">
             ⏱️ Start Exam
+          </button>
+          <button class="btn-suave gemini-btn" onclick="openPaperWhiteboardModal(0)" title="Walk through the whole Answer Paper with guided handwritten whiteboard steps">
+            🪄 Answer Paper
           </button>
         `}
         <button class="btn-suave ${annualPaperState.replicaMode ? 'primary' : ''}" role="switch" aria-checked="${annualPaperState.replicaMode ? 'true' : 'false'}" onclick="toggleReplicaPaperStyle()" title="Switch between Dark Studio View and White School Paper Replica">
@@ -1671,6 +2197,7 @@ function renderAnnualPaperStudio() {
       ` : ''}
     </div>
   `;
+  triggerPendingPaperWbTyping();
 }
 
 function printAnnualPaper() {

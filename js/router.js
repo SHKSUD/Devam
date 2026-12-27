@@ -525,10 +525,14 @@ function switchTab(tabId, skipHashUpdate = false) {
   // Unmount inactive views, iframes & media embeds to save memory and prevent background playback
   unmountInactiveViews(tabId);
 
-  // Auto-clear Zen fullscreen whenever leaving Focus Mode so navigation rail never gets stuck hidden
+  // Auto-clear Zen fullscreen whenever leaving Focus Mode or Deep Lab so navigation rail never gets stuck hidden
   if (tabId !== 'focus') {
     document.body.classList.remove('focus-zen-active');
     if (typeof focusState !== 'undefined') focusState.zenMode = false;
+  }
+  if (tabId !== 'deep') {
+    document.body.classList.remove('deep-focus-active');
+    appState.deepFocusMode = false;
   }
 
   // Toggle Focus Mode (hides left rail / bottom bar during Quiz & Exam Paper sessions)

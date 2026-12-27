@@ -31,6 +31,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.key === 'Escape') {
       closeReaderModal();
       closeGeminiVideoModal();
+      if (document.body.classList.contains('deep-focus-active') && typeof toggleDeepFocusMode === 'function') {
+        toggleDeepFocusMode(false);
+      }
       if (document.body.classList.contains('ive-focus-mode')) {
         exitFocusView();
       }

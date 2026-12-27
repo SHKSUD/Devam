@@ -63,7 +63,12 @@ function computeDeepSimOutput(mission, vals) {
     const status = safe
       ? `🛡️ CABIN SAFE · ${thick}mm porous silica tiles drop ${plasmaC.toLocaleString()}°C plasma down to ${innerC}°C hull temp`
       : `🔥 THERMAL ALERT · Inner steel hull hits ${innerC}°C (>175°C safe structural limit) — thicken tiles or slow entry!`;
-    const tileW = Math.round(28 + ((thick - 20) / 60) * 62);
+    const tileW = Math.round(24 + ((thick - 20) / 60) * 60);
+    const tileX = 114;
+    const tileMidX = tileX + tileW / 2;
+    const hullX = tileX + tileW + 8;
+    const hullW = Math.max(96, 370 - hullX);
+    const hullMidX = hullX + hullW / 2;
     const plasmaGlow = Math.min(1, Math.max(0.35, (plasmaC - 400) / 2600));
     const hullCol = safe ? '#34D399' : '#FB7185';
     return {
@@ -76,26 +81,25 @@ function computeDeepSimOutput(mission, vals) {
         { label: 'Inner Hull Temp', val: `${innerC} °C` }
       ],
       svgHtml: `
-        <svg viewBox="0 0 380 112" width="100%" style="max-width:440px;display:block;margin:10px auto 0;">
+        <svg viewBox="0 0 380 122" width="100%" style="max-width:440px;display:block;margin:10px auto 0;">
           <defs>
             <linearGradient id="dlPlasmaGrad" x1="0" y1="0" x2="1" y2="0">
               <stop offset="0%" stop-color="#F97316" stop-opacity="${plasmaGlow.toFixed(2)}"/>
               <stop offset="100%" stop-color="#EF4444" stop-opacity="0.15"/>
             </linearGradient>
           </defs>
-          <rect x="10" y="18" width="96" height="68" rx="10" fill="url(#dlPlasmaGrad)" stroke="#FB923C" stroke-width="1.2"/>
-          <text x="58" y="47" text-anchor="middle" font-size="11" font-weight="700" fill="#FDBA74">SHOCK PLASMA</text>
-          <text x="58" y="64" text-anchor="middle" font-size="12" font-weight="800" fill="currentColor">${plasmaC.toLocaleString()} °C</text>
+          <text x="${tileMidX.toFixed(1)}" y="15" text-anchor="middle" font-size="10" font-weight="700" fill="#38BDF8">SILICA TILE · ${thick} mm</text>
+          <rect x="10" y="24" width="96" height="68" rx="10" fill="url(#dlPlasmaGrad)" stroke="#FB923C" stroke-width="1.2"/>
+          <text x="58" y="53" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FDBA74">SHOCK PLASMA</text>
+          <text x="58" y="70" text-anchor="middle" font-size="12" font-weight="800" fill="currentColor">${plasmaC.toLocaleString()} °C</text>
 
-          <rect x="114" y="18" width="${tileW}" height="68" rx="6" fill="rgba(148,163,184,0.22)" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="4,2"/>
-          <text x="${114 + tileW / 2}" y="47" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">SILICA TILE</text>
-          <text x="${114 + tileW / 2}" y="63" text-anchor="middle" font-size="11" font-weight="700" fill="#38BDF8">${thick} mm</text>
+          <rect x="${tileX}" y="24" width="${tileW}" height="68" rx="6" fill="rgba(148,163,184,0.22)" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="4,2"/>
 
-          <rect x="${122 + tileW}" y="18" width="${Math.max(82, 246 - tileW)}" height="68" rx="10" fill="rgba(56,189,248,0.10)" stroke="${hullCol}" stroke-width="1.8"/>
-          <text x="${122 + tileW + Math.max(82, 246 - tileW) / 2}" y="44" text-anchor="middle" font-size="10.5" font-weight="700" fill="${hullCol}">STEEL HULL: ${innerC} °C</text>
-          <text x="${122 + tileW + Math.max(82, 246 - tileW) / 2}" y="62" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.8">Cryo Tank: −162 °C</text>
-          <text x="${122 + tileW + Math.max(82, 246 - tileW) / 2}" y="77" text-anchor="middle" font-size="9.5" font-weight="700" fill="${hullCol}">${safe ? 'SAFE (≤ 175 °C)' : 'OVERHEAT (> 175 °C)'}</text>
-          <text x="190" y="103" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.72">Trapped air pockets in porous silica drop ${insulationDrop.toLocaleString()} °C across ${thick} mm</text>
+          <rect x="${hullX}" y="24" width="${hullW}" height="68" rx="10" fill="rgba(56,189,248,0.10)" stroke="${hullCol}" stroke-width="1.8"/>
+          <text x="${hullMidX.toFixed(1)}" y="50" text-anchor="middle" font-size="10.5" font-weight="700" fill="${hullCol}">STEEL HULL: ${innerC} °C</text>
+          <text x="${hullMidX.toFixed(1)}" y="67" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.8">Cryo Tank: −162 °C</text>
+          <text x="${hullMidX.toFixed(1)}" y="83" text-anchor="middle" font-size="9.5" font-weight="700" fill="${hullCol}">${safe ? 'SAFE (≤ 175 °C)' : 'OVERHEAT (> 175 °C)'}</text>
+          <text x="190" y="111" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.72">Trapped air pockets in porous silica drop ${insulationDrop.toLocaleString()} °C across ${thick} mm</text>
         </svg>
       `
     };
@@ -649,6 +653,52 @@ function sendDeepPromptToScratchpad(missionId) {
   showToast('Frontier synthesis prompt saved to Scratchpad!');
 }
 
+function setDeepStage(stage) {
+  appState.deepStage = ['principles', 'simulate', 'deduce', 'reflect', 'all'].includes(stage) ? stage : 'principles';
+  renderDeepLearningLab();
+  const wb = document.querySelector('.deep-workbench-card');
+  if (wb) wb.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function stepDeepMission(delta) {
+  const missions = DEEP_LEARNING_DATA.missions || [];
+  const activeV = appState.deepVertical || 'ALL';
+  const visible = activeV === 'ALL' ? missions : missions.filter(m => m.vertical === activeV);
+  if (!visible.length) return;
+  const idx = Math.max(0, visible.findIndex(m => m.id === appState.activeDeepMissionId));
+  const nextIdx = (idx + delta + visible.length) % visible.length;
+  appState.activeDeepMissionId = visible[nextIdx].id;
+  appState.deepStage = null;
+  renderDeepLearningLab();
+}
+
+function resetDeepSimValues(missionId) {
+  delete appState.deepSimState[missionId];
+  const m = (DEEP_LEARNING_DATA.missions || []).find(x => x.id === missionId);
+  if (m && m.sim && Array.isArray(m.sim.controls)) {
+    m.sim.controls.forEach(c => {
+      const slider = document.getElementById(`deepSlider_${c.key}`);
+      if (slider) slider.value = String(c.default);
+      const lbl = document.getElementById(`deepSimVal_${c.key}`);
+      if (lbl) {
+        lbl.textContent = (c.key === 'primeIndexA' || c.key === 'primeIndexB')
+          ? String(CRYPTO_PRIMES[Math.min(CRYPTO_PRIMES.length - 1, Math.max(0, Number(c.default)))])
+          : `${c.default}${c.unit ? ' ' + c.unit : ''}`;
+      }
+    });
+    const outEl = document.getElementById('deepSimBody');
+    if (outEl) outEl.innerHTML = renderDeepSimBodyHtml(computeDeepSimOutput(m, getDeepSimValues(m)));
+  }
+  if (typeof showToast === 'function') showToast('↺ Simulator reset to default values');
+}
+
+function toggleDeepFocusMode(forceState) {
+  const next = typeof forceState === 'boolean' ? forceState : !appState.deepFocusMode;
+  appState.deepFocusMode = next;
+  document.body.classList.toggle('deep-focus-active', next);
+  renderDeepLearningLab();
+}
+
 function renderDeepLearningLab() {
   const el = document.getElementById('deepLearningPage');
   if (!el) return;
@@ -663,6 +713,7 @@ function renderDeepLearningLab() {
   const activeV = appState.deepVertical || 'ALL';
   const visibleMissions = activeV === 'ALL' ? missions : missions.filter(m => m.vertical === activeV);
   const current = missions.find(m => m.id === appState.activeDeepMissionId) || visibleMissions[0] || missions[0];
+  const currentIdx = Math.max(0, visibleMissions.findIndex(m => m.id === current.id));
   const vMeta = verts.find(v => v.id === current.vertical) || {};
 
   const vals = getDeepSimValues(current);
@@ -679,43 +730,68 @@ function renderDeepLearningLab() {
   const scaffoldSteps = (cog && Array.isArray(cog.scaffoldSteps)) ? cog.scaffoldSteps : [];
   const scaffoldShown = Number(appState.deepScaffoldStep && appState.deepScaffoldStep[current.id]) || 0;
   const savedRefl = (appState.deepReflections && appState.deepReflections[current.id] && appState.deepReflections[current.id].text) || '';
+  const isFocus = Boolean(appState.deepFocusMode);
+  document.body.classList.toggle('deep-focus-active', isFocus);
+
+  const stage = appState.deepStage || ((predState && predState.tested) || isSolved ? 'simulate' : 'principles');
+  const showAll = stage === 'all';
+  const simDone = Boolean((predState && predState.tested) || (appState.deepGateBypassed && appState.deepGateBypassed[current.id]));
+  const reflDone = savedRefl.trim().length >= 10;
+
+  const stages = [
+    { id: 'principles', num: '1', label: 'Principles', done: simDone || isSolved },
+    { id: 'simulate', num: '2', label: 'Predict & Sim', done: simDone },
+    { id: 'deduce', num: '3', label: 'Deduce', done: isSolved },
+    { id: 'reflect', num: '4', label: 'Reflect', done: reflDone }
+  ];
 
   el.innerHTML = `
-    <div class="ive-page-wrap">
-      <div class="ive-back-row">
+    <div class="ive-page-wrap deep-lab-wrap">
+      <div class="ive-back-row deep-topbar-row">
         <button class="ive-back-link" data-back-default="Learn" onclick="goBackSmart('learn')">‹ Back</button>
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div class="deep-topbar-actions">
           ${DEEP_LEARNING_DATA.isFallbackClass6 ? `
-            <button class="btn-suave" style="font-size:11.5px;padding:4px 10px;" onclick="setActiveClass('6')" title="Switch workspace back to Class VI">
-              Class VI Foundation Labs · Switch to Class VI ›
+            <button class="btn-suave" style="font-size:11.5px;padding:5px 10px;" onclick="setActiveClass('6')" title="Switch workspace back to Class VI">
+              Class VI Labs · Switch ›
             </button>
           ` : ''}
-          <span class="deep-lab-score-pill">★ Frontier Mastery: <strong>${masteredCount}/${missions.length}</strong></span>
+          <div class="deep-mission-stepper" role="group" aria-label="Step through missions">
+            <button type="button" class="deep-step-arrow" onclick="stepDeepMission(-1)" aria-label="Previous mission">‹</button>
+            <span class="deep-step-count">${currentIdx + 1} / ${visibleMissions.length}</span>
+            <button type="button" class="deep-step-arrow" onclick="stepDeepMission(1)" aria-label="Next mission">›</button>
+          </div>
+          <button type="button" class="btn-suave ${isFocus ? 'primary' : ''}" style="font-size:12px;padding:6px 11px;" onclick="toggleDeepFocusMode()" title="Hide navigation &amp; mission strip for distraction-free lab focus">
+            ${isFocus ? '✕ Exit Focus' : '⛶ Focus'}
+          </button>
+          <span class="deep-lab-score-pill">★ <strong>${masteredCount}/${missions.length}</strong></span>
         </div>
       </div>
 
-      <div class="ive-page-header" style="margin-bottom:20px;">
+      <div class="ive-page-header deep-hero-header" style="margin-bottom:14px;">
         <div>
           <h1 class="ive-page-title">Frontier Deep Learning Lab</h1>
           <p class="ive-page-sub">First-principles derivations &amp; live simulators bridging Class VI NCERT to SpaceX, YC startups, biomimicry &amp; ancient planetary math.</p>
         </div>
       </div>
 
-      <!-- Vertical Tabs -->
-      <div class="deep-vert-pills" style="margin-bottom:14px;">
-        <button class="pill-filter-btn ${activeV === 'ALL' ? 'active' : ''}" onclick="selectDeepVertical('ALL', false)">All Verticals (${missions.length})</button>
+      <!-- Vertical Filter Strip -->
+      <div class="deep-vert-pills" style="margin-bottom:10px;">
+        <button class="pill-filter-btn ${activeV === 'ALL' ? 'active' : ''}" onclick="selectDeepVertical('ALL', false)">All (${missions.length})</button>
         ${verts.map(v => `
-          <button class="pill-filter-btn ${activeV === v.id ? 'active' : ''}" onclick="selectDeepVertical('${v.id}', false)">${v.icon} ${escapeHtml(v.label)}</button>
+          <button class="pill-filter-btn ${activeV === v.id ? 'active' : ''}" onclick="selectDeepVertical('${v.id}', false)">${v.icon} ${escapeHtml(v.label.split('&')[0].trim())}</button>
         `).join('')}
       </div>
 
-      <!-- Mission Switcher Pills -->
-      <div class="deep-mission-pills" role="tablist" aria-label="Select deep learning mission">
-        ${visibleMissions.map(m => `
-          <button class="deep-mission-pill ${m.id === current.id ? 'active' : ''} ${appState.deepMastered[m.id] ? 'mastered' : ''}" onclick="openDeepMission('${m.id}')">
-            ${appState.deepMastered[m.id] ? '✓ ' : ''}${escapeHtml(m.title)}
-          </button>
-        `).join('')}
+      <!-- Single-Row Scrollable Mission Rail (Zero Multi-Row Clutter) -->
+      <div class="deep-mission-rail-wrap">
+        <div class="deep-mission-rail" role="tablist" aria-label="Select deep learning mission">
+          ${visibleMissions.map((m, idx) => `
+            <button class="deep-mission-pill ${m.id === current.id ? 'active' : ''} ${appState.deepMastered[m.id] ? 'mastered' : ''}" onclick="appState.deepStage=null; openDeepMission('${m.id}')">
+              <span class="deep-mission-idx">${appState.deepMastered[m.id] ? '✓' : idx + 1}</span>
+              <span>${escapeHtml(m.title)}</span>
+            </button>
+          `).join('')}
+        </div>
       </div>
 
       <!-- Active Mission Workbench -->
@@ -724,7 +800,7 @@ function renderDeepLearningLab() {
           <div class="deep-wb-badges">
             <span class="deep-vert-tag" style="--v-col:${vMeta.accent || '#38BDF8'};">${vMeta.icon || '✦'} ${escapeHtml(vMeta.label || '')}</span>
             <span class="deep-diff-pill">${escapeHtml(current.difficulty)}</span>
-            ${isSolved ? '<span class="deep-mastered-pill">✓ Frontier Mastered</span>' : ''}
+            ${isSolved ? '<span class="deep-mastered-pill">✓ Mastered</span>' : ''}
           </div>
           <button class="btn-suave" onclick="openDeepSplitChapter('${current.ncert.subjectId}', ${current.ncert.chapterNum})">
             ◫ Split-View ${escapeHtml(current.ncert.label)} ›
@@ -733,184 +809,248 @@ function renderDeepLearningLab() {
 
         <h2 class="deep-wb-title">${escapeHtml(current.title)}</h2>
         <p class="deep-wb-sub">${escapeHtml(current.subtitle)}</p>
-        ${cog ? `
-          <div class="cog-workout-banner">
-            <div class="cog-workout-chips">
-              ${renderCognitivePillarBadgesHtml(cog, false)}
-            </div>
-            <div class="cog-workout-text"><strong>🏋️ Mental Workout:</strong> ${escapeHtml(cog.mentalWorkout || '')}</div>
+
+        <!-- 4-Stage Guided Progress Stepper + All View Toggle -->
+        <div class="deep-stage-bar" role="tablist" aria-label="Mission stages">
+          <div class="deep-stage-pills">
+            ${stages.map(st => `
+              <button type="button" class="deep-stage-btn ${stage === st.id ? 'active' : ''} ${st.done ? 'done' : ''}" role="tab" aria-selected="${stage === st.id}" onclick="setDeepStage('${st.id}')">
+                <span class="deep-stage-dot">${st.done ? '✓' : st.num}</span>
+                <span>${st.label}</span>
+              </button>
+            `).join('')}
           </div>
-        ` : ''}
-        <div class="deep-why-box">
-          <strong>Why top engineers &amp; founders care:</strong> ${escapeHtml(current.whyItMatters)}
+          <button type="button" class="deep-stage-all-btn ${showAll ? 'active' : ''}" onclick="setDeepStage('${showAll ? 'simulate' : 'all'}')" title="Show all 4 mission stages on one page">
+            ${showAll ? 'Focused View' : 'Show All'}
+          </button>
         </div>
 
-        <!-- 3-Step First-Principles Ladder -->
-        <div class="deep-fp-grid">
-          ${current.firstPrinciples.map(fp => `
-            <div class="deep-fp-card">
-              <div class="deep-fp-step">${escapeHtml(fp.step)}</div>
-              <div class="deep-fp-title">${escapeHtml(fp.title)}</div>
-              <p class="deep-fp-body">${escapeHtml(fp.body)}</p>
+        ${(stage === 'principles' || showAll) ? `
+          ${cog ? `
+            <div class="cog-workout-banner">
+              <div class="cog-workout-chips">
+                ${renderCognitivePillarBadgesHtml(cog, false)}
+              </div>
+              <div class="cog-workout-text"><strong>🏋️ Mental Workout:</strong> ${escapeHtml(cog.mentalWorkout || '')}</div>
             </div>
-          `).join('')}
-        </div>
-
-        <!-- Think-First 10-Second Prediction Gate -->
-        ${predData ? `
-          <div id="deepPredictCard" class="cog-predict-card ${predState && predState.tested ? 'tested' : ''}">
-            <div class="cog-predict-head">
-              <div>
-                <div class="cog-predict-kicker">🔬 STEP 0 · THINK FIRST (10-SECOND PREDICTION GATE)</div>
-                <div class="cog-predict-q">${escapeHtml(predData.prompt)}</div>
-              </div>
-              ${predState && predState.tested ? `<button class="btn-suave" style="font-size:11px;padding:4px 10px;" onclick="resetDeepPrediction('${current.id}')">↻ Re-test</button>` : ''}
-            </div>
-            ${predState && predState.tested ? `
-              <div class="cog-predict-result ${predState.matched ? 'matched' : 'surprised'}">
-                <div>
-                  <strong>${predState.matched ? '✓ Prediction Matched Reality!' : '⚡ Interesting Surprise — Scientists Love This!'}</strong>
-                  <div style="font-size:12.5px;margin-top:4px;color:var(--text-secondary);">
-                    Your bet: <em>${escapeHtml(predData.options[predState.pickedIdx] || '')}</em> · Reality: <strong>${escapeHtml(predData.insight)}</strong>
-                  </div>
-                </div>
-                ${!predState.matched && !predState.revised ? `
-                  <button class="btn-suave primary" style="font-size:11.5px;padding:5px 11px;white-space:nowrap;" onclick="acknowledgePredictionSurprise('${current.id}')">🪞 Aha — I See Why!</button>
-                ` : (predState.revised ? '<span class="cog-revised-tag">✓ Mental Model Upgraded</span>' : '')}
-              </div>
-            ` : `
-              <div class="cog-predict-opts">
-                ${predData.options.map((opt, oi) => `
-                  <button type="button" class="cog-predict-opt ${predDraft === oi ? 'selected' : ''}" data-mission="${current.id}" data-opt-idx="${oi}" onclick="selectDeepPrediction('${current.id}', ${oi})">
-                    <span class="cog-predict-radio">${predDraft === oi ? '●' : '○'}</span>
-                    <span>${escapeHtml(opt)}</span>
-                  </button>
-                `).join('')}
-              </div>
-              <div class="cog-predict-actions">
-                <button type="button" class="btn-suave primary" onclick="lockDeepPrediction('${current.id}')">🔒 Lock Prediction &amp; Test on Simulator</button>
-                ${!gateOpen ? `<button type="button" class="link-btn-minimal" onclick="bypassDeepPredictionGate('${current.id}')">Skip to Free Explore ›</button>` : ''}
-              </div>
-            `}
-          </div>
-        ` : ''}
-
-        <!-- Live Parameter Simulator -->
-        <div class="deep-sim-card ${gateOpen ? '' : 'cog-sim-softlocked'}" ${gateOpen ? '' : `onclick="if(event.target.closest('.deep-sim-controls')) nudgeDeepPredictionGate();"`}>
-          <div class="deep-sim-head">
-            <h3>🎛️ ${escapeHtml(current.sim.title)}</h3>
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <span class="deep-sim-badge">${gateOpen ? 'Live Interactive Physics / Math' : '🔒 Prediction Gate Active'}</span>
-              ${!gateOpen ? `<button type="button" class="btn-suave" style="font-size:11px;padding:3px 9px;" onclick="event.stopPropagation(); bypassDeepPredictionGate('${current.id}')">Unlock Free Explore</button>` : ''}
-            </div>
-          </div>
-          ${current.sim.targetGoal ? `<div class="deep-sim-goal">🎯 ${escapeHtml(current.sim.targetGoal)}</div>` : ''}
-
-          <div class="deep-sim-controls">
-            ${current.sim.controls.map(c => {
-              const curVal = vals[c.key];
-              const dispVal = (c.key === 'primeIndexA' || c.key === 'primeIndexB')
-                ? String(CRYPTO_PRIMES[Math.min(CRYPTO_PRIMES.length - 1, Math.max(0, curVal))])
-                : `${curVal}${c.unit ? ' ' + c.unit : ''}`;
-              return `
-                <div class="deep-slider-row">
-                  <div class="deep-slider-top">
-                    <label for="deepSlider_${c.key}">${escapeHtml(c.label)}</label>
-                    <strong id="deepSimVal_${c.key}">${escapeHtml(dispVal)}</strong>
-                  </div>
-                  <input
-                    id="deepSlider_${c.key}"
-                    type="range"
-                    min="${c.min}"
-                    max="${c.max}"
-                    step="${c.step}"
-                    value="${curVal}"
-                    oninput="onDeepSimInput('${current.id}', '${c.key}', this.value, '${escapeJs(c.unit || '')}')"
-                  />
-                </div>
-              `;
-            }).join('')}
+          ` : ''}
+          <div class="deep-why-box">
+            <strong>Why top engineers &amp; founders care:</strong> ${escapeHtml(current.whyItMatters)}
           </div>
 
-          <div id="deepSimBody">
-            ${renderDeepSimBodyHtml(simRes)}
+          <!-- 3-Step First-Principles Ladder -->
+          <div class="deep-fp-grid">
+            ${current.firstPrinciples.map(fp => `
+              <div class="deep-fp-card">
+                <div class="deep-fp-step">${escapeHtml(fp.step)}</div>
+                <div class="deep-fp-title">${escapeHtml(fp.title)}</div>
+                <p class="deep-fp-body">${escapeHtml(fp.body)}</p>
+              </div>
+            `).join('')}
           </div>
-        </div>
-
-        <!-- Frontier Socratic Deduction Challenge -->
-        <div class="deep-challenge-card">
-          <div class="deep-sim-head">
-            <h3>🧠 First-Principles Deduction Check</h3>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              ${scaffoldSteps.length ? `
-                <button class="btn-suave ${scaffoldShown > 0 ? 'primary' : ''}" onclick="advanceDeepScaffoldStep('${current.id}')">
-                  🪜 ${scaffoldShown === 0 ? `Break Into Steps (${scaffoldSteps.length})` : (scaffoldShown < scaffoldSteps.length ? `Next Step (${scaffoldShown}/${scaffoldSteps.length}) ›` : `Hide Steps (${scaffoldSteps.length}/${scaffoldSteps.length})`)}
-                </button>
-              ` : ''}
-              <button class="btn-suave" onclick="toggleDeepHint('${current.id}')">
-                ${hintOpen ? 'Hide Hint' : '💡 Socratic Hint'}
+          ${!showAll ? `
+            <div class="deep-stage-footer">
+              <span class="deep-stage-hint">Ready to test this law yourself?</span>
+              <button type="button" class="ive-btn-primary-pill" style="padding:10px 20px;font-size:13.5px;" onclick="setDeepStage('simulate')">
+                Next: Predict &amp; Simulate ›
               </button>
             </div>
-          </div>
-          <p class="deep-challenge-q">${escapeHtml(current.challenge.q)}</p>
-          ${scaffoldShown > 0 ? `
-            <div class="cog-scaffold-drawer">
-              <div class="cog-scaffold-kicker">🪜 STEP-WISE DECOMPOSITION (${scaffoldShown} of ${scaffoldSteps.length})</div>
-              ${scaffoldSteps.slice(0, scaffoldShown).map(st => `<div class="cog-scaffold-step">${escapeHtml(st)}</div>`).join('')}
-            </div>
           ` : ''}
-          ${hintOpen ? `<div class="deep-hint-box"><strong>Hint:</strong> ${escapeHtml(current.challenge.hint)}</div>` : ''}
-          <div class="deep-options-grid">
-            ${current.challenge.options.map((opt, idx) => {
-              let cls = '';
-              if (picked !== undefined) {
-                if (idx === current.challenge.correct) cls = 'correct';
-                else if (idx === picked) cls = 'wrong';
-              }
-              return `
-                <button class="deep-opt-btn ${cls}" onclick="pickDeepChallengeOption('${current.id}', ${idx})">
-                  <span class="deep-opt-letter">${String.fromCharCode(65 + idx)}.</span>
-                  <span>${escapeHtml(opt)}</span>
-                </button>
-              `;
-            }).join('')}
-          </div>
-          ${picked !== undefined ? `
-            <div class="deep-explain-box ${picked === current.challenge.correct ? 'is-right' : ''}">
-              <strong>${picked === current.challenge.correct ? '✓ Spot-on first-principles deduction!' : '✗ Check the underlying law:'}</strong>
-              ${escapeHtml(current.challenge.explain)}
-            </div>
-          ` : ''}
-        </div>
+        ` : ''}
 
-        <!-- Builder / Founder Synthesis + 1-Line Curiosity Reflection Log -->
-        <div class="deep-builder-box cog-builder-stack">
-          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;width:100%;">
-            <div style="flex:1;min-width:240px;">
-              <div class="deep-fp-step">04 · SYNTHESIZE &amp; BUILD</div>
-              <p class="deep-builder-text">${escapeHtml(current.builderPrompt)}</p>
+        ${(stage === 'simulate' || showAll) ? `
+          <!-- Think-First 10-Second Prediction Gate -->
+          ${predData ? `
+            <div id="deepPredictCard" class="cog-predict-card ${predState && predState.tested ? 'tested' : ''}">
+              <div class="cog-predict-head">
+                <div>
+                  <div class="cog-predict-kicker">🔬 STEP 0 · THINK FIRST (10-SECOND PREDICTION GATE)</div>
+                  <div class="cog-predict-q">${escapeHtml(predData.prompt)}</div>
+                </div>
+                ${predState && predState.tested ? `<button class="btn-suave" style="font-size:11px;padding:4px 10px;" onclick="resetDeepPrediction('${current.id}')">↻ Re-test</button>` : ''}
+              </div>
+              ${predState && predState.tested ? `
+                <div class="cog-predict-result ${predState.matched ? 'matched' : 'surprised'}">
+                  <div>
+                    <strong>${predState.matched ? '✓ Prediction Matched Reality!' : '⚡ Interesting Surprise — Scientists Love This!'}</strong>
+                    <div style="font-size:12.5px;margin-top:4px;color:var(--text-secondary);">
+                      Your bet: <em>${escapeHtml(predData.options[predState.pickedIdx] || '')}</em> · Reality: <strong>${escapeHtml(predData.insight)}</strong>
+                    </div>
+                  </div>
+                  ${!predState.matched && !predState.revised ? `
+                    <button class="btn-suave primary" style="font-size:11.5px;padding:5px 11px;white-space:nowrap;" onclick="acknowledgePredictionSurprise('${current.id}')">🪞 Aha — I See Why!</button>
+                  ` : (predState.revised ? '<span class="cog-revised-tag">✓ Mental Model Upgraded</span>' : '')}
+                </div>
+              ` : `
+                <div class="cog-predict-opts">
+                  ${predData.options.map((opt, oi) => `
+                    <button type="button" class="cog-predict-opt ${predDraft === oi ? 'selected' : ''}" data-mission="${current.id}" data-opt-idx="${oi}" onclick="selectDeepPrediction('${current.id}', ${oi})">
+                      <span class="cog-predict-radio">${predDraft === oi ? '●' : '○'}</span>
+                      <span>${escapeHtml(opt)}</span>
+                    </button>
+                  `).join('')}
+                </div>
+                <div class="cog-predict-actions">
+                  <button type="button" class="btn-suave primary" onclick="lockDeepPrediction('${current.id}')">🔒 Lock Prediction &amp; Test on Simulator</button>
+                  ${!gateOpen ? `<button type="button" class="link-btn-minimal" onclick="bypassDeepPredictionGate('${current.id}')">Skip to Free Explore ›</button>` : ''}
+                </div>
+              `}
             </div>
-            <button class="btn-suave primary" onclick="sendDeepPromptToScratchpad('${current.id}')">
-              ✍️ Write Answer in Scratchpad ›
-            </button>
-          </div>
-          <div class="cog-reflection-box">
-            <div class="cog-reflection-head">
-              <label for="deepReflInput_${current.id}">🔭 1-Line Curiosity / Reflection Note: <span>${escapeHtml((cog && cog.reflectionPrompt) || 'What pattern did you notice?')}</span></label>
-              <span class="cog-reflection-status" id="deepReflStatus_${current.id}">${savedRefl ? '✓ Saved to Mind Log (DevamStudyDB)' : 'Auto-saves locally'}</span>
+          ` : ''}
+
+          <!-- Live Parameter Simulator -->
+          <div class="deep-sim-card ${gateOpen ? '' : 'cog-sim-softlocked'}" ${gateOpen ? '' : `onclick="if(event.target.closest('.deep-sim-controls')) nudgeDeepPredictionGate();"`}>
+            <div class="deep-sim-head">
+              <h3>🎛️ ${escapeHtml(current.sim.title)}</h3>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="deep-sim-badge">${gateOpen ? 'Live Interactive' : '🔒 Prediction Gate Active'}</span>
+                ${gateOpen
+                  ? `<button type="button" class="btn-suave" style="font-size:11px;padding:4px 9px;" onclick="resetDeepSimValues('${current.id}')" title="Reset sliders to defaults">↺ Reset</button>`
+                  : `<button type="button" class="btn-suave" style="font-size:11px;padding:4px 9px;" onclick="event.stopPropagation(); bypassDeepPredictionGate('${current.id}')">Unlock Free Explore</button>`}
+              </div>
             </div>
-            <input
-              type="text"
-              class="cog-reflection-input"
-              id="deepReflInput_${current.id}"
-              value="${escapeHtml(savedRefl)}"
-              placeholder="Write 1 sentence on the pattern, trade-off, or 'what-if' question you noticed…"
-              oninput="onDeepReflectionInput('${current.id}', this.value)"
-            />
+            ${current.sim.targetGoal ? `<div class="deep-sim-goal">🎯 ${escapeHtml(current.sim.targetGoal)}</div>` : ''}
+
+            <div class="deep-sim-controls">
+              ${current.sim.controls.map(c => {
+                const curVal = vals[c.key];
+                const dispVal = (c.key === 'primeIndexA' || c.key === 'primeIndexB')
+                  ? String(CRYPTO_PRIMES[Math.min(CRYPTO_PRIMES.length - 1, Math.max(0, curVal))])
+                  : `${curVal}${c.unit ? ' ' + c.unit : ''}`;
+                return `
+                  <div class="deep-slider-row">
+                    <div class="deep-slider-top">
+                      <label for="deepSlider_${c.key}">${escapeHtml(c.label)}</label>
+                      <strong id="deepSimVal_${c.key}">${escapeHtml(dispVal)}</strong>
+                    </div>
+                    <input
+                      id="deepSlider_${c.key}"
+                      type="range"
+                      min="${c.min}"
+                      max="${c.max}"
+                      step="${c.step}"
+                      value="${curVal}"
+                      oninput="onDeepSimInput('${current.id}', '${c.key}', this.value, '${escapeJs(c.unit || '')}')"
+                    />
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <div id="deepSimBody">
+              ${renderDeepSimBodyHtml(simRes)}
+            </div>
           </div>
-        </div>
+          ${!showAll ? `
+            <div class="deep-stage-footer">
+              <button type="button" class="btn-suave" onclick="setDeepStage('principles')">‹ Principles</button>
+              <button type="button" class="ive-btn-primary-pill" style="padding:10px 20px;font-size:13.5px;" onclick="setDeepStage('deduce')">
+                Next: Deduction Check ›
+              </button>
+            </div>
+          ` : ''}
+        ` : ''}
+
+        ${(stage === 'deduce' || showAll) ? `
+          <!-- Frontier Socratic Deduction Challenge -->
+          <div class="deep-challenge-card">
+            <div class="deep-sim-head">
+              <h3>🧠 First-Principles Deduction Check</h3>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                ${scaffoldSteps.length ? `
+                  <button class="btn-suave ${scaffoldShown > 0 ? 'primary' : ''}" onclick="advanceDeepScaffoldStep('${current.id}')">
+                    🪜 ${scaffoldShown === 0 ? `Break Into Steps (${scaffoldSteps.length})` : (scaffoldShown < scaffoldSteps.length ? `Next Step (${scaffoldShown}/${scaffoldSteps.length}) ›` : `Hide Steps (${scaffoldSteps.length}/${scaffoldSteps.length})`)}
+                  </button>
+                ` : ''}
+                <button class="btn-suave" onclick="toggleDeepHint('${current.id}')">
+                  ${hintOpen ? 'Hide Hint' : '💡 Socratic Hint'}
+                </button>
+              </div>
+            </div>
+            <p class="deep-challenge-q">${escapeHtml(current.challenge.q)}</p>
+            ${scaffoldShown > 0 ? `
+              <div class="cog-scaffold-drawer">
+                <div class="cog-scaffold-kicker">🪜 STEP-WISE DECOMPOSITION (${scaffoldShown} of ${scaffoldSteps.length})</div>
+                ${scaffoldSteps.slice(0, scaffoldShown).map(st => `<div class="cog-scaffold-step">${escapeHtml(st)}</div>`).join('')}
+              </div>
+            ` : ''}
+            ${hintOpen ? `<div class="deep-hint-box"><strong>Hint:</strong> ${escapeHtml(current.challenge.hint)}</div>` : ''}
+            <div class="deep-options-grid">
+              ${current.challenge.options.map((opt, idx) => {
+                let cls = '';
+                if (picked !== undefined) {
+                  if (idx === current.challenge.correct) cls = 'correct';
+                  else if (idx === picked) cls = 'wrong';
+                }
+                return `
+                  <button class="deep-opt-btn ${cls}" onclick="pickDeepChallengeOption('${current.id}', ${idx})">
+                    <span class="deep-opt-letter">${String.fromCharCode(65 + idx)}.</span>
+                    <span>${escapeHtml(opt)}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            ${picked !== undefined ? `
+              <div class="deep-explain-box ${picked === current.challenge.correct ? 'is-right' : ''}">
+                <strong>${picked === current.challenge.correct ? '✓ Spot-on first-principles deduction!' : '✗ Check the underlying law:'}</strong>
+                ${escapeHtml(current.challenge.explain)}
+              </div>
+            ` : ''}
+          </div>
+          ${!showAll ? `
+            <div class="deep-stage-footer">
+              <button type="button" class="btn-suave" onclick="setDeepStage('simulate')">‹ Simulator</button>
+              <button type="button" class="ive-btn-primary-pill" style="padding:10px 20px;font-size:13.5px;" onclick="setDeepStage('reflect')">
+                Next: Synthesize &amp; Reflect ›
+              </button>
+            </div>
+          ` : ''}
+        ` : ''}
+
+        ${(stage === 'reflect' || showAll) ? `
+          <!-- Builder / Founder Synthesis + 1-Line Curiosity Reflection Log -->
+          <div class="deep-builder-box cog-builder-stack">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;width:100%;">
+              <div style="flex:1;min-width:240px;">
+                <div class="deep-fp-step">04 · SYNTHESIZE &amp; BUILD</div>
+                <p class="deep-builder-text">${escapeHtml(current.builderPrompt)}</p>
+              </div>
+              <button class="btn-suave primary" onclick="sendDeepPromptToScratchpad('${current.id}')">
+                ✍️ Write Answer in Scratchpad ›
+              </button>
+            </div>
+            <div class="cog-reflection-box">
+              <div class="cog-reflection-head">
+                <label for="deepReflInput_${current.id}">🔭 1-Line Curiosity / Reflection Note: <span>${escapeHtml((cog && cog.reflectionPrompt) || 'What pattern did you notice?')}</span></label>
+                <span class="cog-reflection-status" id="deepReflStatus_${current.id}">${savedRefl ? '✓ Saved to Mind Log (DevamStudyDB)' : 'Auto-saves locally'}</span>
+              </div>
+              <input
+                type="text"
+                class="cog-reflection-input"
+                id="deepReflInput_${current.id}"
+                value="${escapeHtml(savedRefl)}"
+                placeholder="Write 1 sentence on the pattern, trade-off, or 'what-if' question you noticed…"
+                oninput="onDeepReflectionInput('${current.id}', this.value)"
+              />
+            </div>
+          </div>
+          ${!showAll ? `
+            <div class="deep-stage-footer">
+              <button type="button" class="btn-suave" onclick="setDeepStage('deduce')">‹ Deduction Check</button>
+              <button type="button" class="ive-btn-primary-pill" style="padding:10px 20px;font-size:13.5px;" onclick="stepDeepMission(1)">
+                Next Mission ›
+              </button>
+            </div>
+          ` : ''}
+        ` : ''}
       </div>
     </div>
   `;
+
+  // Keep active mission pill scrolled into view inside the single-row rail
+  const activePill = el.querySelector('.deep-mission-pill.active');
+  if (activePill && typeof activePill.scrollIntoView === 'function') {
+    activePill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  }
 }
 

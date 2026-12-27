@@ -722,14 +722,23 @@
     bottom: 0;
     width: 45vw;
     right: auto;
+    overflow: hidden;
     border-right: 1px solid var(--border-strong);
     box-shadow: 12px 0 36px rgba(0, 0, 0, 0.45);
     z-index: 950;
   }
   .reader-modal-suave.split-docked .reader-toolbar-suave {
+    height: auto;
+    min-height: 48px;
     padding: 8px 12px;
     flex-wrap: wrap;
     gap: 6px;
+  }
+  .reader-modal-suave.split-docked .reader-actions-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-width: 100%;
   }
   .reader-modal-suave.split-docked .reader-document-title {
     max-width: 220px;
@@ -740,6 +749,13 @@
   body.reader-split-active {
     padding-left: 45vw;
     transition: padding-left 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  body.reader-split-active .ive-rail {
+    display: none !important;
+  }
+  body.reader-split-active .ive-main-stage {
+    margin-left: 0 !important;
+    max-width: 100% !important;
   }
 }
 
