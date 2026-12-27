@@ -20,6 +20,7 @@
       <div class="mm-seg" role="group" aria-label="Layout mode">
         <button id="btnRadial" class="active" type="button">Radial</button>
         <button id="btnTree" type="button">Tree</button>
+        <button id="btnCycle" type="button">Cycle</button>
       </div>
       <button id="btnRecall" class="mm-btn" type="button" title="Hide leaves to test yourself">Recall</button>
       <button id="btnReplay" class="mm-btn accent" type="button" title="Replay drawing">▶</button>
@@ -39,6 +40,14 @@
     <span class="mm-zoom-pct" id="zoomPct">100%</span>
     <button id="zoomIn" type="button" aria-label="Zoom in">+</button>
     <button id="zoomFit" type="button" aria-label="Fit map to screen">Fit</button>
+  </div>
+
+  <div class="mm-cycle-caption hidden" id="cycleCaption" aria-live="polite">
+    <span class="mm-cycle-dot" id="cycleDot"></span>
+    <span class="mm-cycle-step" id="cycleStep">1 / 5</span>
+    <span class="mm-cycle-text" id="cycleText"></span>
+    <button class="mm-cycle-ctrl" id="btnCyclePause" type="button" aria-label="Pause or resume">❚❚</button>
+    <button class="mm-cycle-ctrl" id="btnCycleSkip" type="button">All</button>
   </div>
 
   <aside class="mm-drawer closed" id="drawer" aria-live="polite">

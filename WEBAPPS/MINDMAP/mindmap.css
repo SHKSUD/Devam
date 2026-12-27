@@ -85,7 +85,9 @@ html, body {
 .mm-select {
   appearance: none;
   -webkit-appearance: none;
-  padding: 7px 30px 7px 14px;
+  -moz-appearance: none;
+  height: 36px;
+  padding: 0 30px 0 14px;
   border-radius: 999px;
   border: 1px solid var(--border);
   background-color: rgba(15, 23, 42, 0.92);
@@ -96,10 +98,16 @@ html, body {
   font-family: inherit;
   font-size: 12.5px;
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 34px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   cursor: pointer;
   max-width: 155px;
-  text-overflow: ellipsis;
+}
+
+.mm-select::picker-icon {
+  display: none;
 }
 
 .mm-select-ch {
@@ -272,6 +280,129 @@ html, body {
 
 .mm-node.anim-visible {
   opacity: 1;
+}
+
+/* Cycle (circular loop) layout styling */
+.mm-cycle-ring-bg {
+  fill: none;
+  stroke: rgba(148, 163, 184, 0.16);
+  stroke-width: 4;
+}
+
+.mm-cycle-ring-fg {
+  fill: none;
+  stroke-width: 4;
+  stroke-linecap: round;
+  transition: stroke-dashoffset var(--cycle-step-dur, 4800ms) linear;
+}
+
+.mm-cycle-arc {
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0.78;
+}
+
+.mm-cycle-arc.anim-hidden {
+  opacity: 0;
+}
+
+.mm-cycle-arc.anim-drawing {
+  opacity: 0.92;
+  transition: stroke-dashoffset var(--edge-dur, 1800ms) cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+}
+
+.mm-cycle-arrow {
+  opacity: 0.9;
+  transition: opacity 320ms ease;
+}
+
+.mm-cycle-arrow.anim-hidden {
+  opacity: 0;
+}
+
+.mm-node.cycle-active .mm-node-rect {
+  stroke-width: 3;
+  filter: drop-shadow(0 0 18px var(--active-glow, rgba(56, 189, 248, 0.5)));
+}
+
+/* Minimal bottom story caption shown during Cycle playback */
+.mm-cycle-caption {
+  position: fixed;
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 26;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(640px, calc(100vw - 210px));
+  padding: 8px 10px 8px 14px;
+  border-radius: 999px;
+  background: rgba(10, 16, 30, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.52);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: var(--text);
+  font-size: 13px;
+  transition: opacity 280ms ease, transform 280ms ease;
+}
+
+.mm-cycle-caption.hidden {
+  opacity: 0;
+  transform: translateX(-50%) translateY(10px);
+  pointer-events: none;
+}
+
+.mm-cycle-dot {
+  flex-shrink: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+}
+
+.mm-cycle-step {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.mm-cycle-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+  color: #e2e8f0;
+}
+
+.mm-cycle-ctrl {
+  flex-shrink: 0;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mm-cycle-ctrl:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+@media (max-width: 820px) {
+  .mm-cycle-caption {
+    max-width: calc(100vw - 24px);
+    bottom: max(68px, env(safe-area-inset-bottom));
+    font-size: 12px;
+  }
 }
 
 /* Status chip shown while drawing step-by-step */

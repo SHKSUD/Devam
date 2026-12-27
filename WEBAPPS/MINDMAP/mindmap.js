@@ -132,6 +132,47 @@
     ]
   };
 
+  // Handcrafted flagship Water Cycle for Science Ch 8 (Cycle layout showcase)
+  const FLAGSHIP_WATER_CYCLE = {
+    id: 'root',
+    label: 'Water Cycle',
+    sub: 'Science · Ch 8',
+    badge: 'Science · Ch 8',
+    color: '#38bdf8',
+    detail: {
+      text: 'Water continuously changes state between liquid, vapour, and ice as it moves from Earth to the sky and back again.',
+      formula: 'Evaporation → Condensation → Precipitation → Collection',
+      example: 'Powered by the Sun and gravity — the same water has cycled on Earth for billions of years.'
+    },
+    cycleSteps: [
+      {
+        id: 'wc_1', label: 'Evaporation', sub: 'Liquid → Vapour', badge: 'Stage 1', color: '#38bdf8',
+        caption: 'Sun warms oceans, lakes & rivers — water turns into vapour and rises.',
+        detail: { text: 'Solar heat gives surface water molecules enough energy to escape into the air as invisible water vapour.', formula: 'Liquid Water + Heat → Water Vapour', example: 'Wet clothes drying in the sun and puddles vanishing after rain.' }
+      },
+      {
+        id: 'wc_2', label: 'Transpiration', sub: 'Leaves → Air', badge: 'Stage 2', color: '#34d399',
+        caption: 'Plants release invisible water vapour through tiny leaf pores (stomata).',
+        detail: { text: 'Forests act like giant water pumps, pulling water from soil through roots and releasing vapour from leaves.', example: 'That is why shaded forests often feel cooler and more humid.' }
+      },
+      {
+        id: 'wc_3', label: 'Condensation', sub: 'Vapour → Clouds', badge: 'Stage 3', color: '#a78bfa',
+        caption: 'High in the cool sky, vapour turns back into tiny droplets forming clouds.',
+        detail: { text: 'As warm moist air rises, it cools. Vapour condenses around dust particles to form millions of tiny water droplets.', formula: 'Water Vapour − Heat → Liquid Droplets', example: 'Water droplets forming outside a cold steel glass on a warm day.' }
+      },
+      {
+        id: 'wc_4', label: 'Precipitation', sub: 'Rain · Snow · Hail', badge: 'Stage 4', color: '#fbbf24',
+        caption: 'Cloud droplets join, grow heavy, and gravity pulls them back as rain or snow.',
+        detail: { text: 'When droplets become too heavy to stay suspended in air, they fall down depending on temperature as rain, snow, sleet, or hail.', example: 'Monsoon rain refills farms, wells, and rivers across India.' }
+      },
+      {
+        id: 'wc_5', label: 'Collection', sub: 'Flows back to sea', badge: 'Stage 5', color: '#fb923c',
+        caption: 'Rainwater flows into rivers, soil & oceans — then the cycle begins again.',
+        detail: { text: 'Some water seeps underground as groundwater; the rest flows as runoff through streams and rivers back to oceans.', example: 'Lakes, aquifers, and oceans store water until the Sun warms it again.' }
+      }
+    ]
+  };
+
   function trunc(str, max = 26) {
     const s = String(str || '').replace(/\s+/g, ' ').trim();
     return s.length > max ? s.slice(0, max - 1) + '…' : s;
@@ -319,12 +360,14 @@
   const parsedCh = parseInt(params.get('ch'), 10);
   const initialCh = !isNaN(parsedCh) && parsedCh >= 1 && parsedCh <= initialSubObj.count
     ? parsedCh
-    : (initialSub === 'MATH' ? 6 : 1);
+    : (initialSub === 'MATH' ? 6 : initialSub === 'SCIENCE' ? 8 : 1);
+  const rawLayout = (params.get('layout') || '').toLowerCase();
+  const initialLayout = ['radial', 'tree', 'cycle'].includes(rawLayout) ? rawLayout : 'radial';
 
   const state = {
     subjectId: initialSub,
     chNum: initialCh,
-    layout: 'radial', // 'radial' | 'tree'
+    layout: initialLayout, // 'radial' | 'tree' | 'cycle'
     recallMode: false,
     revealedIds: new Set(['root']),
     collapsedIds: new Set(),
@@ -333,8 +376,18 @@
     tx: 0,
     ty: 0,
     speed: 1,
-    isDrawing: false
+    isDrawing: false,
+    cyclePaused: false
   };
+
+  const cycleCaption = document.getElementById('cycleCaption');
+  const cycleDot = document.getElementById('cycleDot');
+  const cycleStepEl = document.getElementById('cycleStep');
+  const cycleTextEl = document.getElementById('cycleText');
+  const btnCyclePause = document.getElementById('btnCyclePause');
+  const btnCycleSkip = document.getElementById('btnCycleSkip');
+  let cycleTimer = null;
+  let cycleCtx = null;
 
   let MAP_DATA = buildChapterMap(state.subjectId, state.chNum);
   let drawTimers = [];
@@ -369,7 +422,7 @@
     const sub = SUBJECTS.find(s => s.id === state.subjectId) || SUBJECTS[0];
     chapterSelect.innerHTML = sub.chapters.map((title, idx) => {
       const ch = idx + 1;
-      return `<option value="${ch}" ${ch === state.chNum ? 'selected' : ''}>${String(ch).padStart(2, '0')} · ${escapeHtml(trunc(title, 30))}</option>`;
+      return `<option value="${ch}" ${ch === state.chNum ? 'selected' : ''}>${String(ch).padStart(2, '0')} · ${escapeHtml(trunc(title, 24))}</option>`;
     }).join('');
   }
 
@@ -522,11 +575,38 @@
     return `M ${startX} ${from.y} C ${cp1x} ${from.y}, ${cp2x} ${to.y}, ${endX} ${to.y}`;
   }
 
+  function getCycleSteps() {
+    if (state.subjectId === 'SCIENCE' && state.chNum === 8) {
+      return { root: FLAGSHIP_WATER_CYCLE, steps: FLAGSHIP_WATER_CYCLE.cycleSteps };
+    }
+    const palette = ['#38bdf8', '#34d399', '#a78bfa', '#fbbf24', '#fb923c', '#f472b6'];
+    const raw = [];
+    (MAP_DATA.children || []).forEach(b => {
+      if (b.id === 'b_study') return;
+      (b.children || []).forEach(l => raw.push(l));
+    });
+    const picked = (raw.length ? raw : (MAP_DATA.children || [])).slice(0, 6);
+    const steps = picked.map((item, i) => ({
+      ...item,
+      id: `cy_${i}`,
+      badge: `Step ${i + 1}`,
+      color: palette[i % palette.length],
+      caption: (item.detail && (item.detail.formula || item.detail.text)) || (item.quiz && item.quiz.question) || item.label
+    }));
+    return { root: MAP_DATA, steps };
+  }
+
   function clearDrawTimers() {
     drawTimers.forEach(id => clearTimeout(id));
     drawTimers = [];
+    if (cycleTimer) { clearTimeout(cycleTimer); cycleTimer = null; }
+    cycleCtx = null;
     state.isDrawing = false;
+    state.cyclePaused = false;
+    btnCyclePause.textContent = '❚❚';
     statusEl.classList.add('hidden');
+    cycleCaption.classList.add('hidden');
+    world.querySelectorAll('.cycle-active').forEach(el => el.classList.remove('cycle-active'));
   }
 
   function schedule(ms, fn) {
@@ -540,11 +620,285 @@
       el.classList.remove('anim-hidden');
       el.classList.add('anim-visible');
     });
-    world.querySelectorAll('.mm-edge').forEach(el => {
+    world.querySelectorAll('.mm-edge, .mm-cycle-arc').forEach(el => {
       el.classList.remove('anim-hidden', 'anim-drawing');
       el.style.strokeDasharray = '';
       el.style.strokeDashoffset = '';
     });
+    world.querySelectorAll('.mm-cycle-arrow').forEach(el => {
+      el.classList.remove('anim-hidden');
+    });
+    const ringFg = world.querySelector('.mm-cycle-ring-fg');
+    if (ringFg) ringFg.style.strokeDashoffset = '0';
+  }
+
+  function renderCycle(animate = false) {
+    world.innerHTML = '';
+    const { root, steps } = getCycleSteps();
+    const n = steps.length;
+    if (!n) return;
+
+    const R = 250; // Orbit radius for stage cards
+    const hubR = 76;
+    const ringR = 88;
+    const ringCirc = 2 * Math.PI * ringR;
+    const cardW = 192;
+    const cardH = 62;
+
+    // 1. Center hub with progress ring
+    const hub = svgEl('g', { class: 'mm-node' });
+    hub.appendChild(svgEl('circle', {
+      r: hubR, fill: '#0c243c', stroke: root.color, 'stroke-width': 2.5,
+      class: 'mm-node-rect'
+    }));
+    hub.appendChild(svgEl('circle', { r: ringR, class: 'mm-cycle-ring-bg' }));
+    const ringFg = svgEl('circle', {
+      r: ringR,
+      class: 'mm-cycle-ring-fg',
+      stroke: root.color,
+      'stroke-dasharray': `${ringCirc}`,
+      'stroke-dashoffset': animate ? `${ringCirc}` : '0',
+      transform: 'rotate(-90)'
+    });
+    hub.appendChild(ringFg);
+
+    const hubTitle = svgEl('text', {
+      class: 'mm-node-title', x: 0, y: -7, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 15
+    });
+    hubTitle.textContent = trunc(root.label, 18);
+    hub.appendChild(hubTitle);
+    const hubSub = svgEl('text', {
+      class: 'mm-node-sub', x: 0, y: 14, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 11
+    });
+    hubSub.textContent = root.sub;
+    hub.appendChild(hubSub);
+    hub.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      state.selectedId = root.id;
+      openDrawer(root);
+    });
+
+    // 2. Curved clockwise arcs + directional arrowheads between stages
+    const arcEls = [];
+    const arrowEls = [];
+    const stepNodes = [];
+    const angles = steps.map((_, i) => -Math.PI / 2 + (2 * Math.PI * i) / n);
+
+    // Helper: angular half-width of a rectangle centered at angle a on radius R
+    function rectTrim(angle) {
+      const hw = cardW / 2 + 12;
+      const hh = cardH / 2 + 12;
+      const tangentX = Math.abs(-Math.sin(angle));
+      const tangentY = Math.abs(Math.cos(angle));
+      const chord = Math.min(
+        tangentX > 0.01 ? hw / tangentX : 999,
+        tangentY > 0.01 ? hh / tangentY : 999
+      );
+      return Math.min(0.46, Math.max(0.20, chord / R));
+    }
+
+    for (let i = 0; i < n; i++) {
+      const a0 = angles[i];
+      const a1 = i === n - 1 ? angles[0] + 2 * Math.PI : angles[i + 1];
+      const sA = a0 + rectTrim(a0);
+      const eA = a1 - rectTrim(a1);
+      const x1 = R * Math.cos(sA), y1 = R * Math.sin(sA);
+      const x2 = R * Math.cos(eA), y2 = R * Math.sin(eA);
+      const d = `M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${R} ${R} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+      const arc = svgEl('path', { d, class: 'mm-cycle-arc', stroke: steps[i].color });
+      world.appendChild(arc);
+      arcEls.push(arc);
+
+      // Arrowhead oriented along tangent at end of arc
+      const tx = -Math.sin(eA), ty = Math.cos(eA);
+      const nx = Math.cos(eA), ny = Math.sin(eA);
+      const al = 11, aw = 6.5;
+      const pts = [
+        `${x2.toFixed(1)},${y2.toFixed(1)}`,
+        `${(x2 - tx * al + nx * aw).toFixed(1)},${(y2 - ty * al + ny * aw).toFixed(1)}`,
+        `${(x2 - tx * al - nx * aw).toFixed(1)},${(y2 - ty * al - ny * aw).toFixed(1)}`
+      ].join(' ');
+      const arrow = svgEl('polygon', { points: pts, fill: steps[i].color, class: 'mm-cycle-arrow' });
+      world.appendChild(arrow);
+      arrowEls.push(arrow);
+    }
+
+    // 3. Stage cards sitting cleanly around the circle
+    steps.forEach((step, i) => {
+      const cx = R * Math.cos(angles[i]);
+      const cy = R * Math.sin(angles[i]);
+      const isMasked = state.recallMode && !state.revealedIds.has(step.id);
+      const isSelected = state.selectedId === step.id;
+
+      const g = svgEl('g', {
+        class: `mm-node ${isSelected ? 'selected' : ''} ${isMasked ? 'masked' : ''}`,
+        transform: `translate(${cx.toFixed(1)}, ${cy.toFixed(1)})`
+      });
+      g.style.setProperty('--active-glow', `${step.color}88`);
+
+      g.appendChild(svgEl('rect', {
+        class: 'mm-node-rect',
+        x: -cardW / 2, y: -cardH / 2, width: cardW, height: cardH, rx: 16,
+        fill: '#0d1526',
+        stroke: isMasked ? 'rgba(251, 191, 36, 0.55)' : step.color,
+        'stroke-width': 2.2,
+        'stroke-dasharray': isMasked ? '5 4' : 'none'
+      }));
+
+      // Number badge pill on top-left corner
+      if (!isMasked) {
+        g.appendChild(svgEl('circle', {
+          cx: -cardW / 2 + 18, cy: 0, r: 12,
+          fill: step.color
+        }));
+        const numTxt = svgEl('text', {
+          x: -cardW / 2 + 18, y: 0.5, 'text-anchor': 'middle', 'dominant-baseline': 'central',
+          fill: '#070b14', 'font-size': 12, 'font-weight': 800
+        });
+        numTxt.textContent = String(i + 1);
+        g.appendChild(numTxt);
+      }
+
+      const title = svgEl('text', {
+        class: 'mm-node-title',
+        x: isMasked ? 0 : -cardW / 2 + 38,
+        y: (!isMasked && step.sub) ? -7 : 1,
+        'text-anchor': isMasked ? 'middle' : 'start',
+        'dominant-baseline': 'central',
+        'font-size': isMasked ? 16 : 13.5
+      });
+      title.textContent = isMasked ? '?' : trunc(step.label, 19);
+      g.appendChild(title);
+
+      if (!isMasked && step.sub) {
+        const sub = svgEl('text', {
+          class: 'mm-node-sub',
+          x: -cardW / 2 + 38, y: 12, 'text-anchor': 'start', 'dominant-baseline': 'central', 'font-size': 11
+        });
+        sub.textContent = trunc(step.sub, 22);
+        g.appendChild(sub);
+      }
+
+      g.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        if (isMasked) state.revealedIds.add(step.id);
+        state.selectedId = step.id;
+        openDrawer(step);
+        render(false);
+      });
+
+      world.appendChild(g);
+      stepNodes.push(g);
+    });
+
+    world.appendChild(hub);
+    applyTransform();
+
+    if (animate) {
+      playCycleStory({ steps, hub, ringFg, ringCirc, arcEls, arrowEls, stepNodes });
+    }
+  }
+
+  // Smooth ~30-second live animated cycle walkthrough (like an explainer, interactive!)
+  function playCycleStory(ctx) {
+    clearDrawTimers();
+    if (reducedMotion) { revealInstant(); return; }
+
+    const { steps, hub, ringFg, ringCirc, arcEls, arrowEls, stepNodes } = ctx;
+    const totalMs = Math.round(30000 / state.speed); // ~30s total at 1×
+    const perStepMs = Math.max(1800, Math.round(totalMs / steps.length));
+    const arcDur = Math.round(perStepMs * 0.38);
+    const nodeDur = Math.round(perStepMs * 0.22);
+
+    document.documentElement.style.setProperty('--edge-dur', `${arcDur}ms`);
+    document.documentElement.style.setProperty('--node-dur', `${nodeDur}ms`);
+    document.documentElement.style.setProperty('--cycle-step-dur', `${perStepMs}ms`);
+
+    // Hide stages & arcs initially
+    stepNodes.forEach(el => { el.classList.add('anim-hidden'); el.classList.remove('anim-visible', 'cycle-active'); });
+    arrowEls.forEach(el => el.classList.add('anim-hidden'));
+    arcEls.forEach(el => {
+      const len = typeof el.getTotalLength === 'function' ? el.getTotalLength() : 180;
+      el.style.strokeDasharray = `${len}`;
+      el.style.strokeDashoffset = `${len}`;
+      el.classList.add('anim-hidden');
+      el.classList.remove('anim-drawing');
+    });
+
+    state.isDrawing = true;
+    state.cyclePaused = false;
+    btnCyclePause.textContent = '❚❚';
+    cycleCaption.classList.remove('hidden');
+
+    cycleCtx = { ...ctx, idx: 0, perStepMs, arcDur, ringCirc, totalSteps: steps.length };
+    runCycleStep();
+  }
+
+  function runCycleStep() {
+    if (!cycleCtx || state.cyclePaused) return;
+    const { steps, ringFg, ringCirc, arcEls, arrowEls, stepNodes, idx, perStepMs, arcDur, totalSteps } = cycleCtx;
+
+    // Clear previous active spotlight
+    stepNodes.forEach(el => el.classList.remove('cycle-active'));
+
+    if (idx >= totalSteps) {
+      // Final return arc completes the loop!
+      const lastArc = arcEls[totalSteps - 1];
+      const lastArrow = arrowEls[totalSteps - 1];
+      if (lastArc) {
+        lastArc.classList.remove('anim-hidden');
+        void lastArc.getBoundingClientRect();
+        lastArc.classList.add('anim-drawing');
+        lastArc.style.strokeDashoffset = '0';
+      }
+      cycleTextEl.textContent = 'Loop complete — repeats continuously.';
+      cycleStepEl.textContent = `${totalSteps} / ${totalSteps}`;
+      cycleTimer = setTimeout(() => {
+        if (lastArrow) lastArrow.classList.remove('anim-hidden');
+        ringFg.style.strokeDashoffset = '0';
+        cycleTimer = setTimeout(() => revealInstant(), 1600);
+      }, arcDur);
+      return;
+    }
+
+    const step = steps[idx];
+    const isMasked = state.recallMode && !state.revealedIds.has(step.id);
+
+    // Update calm caption & center progress ring
+    cycleDot.style.background = step.color;
+    cycleDot.style.boxShadow = `0 0 10px ${step.color}`;
+    cycleStepEl.textContent = `${idx + 1} / ${totalSteps}`;
+    cycleTextEl.textContent = isMasked ? '?' : (step.caption || step.label);
+
+    const progress = (idx + 1) / totalSteps;
+    ringFg.style.strokeDashoffset = `${ringCirc * (1 - progress)}`;
+
+    // Draw incoming arc from previous stage before blooming this stage
+    if (idx > 0) {
+      const prevArc = arcEls[idx - 1];
+      const prevArrow = arrowEls[idx - 1];
+      if (prevArc) {
+        prevArc.classList.remove('anim-hidden');
+        void prevArc.getBoundingClientRect();
+        prevArc.classList.add('anim-drawing');
+        prevArc.style.strokeDashoffset = '0';
+      }
+      const arrowTid = setTimeout(() => { if (prevArrow) prevArrow.classList.remove('anim-hidden'); }, Math.round(arcDur * 0.85));
+      drawTimers.push(arrowTid);
+    }
+
+    // Bloom active stage smoothly
+    const nodeDelay = idx === 0 ? 120 : Math.round(arcDur * 0.9);
+    const nodeEl = stepNodes[idx];
+    const nodeTid = setTimeout(() => {
+      if (!cycleCtx) return;
+      nodeEl.classList.remove('anim-hidden');
+      nodeEl.classList.add('anim-visible', 'cycle-active');
+    }, nodeDelay);
+    drawTimers.push(nodeTid);
+
+    cycleCtx.idx = idx + 1;
+    cycleTimer = setTimeout(runCycleStep, perStepMs);
   }
 
   function playDrawAnimation(edgeEls, nodeEls) {
@@ -650,6 +1004,10 @@
   }
 
   function render(animate = false) {
+    if (state.layout === 'cycle') {
+      renderCycle(animate);
+      return;
+    }
     world.innerHTML = '';
     const { nodes, edges } = computeLayout();
     const edgeEls = new Map();
@@ -920,15 +1278,40 @@
   }, { passive: false });
 
   // Controls
+  function setLayout(nextLayout) {
+    state.layout = nextLayout;
+    document.getElementById('btnRadial').classList.toggle('active', nextLayout === 'radial');
+    document.getElementById('btnTree').classList.toggle('active', nextLayout === 'tree');
+    document.getElementById('btnCycle').classList.toggle('active', nextLayout === 'cycle');
+    const url = new URL(window.location.href);
+    url.searchParams.set('layout', nextLayout);
+    window.history.replaceState({}, '', url);
+    render(false);
+    fitToScreen();
+    render(true);
+  }
+
   subjectSelect.addEventListener('change', (e) => {
     const newSub = e.target.value;
-    loadChapter(newSub, newSub === 'MATH' ? 6 : 1, true);
+    const defaultCh = newSub === 'MATH' ? 6 : newSub === 'SCIENCE' ? 8 : 1;
+    loadChapter(newSub, defaultCh, true);
   });
   chapterSelect.addEventListener('change', (e) => {
     loadChapter(state.subjectId, Number(e.target.value), true);
   });
 
   document.getElementById('btnSkipDraw').addEventListener('click', revealInstant);
+  btnCycleSkip.addEventListener('click', revealInstant);
+  btnCyclePause.addEventListener('click', () => {
+    if (!cycleCtx) return;
+    state.cyclePaused = !state.cyclePaused;
+    btnCyclePause.textContent = state.cyclePaused ? '▶' : '❚❚';
+    if (state.cyclePaused) {
+      if (cycleTimer) { clearTimeout(cycleTimer); cycleTimer = null; }
+    } else {
+      runCycleStep();
+    }
+  });
   document.getElementById('btnReplay').addEventListener('click', () => {
     fitToScreen();
     render(true);
@@ -942,22 +1325,9 @@
     render(true);
   });
 
-  document.getElementById('btnRadial').addEventListener('click', () => {
-    state.layout = 'radial';
-    document.getElementById('btnRadial').classList.add('active');
-    document.getElementById('btnTree').classList.remove('active');
-    render(false);
-    fitToScreen();
-    render(true);
-  });
-  document.getElementById('btnTree').addEventListener('click', () => {
-    state.layout = 'tree';
-    document.getElementById('btnTree').classList.add('active');
-    document.getElementById('btnRadial').classList.remove('active');
-    render(false);
-    fitToScreen();
-    render(true);
-  });
+  document.getElementById('btnRadial').addEventListener('click', () => setLayout('radial'));
+  document.getElementById('btnTree').addEventListener('click', () => setLayout('tree'));
+  document.getElementById('btnCycle').addEventListener('click', () => setLayout('cycle'));
 
   document.getElementById('btnRecall').addEventListener('click', (e) => {
     state.recallMode = !state.recallMode;
@@ -1010,5 +1380,8 @@
 
   // Boot
   populateSelectors();
+  document.getElementById('btnRadial').classList.toggle('active', state.layout === 'radial');
+  document.getElementById('btnTree').classList.toggle('active', state.layout === 'tree');
+  document.getElementById('btnCycle').classList.toggle('active', state.layout === 'cycle');
   loadChapter(state.subjectId, state.chNum, true);
 })();
