@@ -492,7 +492,32 @@
     const nodes = [];
     const edges = [];
 
-    if (state.layout === 'radial') {
+    if (state.layout === 'hanger') {
+      const root = MAP_DATA;
+      const branches = root.children || [];
+      const bCount = Math.max(1, branches.length);
+      const colW = 248;
+      const totalW = (bCount - 1) * colW;
+      const rootPos = { node: root, x: 0, y: -230, w: 268, h: 78, isHanger: true };
+      nodes.push(rootPos);
+
+      branches.forEach((branch, i) => {
+        const bx = -totalW / 2 + i * colW;
+        const by = -62;
+        const bPos = { node: branch, x: bx, y: by, w: 214, h: 60, isHanger: true };
+        nodes.push(bPos);
+        edges.push({ from: rootPos, to: bPos, color: branch.color, secondary: false, hanger: true });
+
+        if (!state.collapsedIds.has(branch.id) && branch.children) {
+          branch.children.forEach((leaf, j) => {
+            const ly = 56 + j * 70;
+            const lPos = { node: leaf, x: bx, y: ly, w: 204, h: 52, isHanger: true };
+            nodes.push(lPos);
+            edges.push({ from: bPos, to: lPos, color: branch.color, secondary: true, hanger: true });
+          });
+        }
+      });
+    } else if (state.layout === 'radial') {
       const root = MAP_DATA;
       const rootPos = { node: root, x: 0, y: 0, w: 238, h: 74 };
       nodes.push(rootPos);
@@ -1163,6 +1188,65 @@
     applyTransform();
   }
 
+  function getMindmapVisualSvg(subjectId, chNum, label) {
+    if (subjectId !== 'SCIENCE') return '';
+    const txt = String(label || '').toLowerCase();
+    if (chNum === 1 || /scientific method|observe|question|wonderful world/.test(txt)) {
+      return `
+        <svg viewBox="0 0 360 118" width="100%" class="mm-visual-svg" aria-label="Scientific Method Flowchart">
+          <rect x="6" y="34" width="62" height="44" rx="10" fill="rgba(52,211,153,0.18)" stroke="#34d399" stroke-width="1.6"/>
+          <text x="37" y="53" text-anchor="middle" fill="#ecfdf5" font-size="10.5" font-weight="700">1. Observe</text>
+          <text x="37" y="67" text-anchor="middle" fill="#a7f3d0" font-size="8.5">Notice</text>
+          <line x1="68" y1="56" x2="82" y2="56" stroke="#34d399" stroke-width="2"/>
+          <rect x="82" y="34" width="62" height="44" rx="10" fill="rgba(56,189,248,0.18)" stroke="#38bdf8" stroke-width="1.6"/>
+          <text x="113" y="53" text-anchor="middle" fill="#f0f9ff" font-size="10.5" font-weight="700">2. Ask</text>
+          <text x="113" y="67" text-anchor="middle" fill="#bae6fd" font-size="8.5">Why / How?</text>
+          <line x1="144" y1="56" x2="158" y2="56" stroke="#38bdf8" stroke-width="2"/>
+          <rect x="158" y="34" width="62" height="44" rx="10" fill="rgba(167,139,250,0.18)" stroke="#a78bfa" stroke-width="1.6"/>
+          <text x="189" y="53" text-anchor="middle" fill="#f5f3ff" font-size="10.5" font-weight="700">3. Predict</text>
+          <text x="189" y="67" text-anchor="middle" fill="#ddd6fe" font-size="8.5">Guess</text>
+          <line x1="220" y1="56" x2="234" y2="56" stroke="#a78bfa" stroke-width="2"/>
+          <rect x="234" y="34" width="56" height="44" rx="10" fill="rgba(251,191,36,0.18)" stroke="#fbbf24" stroke-width="1.6"/>
+          <text x="262" y="53" text-anchor="middle" fill="#fffbeb" font-size="10.5" font-weight="700">4. Test</text>
+          <text x="262" y="67" text-anchor="middle" fill="#fde68a" font-size="8.5">Activity</text>
+          <line x1="290" y1="56" x2="302" y2="56" stroke="#fbbf24" stroke-width="2"/>
+          <rect x="302" y="34" width="52" height="44" rx="10" fill="rgba(251,113,133,0.18)" stroke="#fb7185" stroke-width="1.6"/>
+          <text x="328" y="53" text-anchor="middle" fill="#fff1f2" font-size="10" font-weight="700">5. Learn</text>
+          <text x="328" y="67" text-anchor="middle" fill="#fecdd3" font-size="8.5">Result</text>
+        </svg>`;
+    }
+    if (chNum === 2 || /venation|root|reticulate|parallel|diversity/.test(txt)) {
+      return `
+        <svg viewBox="0 0 360 128" width="100%" class="mm-visual-svg" aria-label="Reticulate vs Parallel Venation and Roots">
+          <rect x="8" y="8" width="166" height="112" rx="12" fill="rgba(52,211,153,0.08)" stroke="rgba(52,211,153,0.45)" stroke-width="1.2"/>
+          <text x="91" y="26" text-anchor="middle" fill="#6ee7b7" font-size="10.5" font-weight="700">Reticulate + Taproot</text>
+          <ellipse cx="62" cy="64" rx="22" ry="30" fill="rgba(16,185,129,0.28)" stroke="#34d399" stroke-width="1.5"/>
+          <line x1="62" y1="36" x2="62" y2="94" stroke="#a7f3d0" stroke-width="1.4"/>
+          <line x1="62" y1="50" x2="46" y2="44" stroke="#a7f3d0" stroke-width="1"/>
+          <line x1="62" y1="50" x2="78" y2="44" stroke="#a7f3d0" stroke-width="1"/>
+          <line x1="62" y1="68" x2="45" y2="61" stroke="#a7f3d0" stroke-width="1"/>
+          <line x1="62" y1="68" x2="79" y2="61" stroke="#a7f3d0" stroke-width="1"/>
+          <line x1="128" y1="42" x2="128" y2="96" stroke="#fbbf24" stroke-width="2.6"/>
+          <line x1="128" y1="58" x2="112" y2="68" stroke="#fde68a" stroke-width="1.3"/>
+          <line x1="128" y1="66" x2="146" y2="76" stroke="#fde68a" stroke-width="1.3"/>
+          <text x="91" y="110" text-anchor="middle" fill="#cbd5e1" font-size="9">e.g. Mango, Pea, Hibiscus</text>
+
+          <rect x="186" y="8" width="166" height="112" rx="12" fill="rgba(56,189,248,0.08)" stroke="rgba(56,189,248,0.45)" stroke-width="1.2"/>
+          <text x="269" y="26" text-anchor="middle" fill="#7dd3fc" font-size="10.5" font-weight="700">Parallel + Fibrous</text>
+          <ellipse cx="238" cy="64" rx="16" ry="32" fill="rgba(14,165,233,0.28)" stroke="#38bdf8" stroke-width="1.5"/>
+          <line x1="238" y1="34" x2="238" y2="94" stroke="#bae6fd" stroke-width="1.2"/>
+          <line x1="230" y1="40" x2="230" y2="88" stroke="#bae6fd" stroke-width="1"/>
+          <line x1="246" y1="40" x2="246" y2="88" stroke="#bae6fd" stroke-width="1"/>
+          <line x1="306" y1="44" x2="288" y2="92" stroke="#fde68a" stroke-width="1.5"/>
+          <line x1="306" y1="44" x2="299" y2="96" stroke="#fde68a" stroke-width="1.5"/>
+          <line x1="306" y1="44" x2="313" y2="96" stroke="#fde68a" stroke-width="1.5"/>
+          <line x1="306" y1="44" x2="324" y2="92" stroke="#fde68a" stroke-width="1.5"/>
+          <text x="269" y="110" text-anchor="middle" fill="#cbd5e1" font-size="9">e.g. Grass, Wheat, Maize</text>
+        </svg>`;
+    }
+    return '';
+  }
+
   function openDrawer(node) {
     const wasClosed = drawer.classList.contains('closed');
     drawer.classList.remove('closed');
@@ -1192,6 +1276,10 @@
       }
       if (node.detail.formula) {
         html += `<div class="mm-formula-box">${escapeHtml(node.detail.formula)}</div>`;
+      }
+      const visSvg = getMindmapVisualSvg(state.subjectId, state.chNum, node.label);
+      if (visSvg) {
+        html += `<div class="mm-visual-card">${visSvg}</div>`;
       }
       if (node.detail.text) {
         html += `<div><div class="mm-section-label">Key Idea</div><p class="mm-body">${escapeHtml(node.detail.text)}</p></div>`;
@@ -1328,6 +1416,8 @@
     state.layout = nextLayout;
     document.getElementById('btnRadial').classList.toggle('active', nextLayout === 'radial');
     document.getElementById('btnTree').classList.toggle('active', nextLayout === 'tree');
+    const hangerBtn = document.getElementById('btnHanger');
+    if (hangerBtn) hangerBtn.classList.toggle('active', nextLayout === 'hanger');
     document.getElementById('btnCycle').classList.toggle('active', nextLayout === 'cycle');
     const url = new URL(window.location.href);
     url.searchParams.set('layout', nextLayout);
@@ -1373,7 +1463,31 @@
 
   document.getElementById('btnRadial').addEventListener('click', () => setLayout('radial'));
   document.getElementById('btnTree').addEventListener('click', () => setLayout('tree'));
+  const btnHanger = document.getElementById('btnHanger');
+  if (btnHanger) btnHanger.addEventListener('click', () => setLayout('hanger'));
   document.getElementById('btnCycle').addEventListener('click', () => setLayout('cycle'));
+
+  const btnFullView = document.getElementById('btnFullView');
+  if (btnFullView) {
+    btnFullView.addEventListener('click', () => {
+      const isFull = document.body.classList.toggle('mm-fullscreen');
+      btnFullView.classList.toggle('active', isFull);
+      btnFullView.textContent = isFull ? '✕ Exit' : '⛶ Full';
+      if (isFull && document.documentElement.requestFullscreen && !document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else if (!isFull && document.exitFullscreen && document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
+      setTimeout(fitToScreen, 120);
+    });
+  }
+
+  const btnPopWindow = document.getElementById('btnPopWindow');
+  if (btnPopWindow) {
+    btnPopWindow.addEventListener('click', () => {
+      window.open(window.location.href, '_blank', 'noopener,noreferrer');
+    });
+  }
 
   document.getElementById('btnRecall').addEventListener('click', (e) => {
     state.recallMode = !state.recallMode;
