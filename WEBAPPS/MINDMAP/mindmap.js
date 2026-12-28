@@ -2,7 +2,11 @@
   'use strict';
 
   const CLASS_DATA_6 = (typeof CLASS_DATA !== 'undefined' && CLASS_DATA['6']) || {};
-  const SUBJECTS = CLASS_DATA_6.subjects || [];
+  const BASE_SUBJECTS = CLASS_DATA_6.subjects || [];
+  const EXTRA_LANG_PACKS = CLASS_DATA_6.languagePacks ? Object.values(CLASS_DATA_6.languagePacks) : [];
+  const SUBJECTS = BASE_SUBJECTS.concat(
+    EXTRA_LANG_PACKS.filter(p => !BASE_SUBJECTS.some(s => s.id === p.id))
+  );
   const CONCEPTS = CLASS_DATA_6.concepts || {};
   const REFERENCES = CLASS_DATA_6.referenceSheets || [];
   const VIDEOS = CLASS_DATA_6.curatedVideos || [];
@@ -15,7 +19,8 @@
     ENGLISH: '#a78bfa',
     HINDI: '#f472b6',
     SANSKRIT: '#fbbf24',
-    FRENCH: '#2dd4bf'
+    FRENCH: '#2dd4bf',
+    JAPANESE: '#e11d48'
   };
 
   // Handcrafted flagship showcase map for Math Ch 6
@@ -1173,6 +1178,18 @@
     `;
 
     if (node.detail) {
+      if (typeof DevamPronounce !== 'undefined' && DevamPronounce.isLanguageSubject(state.subjectId)) {
+        const speakText = node.detail.speakText || node.label || node.detail.text || '';
+        const statusLbl = DevamPronounce.getStatusLabel(state.subjectId);
+        html += `
+          <div class="mm-pronounce-bar">
+            <button type="button" class="mm-speak-btn primary" id="mmSpeakNormal" data-speak="${escapeHtml(speakText)}">🔊 Listen</button>
+            <button type="button" class="mm-speak-btn" id="mmSpeakSlow" data-speak="${escapeHtml(speakText)}">🐢 Slow</button>
+            <button type="button" class="mm-speak-btn" id="mmSpeakStop" aria-label="Stop pronunciation">⏹</button>
+            <span class="mm-voice-tag">${escapeHtml(statusLbl)}</span>
+          </div>
+        `;
+      }
       if (node.detail.formula) {
         html += `<div class="mm-formula-box">${escapeHtml(node.detail.formula)}</div>`;
       }
@@ -1205,7 +1222,7 @@
       `;
     }
 
-    if (state.subjectId !== 'FRENCH') {
+    if (state.subjectId !== 'FRENCH' && state.subjectId !== 'JAPANESE') {
       html += `
         <div class="mm-drawer-actions">
           <a class="mm-btn accent" style="flex:1;justify-content:center;" href="../WHITEBOARD/whiteboard.html?subject=${state.subjectId}&ch=${state.chNum}">Open Whiteboard</a>
@@ -1215,7 +1232,36 @@
 
     drawerBody.innerHTML = html;
 
+    const btnNormal = document.getElementById('mmSpeakNormal');
+    const btnSlow = document.getElementById('mmSpeakSlow');
+    const btnStop = document.getElementById('mmSpeakStop');
+    if (btnNormal && typeof DevamPronounce !== 'undefined') {
+      const clearPlaying = () => {
+        btnNormal.classList.remove('playing');
+        if (btnSlow) btnSlow.classList.remove('playing');
+      };
+      btnNormal.addEventListener('click', () => {
+        clearPlaying();
+        btnNormal.classList.add('playing');
+        DevamPronounce.speak(btnNormal.dataset.speak, { subjectId: state.subjectId, slow: false, onEnd: clearPlaying });
+      });
+      if (btnSlow) {
+        btnSlow.addEventListener('click', () => {
+          clearPlaying();
+          btnSlow.classList.add('playing');
+          DevamPronounce.speak(btnSlow.dataset.speak, { subjectId: state.subjectId, slow: true, onEnd: clearPlaying });
+        });
+      }
+      if (btnStop) {
+        btnStop.addEventListener('click', () => {
+          DevamPronounce.stop();
+          clearPlaying();
+        });
+      }
+    }
+
     document.getElementById('closeDrawerBtn').addEventListener('click', () => {
+      if (typeof DevamPronounce !== 'undefined') DevamPronounce.stop();
       drawer.classList.add('closed');
       state.selectedId = null;
       render(false);

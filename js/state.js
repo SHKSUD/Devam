@@ -101,6 +101,26 @@ function getWhiteboardSubjectRowsHtml(compact) {
   }).join('');
 }
 
+function getWhiteboardSubjectCardsHtml() {
+  const m = getWhiteboardManifest();
+  return Object.keys(m).filter(sid => Object.keys(m[sid].chapters || {}).length > 0).map(sid => {
+    const s = m[sid];
+    const chNums = Object.keys(s.chapters).map(Number).sort((a, b) => a - b);
+    const firstCh = chNums[0];
+    const lastCh = chNums[chNums.length - 1];
+    const href = `WEBAPPS/WHITEBOARD/whiteboard.html?subject=${encodeURIComponent(sid)}&ch=${firstCh}`;
+    return `
+      <a class="practice-wb-card" href="${href}" style="--wb-accent:${s.accent};">
+        <div class="practice-wb-card-top">
+          <span class="ive-subject-dot" style="background:${s.accent};"></span>
+          <span class="practice-wb-card-title">${escapeHtml(s.label)}</span>
+          <span class="practice-wb-card-arrow">›</span>
+        </div>
+        <div class="practice-wb-card-meta">Ch ${firstCh}–${lastCh} · ${chNums.length} chapters</div>
+      </a>`;
+  }).join('');
+}
+
 function todayIsoKey(d = new Date()) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }

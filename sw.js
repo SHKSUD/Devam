@@ -5,7 +5,7 @@
  * - Tier 2 (PDF_CACHE): Opened NCERT chapter & syllabus PDFs persisted across app-shell updates
  *   so students never lose hundreds of MBs of cached textbooks when code/styles update.
  */
-const APP_SHELL_CACHE = 'devam-shell-v3-ux76';
+const APP_SHELL_CACHE = 'devam-shell-v3-ux78';
 const PDF_CACHE = 'devam-pdfs-v1';
 
 const CORE_ASSETS = [
@@ -21,6 +21,7 @@ const CORE_ASSETS = [
   './js/state.js',
   './js/router.js',
   './js/deep-lab.js',
+  './js/pronounce.js',
   './js/paper-studio.js',
   './js/quiz-engine.js',
   './js/tools.js',
@@ -38,6 +39,7 @@ const CORE_ASSETS = [
   './classes/class6/reference.js',
   './classes/class6/concepts.js',
   './classes/class6/concepts-science.js',
+  './classes/class6/japanese.js',
   './classes/class6/quests.js',
   './classes/class6/deep-learning.js',
   './classes/class6/annual-paper-science.js',

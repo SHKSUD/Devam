@@ -842,6 +842,9 @@ function renderPaperWbBoardHtml(qKey, model, options = {}) {
           <span class="paper-wb-count">${shown} / ${total}</span>
         </div>
         <div class="paper-wb-tools">
+          ${(typeof DevamPronounce !== 'undefined' && DevamPronounce.isLanguageSubject(annualPaperState.subjectId)) ? `
+            <button type="button" class="paper-wb-mini-btn" onclick="DevamPronounce.speak((document.querySelector('[data-wb-qkey=&quot;${qKey}&quot;] .paper-wb-line.current .paper-wb-marker')||{}).textContent || '', { subjectId: '${annualPaperState.subjectId}' })" title="Listen to current step pronunciation">🔊 Listen</button>
+          ` : ''}
           <button type="button" class="paper-wb-mini-btn" onclick="replayPaperWhiteboard('${qKey}')" title="Replay marker writing">↺ Replay</button>
           <div style="position:relative;">
             <button type="button" class="paper-wb-mini-btn" onclick="togglePaperWbAa()" title="Handwriting size and speed">Aa</button>

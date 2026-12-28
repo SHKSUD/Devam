@@ -768,20 +768,20 @@ function renderIvePractice() {
       </div>
 
       <div class="ive-today-label" style="margin-top:8px;">WHITEBOARD &amp; MIND MAPS</div>
-      <div class="ive-hairline-table" style="margin-bottom:32px;">
-        <a class="ive-hairline-row" style="text-decoration:none;color:inherit;" href="WEBAPPS/MINDMAP/mindmap.html?subject=MATH&ch=6">
+      <div class="practice-wb-section">
+        <a class="practice-wb-featured" href="WEBAPPS/MINDMAP/mindmap.html?subject=MATH&ch=6">
           <div class="ive-row-left">
             <span class="ive-subject-dot" style="background:#38BDF8;"></span>
             <div>
               <div class="ive-row-title">Mind Maps · 76 Chapters</div>
-              <div class="ive-row-sub">Radial · Tree · Recall</div>
+              <div class="ive-row-sub">Radial · Tree · Active Recall across all subjects</div>
             </div>
           </div>
-          <div class="ive-row-right">
-            <span class="btn-suave primary" style="font-size:11px;padding:4px 10px;">Open ›</span>
-          </div>
+          <span class="btn-suave primary" style="font-size:11px;padding:4px 11px;">Open ›</span>
         </a>
-        ${typeof getWhiteboardSubjectRowsHtml === 'function' ? getWhiteboardSubjectRowsHtml(false) : ''}
+        <div class="practice-wb-grid">
+          ${typeof getWhiteboardSubjectCardsHtml === 'function' ? getWhiteboardSubjectCardsHtml() : ''}
+        </div>
       </div>
 
       <div class="ive-today-label" style="margin-top:8px;">QUIZZES</div>
