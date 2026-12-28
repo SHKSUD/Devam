@@ -259,44 +259,6 @@
       }
     }));
 
-    // 4. Study Links / Actions branch
-    const actionNodes = [];
-    if (pdfPath) {
-      actionNodes.push({
-        id: 'a_pdf',
-        label: 'Chapter PDF',
-        sub: '',
-        badge: 'PDF',
-        color: '#34d399',
-        detail: { text: chTitle },
-        link: { label: 'Open PDF', href: pdfPath, external: true }
-      });
-    }
-    if (vid) {
-      actionNodes.push({
-        id: 'a_vid',
-        label: 'Video Lesson',
-        sub: vid.duration || '',
-        badge: 'Video',
-        color: '#34d399',
-        detail: { text: vid.title || chTitle, example: vid.description || '' },
-        link: vid.embedId
-          ? { label: 'Watch Video', href: `https://www.youtube.com/watch?v=${encodeURIComponent(vid.embedId)}`, external: true }
-          : (ytSearchUrl ? { label: 'Search Video', href: ytSearchUrl, external: true } : null)
-      });
-    }
-    if (wbUrl) {
-      actionNodes.push({
-        id: 'a_wb',
-        label: 'Whiteboard',
-        sub: '',
-        badge: 'Board',
-        color: '#34d399',
-        detail: { text: chTitle },
-        link: { label: 'Open Whiteboard', href: wbUrl, external: false }
-      });
-    }
-
     const children = [];
     if (conceptNodes.length) {
       children.push({
@@ -318,17 +280,6 @@
         color: '#a78bfa',
         detail: { text: `${sub.name} quick-reference rules.` },
         children: ruleNodes
-      });
-    }
-    if (actionNodes.length) {
-      children.push({
-        id: 'b_study',
-        label: 'Resources',
-        sub: '',
-        badge: 'Links',
-        color: '#34d399',
-        detail: { text: `${sub.name} · Ch ${chNum}` },
-        children: actionNodes
       });
     }
     if (quizNodes.length) {
@@ -360,7 +311,8 @@
 
   // App state
   const params = new URLSearchParams(window.location.search);
-  const initialSub = SUBJECTS.some(s => s.id === params.get('subject')) ? params.get('subject') : 'MATH';
+  const subParam = params.get('subject') || params.get('sub');
+  const initialSub = SUBJECTS.some(s => s.id === subParam) ? subParam : 'MATH';
   const initialSubObj = SUBJECTS.find(s => s.id === initialSub) || SUBJECTS[0];
   const parsedCh = parseInt(params.get('ch'), 10);
   const initialCh = !isNaN(parsedCh) && parsedCh >= 1 && parsedCh <= initialSubObj.count
@@ -1166,10 +1118,11 @@
     if (!bbox || bbox.width === 0 || bbox.height === 0) return;
 
     const drawerOpen = !drawer.classList.contains('closed') && rect.width > 820;
-    const padLeft = 36;
-    const padRight = drawerOpen ? 386 : 36;
-    const padTop = 24;
-    const padBottom = 64;
+    const drawerWidth = drawerOpen ? Math.max(350, drawer.getBoundingClientRect().width || 350) : 0;
+    const padLeft = 28;
+    const padRight = drawerOpen ? drawerWidth + 32 : 28;
+    const padTop = 20;
+    const padBottom = 60;
 
     const svgH = Math.max(240, rect.height - 62);
     const availW = Math.max(260, rect.width - padLeft - padRight);
@@ -1242,6 +1195,82 @@
           <line x1="306" y1="44" x2="313" y2="96" stroke="#fde68a" stroke-width="1.5"/>
           <line x1="306" y1="44" x2="324" y2="92" stroke="#fde68a" stroke-width="1.5"/>
           <text x="269" y="110" text-anchor="middle" fill="#cbd5e1" font-size="9">e.g. Grass, Wheat, Maize</text>
+        </svg>`;
+    }
+    if (chNum === 3 || /nutrient|balanced diet|carbohydrate|protein|vitamin|mindful eating/.test(txt)) {
+      return `
+        <svg viewBox="0 0 360 118" width="100%" class="mm-visual-svg" aria-label="Balanced Diet Nutrients">
+          <rect x="8" y="10" width="80" height="96" rx="12" fill="rgba(251,191,36,0.12)" stroke="#fbbf24" stroke-width="1.4"/>
+          <text x="48" y="34" text-anchor="middle" fill="#fef3c7" font-size="11" font-weight="700">Carbs</text>
+          <text x="48" y="52" text-anchor="middle" fill="#fde68a" font-size="9">Energy</text>
+          <text x="48" y="72" text-anchor="middle" fill="#cbd5e1" font-size="8.5">Rice, Wheat</text>
+          <text x="48" y="86" text-anchor="middle" fill="#cbd5e1" font-size="8.5">Potato</text>
+
+          <rect x="96" y="10" width="80" height="96" rx="12" fill="rgba(251,113,133,0.12)" stroke="#fb7185" stroke-width="1.4"/>
+          <text x="136" y="34" text-anchor="middle" fill="#ffe4e6" font-size="11" font-weight="700">Proteins</text>
+          <text x="136" y="52" text-anchor="middle" fill="#fecdd3" font-size="9">Body Building</text>
+          <text x="136" y="72" text-anchor="middle" fill="#cbd5e1" font-size="8.5">Dal, Milk</text>
+          <text x="136" y="86" text-anchor="middle" fill="#cbd5e1" font-size="8.5">Eggs, Paneer</text>
+
+          <rect x="184" y="10" width="80" height="96" rx="12" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="1.4"/>
+          <text x="224" y="34" text-anchor="middle" fill="#e0f2fe" font-size="11" font-weight="700">Fats</text>
+          <text x="224" y="52" text-anchor="middle" fill="#bae6fd" font-size="9">Stored Energy</text>
+          <text x="224" y="72" text-anchor="middle" fill="#cbd5e1" font-size="8.5">Ghee, Nuts</text>
+          <text x="224" y="86" text-anchor="middle" fill="#cbd5e1" font-size="8.5">Oil, Butter</text>
+
+          <rect x="272" y="10" width="80" height="96" rx="12" fill="rgba(52,211,153,0.12)" stroke="#34d399" stroke-width="1.4"/>
+          <text x="312" y="34" text-anchor="middle" fill="#d1fae5" font-size="10.5" font-weight="700">Vit. &amp; Min.</text>
+          <text x="312" y="52" text-anchor="middle" fill="#a7f3d0" font-size="9">Protection</text>
+          <text x="312" y="72" text-anchor="middle" fill="#cbd5e1" font-size="8.5">Fruits</text>
+          <text x="312" y="86" text-anchor="middle" fill="#cbd5e1" font-size="8.5">Green Veg.</text>
+        </svg>`;
+    }
+    if (chNum === 4 || /magnet|pole|attract|repel|compass/.test(txt)) {
+      return `
+        <svg viewBox="0 0 360 112" width="100%" class="mm-visual-svg" aria-label="Magnet Poles Attract and Repel">
+          <rect x="10" y="12" width="162" height="88" rx="12" fill="rgba(52,211,153,0.08)" stroke="rgba(52,211,153,0.45)" stroke-width="1.2"/>
+          <text x="91" y="30" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="700">Unlike Poles Attract</text>
+          <rect x="28" y="46" width="28" height="26" rx="4" fill="#ef4444"/><text x="42" y="63" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">N</text>
+          <rect x="56" y="46" width="28" height="26" rx="4" fill="#3b82f6"/><text x="70" y="63" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">S</text>
+          <text x="91" y="63" text-anchor="middle" fill="#34d399" font-size="11" font-weight="700">→←</text>
+          <rect x="98" y="46" width="28" height="26" rx="4" fill="#ef4444"/><text x="112" y="63" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">N</text>
+          <rect x="126" y="46" width="28" height="26" rx="4" fill="#3b82f6"/><text x="140" y="63" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">S</text>
+          <text x="91" y="88" text-anchor="middle" fill="#cbd5e1" font-size="9">S pulls N together</text>
+
+          <rect x="188" y="12" width="162" height="88" rx="12" fill="rgba(251,113,133,0.08)" stroke="rgba(251,113,133,0.45)" stroke-width="1.2"/>
+          <text x="269" y="30" text-anchor="middle" fill="#fda4af" font-size="10" font-weight="700">Like Poles Repel</text>
+          <rect x="206" y="46" width="28" height="26" rx="4" fill="#3b82f6"/><text x="220" y="63" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">S</text>
+          <rect x="234" y="46" width="28" height="26" rx="4" fill="#ef4444"/><text x="248" y="63" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">N</text>
+          <text x="269" y="63" text-anchor="middle" fill="#fb7185" font-size="11" font-weight="700">←→</text>
+          <rect x="276" y="46" width="28" height="26" rx="4" fill="#ef4444"/><text x="290" y="63" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">N</text>
+          <rect x="304" y="46" width="28" height="26" rx="4" fill="#3b82f6"/><text x="318" y="63" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">S</text>
+          <text x="269" y="88" text-anchor="middle" fill="#cbd5e1" font-size="9">N pushes N away</text>
+        </svg>`;
+    }
+    if (chNum === 8 || /evaporat|condens|water|ice|vapour|state/.test(txt)) {
+      return `
+        <svg viewBox="0 0 360 112" width="100%" class="mm-visual-svg" aria-label="States of Water">
+          <rect x="10" y="28" width="90" height="54" rx="12" fill="rgba(56,189,248,0.18)" stroke="#38bdf8" stroke-width="1.6"/>
+          <text x="55" y="51" text-anchor="middle" fill="#e0f2fe" font-size="11" font-weight="700">Solid (Ice)</text>
+          <text x="55" y="67" text-anchor="middle" fill="#bae6fd" font-size="8.5">Fixed shape</text>
+
+          <line x1="100" y1="45" x2="134" y2="45" stroke="#fbbf24" stroke-width="2"/>
+          <text x="117" y="39" text-anchor="middle" fill="#fde68a" font-size="8">Melt</text>
+          <line x1="134" y1="65" x2="100" y2="65" stroke="#38bdf8" stroke-width="2"/>
+          <text x="117" y="79" text-anchor="middle" fill="#7dd3fc" font-size="8">Freeze</text>
+
+          <rect x="135" y="28" width="90" height="54" rx="12" fill="rgba(52,211,153,0.18)" stroke="#34d399" stroke-width="1.6"/>
+          <text x="180" y="51" text-anchor="middle" fill="#d1fae5" font-size="11" font-weight="700">Liquid</text>
+          <text x="180" y="67" text-anchor="middle" fill="#a7f3d0" font-size="8.5">Flows, fits jar</text>
+
+          <line x1="225" y1="45" x2="259" y2="45" stroke="#fbbf24" stroke-width="2"/>
+          <text x="242" y="39" text-anchor="middle" fill="#fde68a" font-size="8">Boil</text>
+          <line x1="259" y1="65" x2="225" y2="65" stroke="#a78bfa" stroke-width="2"/>
+          <text x="242" y="79" text-anchor="middle" fill="#ddd6fe" font-size="8">Condense</text>
+
+          <rect x="260" y="28" width="90" height="54" rx="12" fill="rgba(167,139,250,0.18)" stroke="#a78bfa" stroke-width="1.6"/>
+          <text x="305" y="51" text-anchor="middle" fill="#f5f3ff" font-size="11" font-weight="700">Gas (Steam)</text>
+          <text x="305" y="67" text-anchor="middle" fill="#ddd6fe" font-size="8.5">Spreads freely</text>
         </svg>`;
     }
     return '';

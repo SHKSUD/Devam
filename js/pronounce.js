@@ -10,7 +10,8 @@
     ENGLISH:  { tags: ['en-IN', 'en-GB', 'en-US'], defaultRate: 0.96, label: 'English',  hint: 'en-IN / en-GB' },
     HINDI:    { tags: ['hi-IN'],                   defaultRate: 0.92, label: 'Hindi',    hint: 'hi-IN' },
     SANSKRIT: { tags: ['sa-IN', 'hi-IN'],          defaultRate: 0.84, label: 'Sanskrit', hint: 'sa-IN → hi-IN fallback' },
-    JAPANESE: { tags: ['ja-JP'],                   defaultRate: 0.88, label: 'Japanese', hint: 'ja-JP' }
+    JAPANESE: { tags: ['ja-JP'],                   defaultRate: 0.88, label: 'Japanese', hint: 'ja-JP' },
+    FRENCH:   { tags: ['fr-FR', 'fr-CA', 'fr'],    defaultRate: 0.90, label: 'French',   hint: 'fr-FR' }
   };
 
   let cachedVoices = [];
@@ -52,7 +53,7 @@
     if (vl === tl) score += 100;
     else if (vl.startsWith(tl.split('-')[0])) score += 60;
     if (v.localService) score += 12;
-    if (/enhanced|premium|natural|neural|google|kyoko|otoya|lekha|rishi|veena|samantha/.test(name)) score += 20;
+    if (/enhanced|premium|natural|neural|google|kyoko|otoya|lekha|rishi|veena|samantha|thomas|amelie|audrey|aurelie|french/.test(name)) score += 20;
     return score;
   }
 
@@ -80,6 +81,9 @@
     const id = String(subjectId || '').toUpperCase();
     if (id === 'JAPANESE' && /[\u3040-\u30ff\u4e00-\u9faf]/.test(s)) {
       s = s.replace(/\([^)]*[A-Za-z][^)]*\)/g, ' ');
+    }
+    if (id === 'FRENCH') {
+      s = s.replace(/\([^)]*\)/g, ' ');
     }
     s = s.replace(/\s+/g, ' ').trim();
     return s;

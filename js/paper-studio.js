@@ -838,7 +838,7 @@ function renderPaperWbBoardHtml(qKey, model, options = {}) {
       <div class="paper-wb-header">
         <div class="paper-wb-title">
           <span class="paper-wb-dot" aria-hidden="true"></span>
-          <span>Whiteboard Solution</span>
+          <span>Steps</span>
           <span class="paper-wb-count">${shown} / ${total}</span>
         </div>
         <div class="paper-wb-tools">
@@ -867,19 +867,16 @@ function renderPaperWbBoardHtml(qKey, model, options = {}) {
         ${linesHtml}
       </div>
 
+      ${shown < total ? `
       <div class="paper-wb-footer">
-        ${shown < total ? `
-          <button type="button" class="paper-wb-next-btn" onclick="advancePaperWhiteboard('${qKey}', ${total})">
-            Write Step ${shown + 1} / ${total} ›
-          </button>
-          <button type="button" class="paper-wb-mini-btn" onclick="showAllPaperWhiteboard('${qKey}', ${total})">
-            Write All Steps
-          </button>
-        ` : `
-          <span class="paper-wb-done">✓ Full answer written!</span>
-          <button type="button" class="paper-wb-mini-btn" onclick="replayPaperWhiteboard('${qKey}')">↺ Watch Again</button>
-        `}
+        <button type="button" class="paper-wb-next-btn" onclick="advancePaperWhiteboard('${qKey}', ${total})">
+          Next Step ${shown + 1}/${total} ›
+        </button>
+        <button type="button" class="paper-wb-mini-btn" onclick="showAllPaperWhiteboard('${qKey}', ${total})">
+          Show All
+        </button>
       </div>
+      ` : ''}
       ${shown >= total && model.trap ? `
         <div class="paper-wb-trap"><strong>⚠ Watch Out:</strong> ${escapeHtml(model.trap)}</div>
       ` : ''}
@@ -1520,20 +1517,20 @@ function renderAnnualPaperStudio() {
     return `
       <div class="paper-ans-control">
         ${isExamActive ? '' : `
-          <div class="coaching-action-strip">
-            <button class="btn-coaching-pill hint" onclick="toggleAnnualHint('${qKey}')">
-              💡 ${hintOpen ? 'Hide Hint' : 'Hint'}
+          <div class="coaching-action-strip" style="justify-content:flex-end;">
+            <button class="btn-coaching-pill hint" style="padding:5px 11px;font-size:12px;" onclick="toggleAnnualHint('${qKey}')">
+              💡 ${hintOpen ? 'Hide' : 'Hint'}
             </button>
-            <button class="btn-coaching-pill wb ${wbOpen ? 'active' : ''}" onclick="togglePaperWhiteboard('${qKey}')">
-              🪄 ${wbOpen ? 'Hide Whiteboard' : 'Whiteboard Solution'}
+            <button class="btn-coaching-pill wb ${wbOpen ? 'active' : ''}" style="padding:5px 11px;font-size:12px;" onclick="togglePaperWhiteboard('${qKey}')">
+              🪄 ${wbOpen ? 'Hide' : 'Steps'}
             </button>
             ${allowSolvePad ? `
-              <button class="btn-coaching-pill solve" onclick="toggleAnnualSolvePad('${qKey}')">
-                ✍️ ${solveOpen ? 'Hide Scratchpad' : 'Solve & Auto-Check'}
+              <button class="btn-coaching-pill solve" style="padding:5px 11px;font-size:12px;" onclick="toggleAnnualSolvePad('${qKey}')">
+                ✍️ ${solveOpen ? 'Hide' : 'Solve'}
               </button>
             ` : ''}
-            <button class="btn-coaching-pill scheme" onclick="toggleSingleAnnualAnswer('${qKey}')">
-              ${ansOpen ? '▾ Hide Key' : '▸ Full Key'}
+            <button class="btn-coaching-pill scheme" style="padding:5px 11px;font-size:12px;" onclick="toggleSingleAnnualAnswer('${qKey}')">
+              ${ansOpen ? '▾ Hide' : '▸ Answer'}
             </button>
           </div>
         `}

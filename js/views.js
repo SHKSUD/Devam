@@ -653,6 +653,23 @@ function renderIveLearn() {
         }).join('')}
       </div>
 
+      <!-- Language Studio: French & Japanese with True Pronunciation -->
+      <div class="learn-languages-strip" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0 16px;">
+        <span style="font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-muted,#94a3b8);margin-right:4px;">Languages</span>
+        <div style="display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:12px;border:1px solid rgba(45,212,191,0.32);background:rgba(45,212,191,0.08);">
+          <span class="learn-sub-dot" style="background:#2DD4BF;"></span>
+          <span style="font-size:13px;font-weight:600;">French · Français</span>
+          <button class="btn-suave" style="font-size:11.5px;padding:4px 9px;" onclick="if(window.DevamPronounce){DevamPronounce.speak('Bonjour ! Comment ça va ?', {subjectId:'FRENCH'});}" title="Listen in fr-FR">🔊 Hear</button>
+          <a class="btn-suave" style="text-decoration:none;font-size:11.5px;padding:4px 9px;" href="WEBAPPS/MINDMAP/mindmap.html?sub=FRENCH">Mind Map ›</a>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:12px;border:1px solid rgba(225,29,72,0.35);background:rgba(225,29,72,0.08);">
+          <span class="learn-sub-dot" style="background:#E11D48;"></span>
+          <span style="font-size:13px;font-weight:600;">Japanese · 日本語</span>
+          <button class="btn-suave" style="font-size:11.5px;padding:4px 9px;" onclick="if(window.DevamPronounce){DevamPronounce.speak('こんにちは！おげんきですか。', {subjectId:'JAPANESE'});}" title="Listen in ja-JP">🔊 Hear</button>
+          <a class="btn-suave" style="text-decoration:none;font-size:11.5px;padding:4px 9px;" href="WEBAPPS/MINDMAP/mindmap.html?sub=JAPANESE">Mind Map ›</a>
+        </div>
+      </div>
+
       <!-- Compact Subject Hero Summary -->
       <div class="learn-hero-card" style="--sub-col:${col};">
         <div class="learn-hero-left">
