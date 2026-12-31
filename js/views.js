@@ -755,21 +755,18 @@ function renderIvePractice() {
 
   el.innerHTML = `
     <div class="ive-page-wrap">
-      <div class="ive-page-header">
-        <div>
-          <h1 class="ive-page-title">Practice</h1>
-          <p class="ive-page-sub">15-question chapter quizzes, 25–30 question term quizzes, 60-mark school exam papers, and interactive labs.</p>
-        </div>
+      <div class="ive-page-header" style="margin-bottom:14px;">
+        <h1 class="ive-page-title">Practice</h1>
       </div>
 
-      <div class="ive-today-label" style="margin-top:8px;">WHITEBOARD &amp; MIND MAPS</div>
+      <div class="ive-today-label" style="margin-top:4px;">MAPS &amp; WHITEBOARDS</div>
       <div class="practice-wb-section">
         <a class="practice-wb-featured" href="WEBAPPS/MINDMAP/mindmap.html?subject=MATH&ch=6">
           <div class="ive-row-left">
             <span class="ive-subject-dot" style="background:#38BDF8;"></span>
             <div>
-              <div class="ive-row-title">Mind Maps · 76 Chapters</div>
-              <div class="ive-row-sub">Radial · Tree · Active Recall across all subjects</div>
+              <div class="ive-row-title">Mind Maps</div>
+              <div class="ive-row-sub">76 chapters · Radial, Tree &amp; Hanger</div>
             </div>
           </div>
           <span class="btn-suave primary" style="font-size:11px;padding:4px 11px;">Open ›</span>
@@ -779,8 +776,8 @@ function renderIvePractice() {
         </div>
       </div>
 
-      <div class="ive-today-label" style="margin-top:8px;">QUIZZES</div>
-      <div class="ive-hairline-table" style="margin-bottom:40px;">
+      <div class="ive-today-label" style="margin-top:24px;">QUIZZES</div>
+      <div class="ive-hairline-table" style="margin-bottom:28px;">
         ${['SCIENCE', 'MATH', 'SSC', 'HINDI', 'ENGLISH', 'SANSKRIT'].map((id) => {
           const s = SUBJECTS.find(x => x.id === id);
           if (!s) return '';
@@ -791,8 +788,8 @@ function renderIvePractice() {
               <div class="ive-row-left">
                 <span class="ive-subject-dot" style="background:${col};"></span>
                 <div>
-                  <div class="ive-row-title">${escapeHtml(SUBJECT_SHORT_NAMES[s.id] || s.name)} Quiz</div>
-                  <div class="ive-row-sub">${escapeHtml(s.book)}${annChs ? ` · ${annChs.length} ch` : ''}</div>
+                  <div class="ive-row-title">${escapeHtml(SUBJECT_SHORT_NAMES[s.id] || s.name)}</div>
+                  <div class="ive-row-sub">${annChs ? `${annChs.length} chapters` : `${s.count} chapters`}</div>
                 </div>
               </div>
               <div class="ive-row-right" style="gap:8px;">
@@ -805,7 +802,7 @@ function renderIvePractice() {
       </div>
 
       <div class="ive-today-label">EXAM PAPERS</div>
-      <div class="ive-hairline-table" style="margin-bottom:40px;">
+      <div class="ive-hairline-table" style="margin-bottom:28px;">
         <button class="ive-hairline-row" onclick="openAnnualPaperStudio('SCIENCE')">
           <div class="ive-row-left">
             <span class="ive-subject-dot" style="background:#16A34A;"></span>
