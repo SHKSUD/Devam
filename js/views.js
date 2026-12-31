@@ -608,13 +608,10 @@ function renderIveLearn() {
 
   el.innerHTML = `
     <div class="ive-page-wrap learn-page-wrap">
-      <div class="ive-page-header" style="margin-bottom:18px;">
-        <div>
-          <h1 class="ive-page-title">Learn</h1>
-          <p class="ive-page-sub">Pick a subject, continue where you left off, and jump into concepts, videos &amp; labs.</p>
-        </div>
-        <button class="btn-suave" onclick="switchTab('deep')" title="Open Frontier Deep Learning Lab">
-          🚀 Deep Learning Lab ›
+      <div class="ive-page-header" style="margin-bottom:14px;">
+        <h1 class="ive-page-title">Learn</h1>
+        <button class="btn-suave" onclick="switchTab('deep')" title="Open Deep Learning Lab">
+          Deep Learning ›
         </button>
       </div>
 
@@ -631,21 +628,21 @@ function renderIveLearn() {
         }).join('')}
       </div>
 
-      <!-- Language Studio: French & Japanese with True Pronunciation -->
-      <div class="learn-languages-strip" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0 16px;">
-        <span style="font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-muted,#94a3b8);margin-right:4px;">Languages</span>
-        <div style="display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:12px;border:1px solid rgba(45,212,191,0.32);background:rgba(45,212,191,0.08);">
+      <!-- Minimal Language Strip: French & Japanese -->
+      <div class="learn-languages-strip" style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin:6px 0 18px;font-size:13px;color:var(--text-secondary,#94a3b8);">
+        <span style="font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;opacity:0.7;">Languages</span>
+        <span style="display:inline-flex;align-items:center;gap:8px;">
           <span class="learn-sub-dot" style="background:#2DD4BF;"></span>
-          <span style="font-size:13px;font-weight:600;">French · Français</span>
-          <button class="btn-suave" style="font-size:11.5px;padding:4px 9px;" onclick="if(window.DevamPronounce){DevamPronounce.speak('Bonjour ! Comment ça va ?', {subjectId:'FRENCH'});}" title="Listen in fr-FR">🔊 Hear</button>
-          <a class="btn-suave" style="text-decoration:none;font-size:11.5px;padding:4px 9px;" href="WEBAPPS/MINDMAP/mindmap.html?sub=FRENCH">Mind Map ›</a>
-        </div>
-        <div style="display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:12px;border:1px solid rgba(225,29,72,0.35);background:rgba(225,29,72,0.08);">
+          <strong style="color:var(--text-primary,#f8fafc);font-weight:500;">French</strong>
+          <button class="btn-suave" style="font-size:11.5px;padding:3px 8px;" onclick="if(window.DevamPronounce){DevamPronounce.speak('Bonjour ! Comment ça va ?', {subjectId:'FRENCH'});}" title="Listen in fr-FR">🔊</button>
+          <a class="link-btn-minimal" style="text-decoration:none;font-size:12px;" href="WEBAPPS/MINDMAP/mindmap.html?sub=FRENCH">Map ›</a>
+        </span>
+        <span style="display:inline-flex;align-items:center;gap:8px;">
           <span class="learn-sub-dot" style="background:#E11D48;"></span>
-          <span style="font-size:13px;font-weight:600;">Japanese · 日本語</span>
-          <button class="btn-suave" style="font-size:11.5px;padding:4px 9px;" onclick="if(window.DevamPronounce){DevamPronounce.speak('こんにちは！おげんきですか。', {subjectId:'JAPANESE'});}" title="Listen in ja-JP">🔊 Hear</button>
-          <a class="btn-suave" style="text-decoration:none;font-size:11.5px;padding:4px 9px;" href="WEBAPPS/MINDMAP/mindmap.html?sub=JAPANESE">Mind Map ›</a>
-        </div>
+          <strong style="color:var(--text-primary,#f8fafc);font-weight:500;">Japanese</strong>
+          <button class="btn-suave" style="font-size:11.5px;padding:3px 8px;" onclick="if(window.DevamPronounce){DevamPronounce.speak('こんにちは！おげんきですか。', {subjectId:'JAPANESE'});}" title="Listen in ja-JP">🔊</button>
+          <a class="link-btn-minimal" style="text-decoration:none;font-size:12px;" href="WEBAPPS/MINDMAP/mindmap.html?sub=JAPANESE">Map ›</a>
+        </span>
       </div>
 
       <!-- Compact Subject Hero Summary -->
@@ -661,14 +658,14 @@ function renderIveLearn() {
           </div>
         </div>
         <div class="learn-hero-actions">
-          <button class="ive-btn-primary-pill" style="padding:10px 18px;font-size:13.5px;" onclick="openChapter('${sub.id}', ${continueCh})">
-            Continue Ch ${continueCh}: ${escapeHtml(continueTitle.length > 22 ? continueTitle.slice(0, 22) + '…' : continueTitle)} ›
+          <button class="ive-btn-primary-pill" style="padding:10px 20px;font-size:13.5px;" onclick="openChapter('${sub.id}', ${continueCh})">
+            Continue Ch ${continueCh} ›
           </button>
           <div class="learn-hero-links">
-            ${(sub.id === 'MATH' || sub.id === 'SCIENCE') ? `<button class="btn-suave" style="font-size:12px;padding:6px 11px;" onclick="switchTab('videos'); if(typeof renderVideos==='function') renderVideos('${sub.id}');">🎓 Khan Academy</button>` : ''}
-            ${subWbUrl ? `<a class="btn-suave" style="text-decoration:none;font-size:12px;padding:6px 11px;" href="${subWbUrl}">🪜 Whiteboard</a>` : ''}
-            <button class="btn-suave" style="font-size:12px;padding:6px 11px;" onclick="if(typeof openGeminiCompanion==='function') openGeminiCompanion('I am a Class 6 NCERT student studying ${escapeJs(sub.name)} (${escapeJs(sub.book)}). Help me understand the key concepts simply with examples.', '${escapeJs(sub.name)}');">✦ Gemini</button>
-            ${sub.syllabus ? `<button class="btn-suave" style="font-size:12px;padding:6px 11px;" onclick="openReader('${escapeJs(sub.syllabus)}', '${escapeJs(sub.name)} Syllabus', 'SYLLABUS', { subjectId: '${sub.id}' })">📄 Syllabus</button>` : ''}
+            ${(sub.id === 'MATH' || sub.id === 'SCIENCE') ? `<button class="btn-suave" style="font-size:12px;padding:5px 10px;" onclick="switchTab('videos'); if(typeof renderVideos==='function') renderVideos('${sub.id}');">Khan Academy</button>` : ''}
+            ${subWbUrl ? `<a class="btn-suave" style="text-decoration:none;font-size:12px;padding:5px 10px;" href="${subWbUrl}">Whiteboard</a>` : ''}
+            <button class="btn-suave" style="font-size:12px;padding:5px 10px;" onclick="if(typeof openGeminiCompanion==='function') openGeminiCompanion('I am a Class 6 NCERT student studying ${escapeJs(sub.name)} (${escapeJs(sub.book)}). Help me understand the key concepts simply with examples.', '${escapeJs(sub.name)}');">Gemini</button>
+            ${sub.syllabus ? `<button class="btn-suave" style="font-size:12px;padding:5px 10px;" onclick="openReader('${escapeJs(sub.syllabus)}', '${escapeJs(sub.name)} Syllabus', 'SYLLABUS', { subjectId: '${sub.id}' })">Syllabus</button>` : ''}
           </div>
         </div>
       </div>
