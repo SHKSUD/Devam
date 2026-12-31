@@ -318,24 +318,21 @@ function renderIveHome() {
     heroHtml = `
       <div class="ive-home-hero">
         <div class="ive-home-hero-left">
-          <p class="ive-home-greeting">Exam Mode · Wired to Official Bloom Public School 2026–27 Datesheet</p>
-          <h1 class="ive-home-title">${termData ? escapeHtml(termData.title) : 'School Exam Cockpit'}</h1>
+          <p class="ive-home-greeting">Exam Mode &nbsp;·&nbsp; ${termData ? escapeHtml(termData.shortLabel || termData.label) : '2026–27'}</p>
+          <h1 class="ive-home-title">${termData ? escapeHtml(termData.title.replace(/\s*\([^)]*\)\s*/g, '').replace('Final ', '').trim()) : 'Exam Mode'}</h1>
           <p class="ive-home-meta">
             ${nextInTermDays !== null && nextInTermDays >= 0
-              ? `Next mock-ready exam: <strong>${escapeHtml(nextInTerm.subjectName)}</strong> (${escapeHtml(nextInTerm.displayDate)} · ${nextInTermDays === 0 ? 'Today!' : `in ${nextInTermDays} days`})`
-              : `${termData ? escapeHtml(termData.label) : 'Term'} · ${termData ? termData.maxMarks : 60} Marks (${termData ? termData.duration : '2h 30m'})`}
-            &nbsp;·&nbsp; ${missedCnt} missed quiz ${missedCnt === 1 ? 'item' : 'items'}
+              ? `<strong>${escapeHtml(nextInTerm.subjectName)}</strong> &nbsp;·&nbsp; ${escapeHtml(nextInTerm.displayDate)} &nbsp;·&nbsp; ${nextInTermDays === 0 ? 'Today' : `${nextInTermDays} days left`}`
+              : `${termData ? escapeHtml(termData.label) : 'Term'} &nbsp;·&nbsp; ${termData ? termData.maxMarks : 60}M (${termData ? termData.duration : '2h 30m'})`}
+            ${missedCnt > 0 ? `&nbsp;·&nbsp; ${missedCnt} to review` : ''}
           </p>
           <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
             <button class="ive-btn-primary-pill" onclick="openTermPaperFromDatesheet('${nextInTerm.subjectId}', '${activeTermKey}')">
-              Start ${escapeHtml(nextInTerm.subjectName)} ${termData ? termData.maxMarks : 60}M Paper ›
+              Start ${escapeHtml(nextInTerm.subjectName)} ${termData ? termData.maxMarks : 60}M ›
             </button>
             <button class="btn-suave" onclick="switchTab('exams')">
-              📅 Full Year Datesheets
+              Datesheets
             </button>
-            <a class="btn-suave" style="text-decoration:none;" href="WEBAPPS/GANITAPRAKAASH_MATH/step_solver.html?ch=1">
-              🪜 Math Whiteboard
-            </a>
           </div>
         </div>
 
@@ -356,7 +353,7 @@ function renderIveHome() {
     middleSectionHtml = `
       <div class="ive-today-section">
         <div class="deep-cockpit-head">
-          <div class="ive-today-label" style="margin:0;">OFFICIAL CLASS ${escapeHtml(ACTIVE_CLASS.roman)} DATESHEET &amp; 1-CLICK MOCK PAPERS</div>
+          <div class="ive-today-label" style="margin:0;">DATESHEET &amp; PAPERS</div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <div class="mode-seg-pill" role="group" aria-label="Select class">
               ${CLASS_REGISTRY.filter(c => c.available).map(c => `<button class="mode-seg-btn ${c.id === ACTIVE_CLASS.id ? 'active' : ''}" onclick="setActiveClass('${c.id}')">Class ${escapeHtml(c.roman)}${c.id === '10' ? ' Board' : ''}</button>`).join('')}
