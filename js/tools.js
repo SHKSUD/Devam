@@ -958,10 +958,25 @@ function updateSubjectNotebookUrl(subjectId, url) {
   showToast('Notebook URL updated');
 }
 
+function openGeminiCompanion(promptText, contextLabel) {
+  const openWin = () => {
+    window.open('https://gemini.google.com/app', 'devam_gemini_win');
+  };
+  if (promptText && navigator.clipboard) {
+    navigator.clipboard.writeText(promptText).then(() => {
+      showToast(`${contextLabel || 'Study'} prompt copied — paste in Gemini (reuses same tab)`);
+      openWin();
+    }, openWin);
+  } else {
+    showToast('Opening Gemini (reuses same tab — Google blocks iframe embedding)');
+    openWin();
+  }
+}
+
 function launchNotebookLM(subjectId, contextTitle) {
   const customUrl = appState.notebookUrls[subjectId];
   const targetUrl = customUrl && customUrl.startsWith('http') ? customUrl : 'https://notebooklm.google.com/';
-  window.open(targetUrl, '_blank', 'noopener');
+  window.open(targetUrl, 'devam_notebook_win');
   if (!customUrl) {
     showToast(`Opening Google NotebookLM. Tip: Link your ${contextTitle} notebook in the NotebookLM tab!`);
   }

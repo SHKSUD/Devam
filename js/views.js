@@ -460,11 +460,8 @@ function renderIveHome() {
               Continue
             </button>
             <button class="btn-suave" onclick="focusState.subjectId='${sub.id}'; focusState.chapterNum=${chNum}; switchTab('focus');">
-              ⏱ 25m Focus Session
+              ⏱ 25m Focus
             </button>
-            <a class="btn-suave" style="text-decoration:none;" href="${getWhiteboardUrl(sub.id, chNum) || getWhiteboardUrl('MATH', 1)}">
-              🪜 Whiteboard
-            </a>
           </div>
         </div>
 
@@ -508,9 +505,7 @@ function renderIveHome() {
     <div class="ive-home-wrap">
       <div class="ive-home-top-bar">
         ${modeSwitcherHtml}
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <button class="ive-home-mode-pill" onclick="switchTab('focus')" title="Distraction-free Pomodoro + Split PDF + Notes">⏱ Focus</button>
-          <button class="ive-home-mode-pill ${typeof isSnowfallActive === 'function' && isSnowfallActive() ? 'active' : ''}" role="switch" aria-checked="${typeof isSnowfallActive === 'function' && isSnowfallActive() ? 'true' : 'false'}" onclick="toggleSnowfall()" title="Toggle gentle winter snowfall"><span>❄️ Snow</span><span class="devam-pill-switch ${typeof isSnowfallActive === 'function' && isSnowfallActive() ? 'on' : ''}" aria-hidden="true"><span class="devam-pill-switch-knob"></span></span></button>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
           ${(typeof DEVAM_LOCKS_ENABLED !== 'undefined' && DEVAM_LOCKS_ENABLED && typeof isSectionAccessUnlocked === 'function' && (isSectionAccessUnlocked() || isDeepLearningUnlocked() || (typeof isParentModeUnlocked === 'function' && isParentModeUnlocked()))) ? '<button class="ive-home-mode-pill" onclick="lockDevamSections()" aria-label="Lock app sections" title="Lock sections, Deep Learning &amp; Parent View again">🔒 Lock</button>' : ''}
           ${compactSkinChipHtml}
           <span class="ive-home-streak-text">${displayStreak}-day streak &nbsp;·&nbsp; ${escapeHtml(topCountdownText)}</span>
@@ -542,20 +537,6 @@ function renderIveHome() {
             </button>
           `;
         }).join('')}
-      </div>
-
-      <div class="ive-today-section" style="margin-top:22px;">
-        <div class="deep-cockpit-head" style="margin-bottom:10px;">
-          <div class="ive-today-label" style="margin:0;">🧪 INTERACTIVE CONCEPT SANDBOXES (${WEBAPPS_DATA.length} OFFLINE LABS)</div>
-          <button class="link-btn-minimal" onclick="switchTab('webapps')">View All Labs ›</button>
-        </div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;">
-          ${WEBAPPS_DATA.filter(w => w.subjectId).slice(0, 6).map(w => `
-            <button class="pill-filter-btn" onclick="openReader('${escapeJs(w.path)}', '${escapeJs(w.title)}', 'INTERACTIVE', { subjectId: '${w.subjectId}', chapterNum: ${w.chapterNum || 1} })">
-              🧪 ${escapeHtml(w.title.replace(' Interactive Protractor Lab', '').replace(' Interactive Sandbox', '').replace(' Visual Slicer & LCM Lab', ' Slicer').replace(' Number-Line Elevator', ' Elevator').replace(' Grid Tile Builder', ' Grid').replace(' Virtual Bench', ' Lab').replace(' Sentence Transformer', ''))}
-            </button>
-          `).join('')}
-        </div>
       </div>
 
       ${footerLinkHtml}
@@ -687,7 +668,9 @@ function renderIveLearn() {
             Continue Ch ${continueCh}: ${escapeHtml(continueTitle.length > 22 ? continueTitle.slice(0, 22) + '…' : continueTitle)} ›
           </button>
           <div class="learn-hero-links">
+            ${(sub.id === 'MATH' || sub.id === 'SCIENCE') ? `<button class="btn-suave" style="font-size:12px;padding:6px 11px;" onclick="switchTab('videos'); if(typeof renderVideos==='function') renderVideos('${sub.id}');">🎓 Khan Academy</button>` : ''}
             ${subWbUrl ? `<a class="btn-suave" style="text-decoration:none;font-size:12px;padding:6px 11px;" href="${subWbUrl}">🪜 Whiteboard</a>` : ''}
+            <button class="btn-suave" style="font-size:12px;padding:6px 11px;" onclick="if(typeof openGeminiCompanion==='function') openGeminiCompanion('I am a Class 6 NCERT student studying ${escapeJs(sub.name)} (${escapeJs(sub.book)}). Help me understand the key concepts simply with examples.', '${escapeJs(sub.name)}');">✦ Gemini</button>
             ${sub.syllabus ? `<button class="btn-suave" style="font-size:12px;padding:6px 11px;" onclick="openReader('${escapeJs(sub.syllabus)}', '${escapeJs(sub.name)} Syllabus', 'SYLLABUS', { subjectId: '${sub.id}' })">📄 Syllabus</button>` : ''}
           </div>
         </div>
@@ -730,6 +713,7 @@ function renderIveLearn() {
                 ${ideaSnippet ? `<div class="learn-ch-desc">${escapeHtml(ideaSnippet)}</div>` : `<div class="learn-ch-desc">${escapeHtml(r.vid ? `Video (${r.vid.duration || 'Lesson'}) + NCERT PDF` : 'NCERT Textbook Chapter PDF')}</div>`}
                 <div class="learn-ch-chips">
                   ${r.vid ? `<span class="learn-meta-chip">▶ Video</span>` : ''}
+                  ${(r.vid && (r.vid.khanUnitUrl || r.vid.khanQuery)) ? `<a class="learn-meta-chip action" href="${r.vid.khanUnitUrl || `https://www.khanacademy.org/search?page_search_query=${encodeURIComponent(r.vid.khanQuery)}`}" target="_blank" rel="noopener" onclick="event.stopPropagation();" title="Open Khan Academy topic">🎓 Khan</a>` : ''}
                   ${r.cs.length ? `<span class="learn-meta-chip">💡 ${r.cs.length}</span>` : ''}
                   ${r.wbUrl ? `<a class="learn-meta-chip action" href="${r.wbUrl}" onclick="event.stopPropagation();">🪜 Whiteboard</a>` : ''}
                   ${r.dlMatches.length ? `<button type="button" class="learn-meta-chip frontier" onclick="event.stopPropagation(); openDeepMission('${escapeJs(r.dlMatches[0].id)}')">🚀 Frontier</button>` : ''}

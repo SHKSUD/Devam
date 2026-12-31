@@ -1524,8 +1524,12 @@ function askQuestCoach() {
   const log = loadQuestLog();
   const e = questEntry(log, questDateKey(), quest);
   const prompt = questCoachPrompt(quest, e);
-  const open = () => window.open('https://gemini.google.com/app', '_blank', 'noopener');
-  if (navigator.clipboard) {
-    navigator.clipboard.writeText(prompt).then(() => { showToast('Coach prompt copied — paste it into the AI chat'); open(); }, open);
-  } else open();
+  if (typeof openGeminiCompanion === 'function') {
+    openGeminiCompanion(prompt, 'Coach');
+  } else {
+    const open = () => window.open('https://gemini.google.com/app', 'devam_gemini_win');
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(prompt).then(() => { showToast('Coach prompt copied — paste it into Gemini'); open(); }, open);
+    } else open();
+  }
 }
