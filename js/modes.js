@@ -176,13 +176,12 @@ function renderFocusMode() {
     <div class="focus-wrap">
       <div class="focus-topbar">
         <div class="focus-title-group">
-          <div class="focus-kicker">Distraction-Free Study Cockpit</div>
           <h1 class="focus-title">Focus Mode</h1>
         </div>
         <div class="focus-actions-row">
-          <span class="ive-streak-pill">⏱ ${appState.focusSessions || 0} Sessions Done</span>
-          <button class="btn-suave" onclick="toggleFocusZen()">${focusState.zenMode ? 'Show Rail' : 'Zen Fullscreen'}</button>
-          <button class="btn-suave" onclick="navigateToDestination('home')">← Home</button>
+          <span class="ive-streak-pill">${appState.focusSessions || 0} sessions</span>
+          <button class="btn-suave" onclick="toggleFocusZen()">${focusState.zenMode ? 'Show Rail' : 'Fullscreen'}</button>
+          <button class="btn-suave" onclick="navigateToDestination('home')">‹ Home</button>
         </div>
       </div>
 
@@ -819,18 +818,18 @@ function renderParentMode() {
     <div class="parent-wrap">
       <div class="parent-banner">
         <div>
-          <div class="focus-kicker">Parent Command Center · ${escapeHtml(ACTIVE_CLASS.label)}</div>
-          <h1 class="focus-title">Academic Readiness &amp; Diagnostics</h1>
+          <div class="focus-kicker">${escapeHtml(ACTIVE_CLASS.label)}</div>
+          <h1 class="focus-title">Parent View</h1>
           <div style="font-size:13px;color:var(--text-secondary);margin-top:2px;">
             ${examSummary.nextExam
-              ? `Next Exam: <strong>${escapeHtml(examSummary.nextExam.subjectName)}</strong> (${escapeHtml(examSummary.upcomingTerm.label)}) in ${examSummary.daysToNextExam} day(s)`
-              : 'All 2026–27 scheduled exams reviewed ✓'}
+              ? `Next: <strong>${escapeHtml(examSummary.nextExam.subjectName)}</strong> (${escapeHtml(examSummary.upcomingTerm.label)}) · in ${examSummary.daysToNextExam}d`
+              : 'All scheduled exams reviewed'}
           </div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn-suave" onclick="switchTab('exams')">Exam Datesheets</button>
+          <button class="btn-suave" onclick="switchTab('exams')">Datesheets</button>
           <button class="ive-btn-primary-pill" style="padding:8px 18px;font-size:13px;" onclick="toggleParentMode(false)">
-            Return to Student View
+            Student View
           </button>
         </div>
       </div>

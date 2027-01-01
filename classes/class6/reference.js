@@ -466,9 +466,10 @@
       chapterTitle: 'Patterns in Mathematics / Numbers',
       title: 'Patterns in Math & Place Value Masterclass',
       duration: '18 min',
-      source: 'NCERT / Khan Academy',
-      embedId: '', // unavailable on YouTube — app opens a YouTube search instead
-      embedUrl: 'https://www.youtube-nocookie.com/embed/videoseries?list=PL4wbsp29g8744y2K0Uq2eQ2LzR1Kq7u1Q',
+      source: 'Khan Academy India',
+      embedId: '',
+      embedUrl: '',
+      khanUnitUrl: 'https://www.khanacademy.org/math/in-ncert-class-6-math',
       khanQuery: 'class 6 math patterns in mathematics ncert',
       description: 'Visual breakdown of numerical sequences, spatial arrangements, and number patterns.'
     },
@@ -480,9 +481,10 @@
       chapterTitle: 'Lines and Angles',
       title: 'Complete Geometry: Points, Rays, Lines & Angles',
       duration: '22 min',
-      source: 'Khan Academy',
-      embedId: '', // unavailable on YouTube — app opens a YouTube search instead
-      embedUrl: 'https://www.youtube-nocookie.com/embed/videoseries?list=PL4wbsp29g8753X3zZc2UvO5L7r3vXf9_A',
+      source: 'Khan Academy India',
+      embedId: '',
+      embedUrl: '',
+      khanUnitUrl: 'https://www.khanacademy.org/math/in-ncert-class-6-math',
       khanQuery: 'class 6 lines and angles ncert ganita prakash',
       description: 'Master acute, right, obtuse, and reflex angles with real-life architectural examples.'
     },
@@ -494,9 +496,10 @@
       chapterTitle: 'Number Play & Prime Numbers',
       title: 'Prime, Composite & Divisibility Rules Made Easy',
       duration: '25 min',
-      source: 'Manocha Academy',
+      source: 'Manocha Academy / Khan Academy',
       embedId: '9vKqVkMQHKk',
-      embedUrl: 'https://www.youtube-nocookie.com/embed/videoseries?list=PL4wbsp29g8763BvK6mZ_xV5k8_p2bX9Q',
+      embedUrl: '',
+      khanUnitUrl: 'https://www.khanacademy.org/math/in-ncert-class-6-math',
       khanQuery: 'class 6 prime numbers and divisibility rules',
       description: 'Sieve of Eratosthenes, prime factorisation, and speed tricks for divisibility.'
     },
@@ -508,9 +511,10 @@
       chapterTitle: 'Data Handling',
       title: 'Data Handling: Tally Marks, Pictographs & Bar Graphs',
       duration: '20 min',
-      source: 'NCERT PM e-VIDYA',
-      embedId: '', // unavailable on YouTube — app opens a YouTube search instead
-      embedUrl: 'https://www.youtube-nocookie.com/embed/videoseries?list=PL4wbsp29g8778XvX9k_p2bX8Q1mZ_xV5k',
+      source: 'Khan Academy India',
+      embedId: '',
+      embedUrl: '',
+      khanUnitUrl: 'https://www.khanacademy.org/math/in-ncert-class-6-math',
       khanQuery: 'class 6 data handling bar graphs ncert',
       description: 'Organising unstructured information into readable frequency charts and visual bars.'
     },
@@ -525,6 +529,7 @@
       source: 'Khan Academy India',
       embedId: '',
       embedUrl: '',
+      khanUnitUrl: 'https://www.khanacademy.org/math/in-ncert-class-6-math',
       khanQuery: 'prime factorisation factors multiples class 6 ganita prakash khan academy',
       description: 'Master prime vs composite numbers, factor trees, division method, and finding HCF and LCM.'
     },
@@ -538,7 +543,8 @@
       duration: '24 min',
       source: 'Khan Academy India',
       embedId: 'rSVMrPu0__U',
-      embedUrl: 'https://www.youtube-nocookie.com/embed/videoseries?list=PL4wbsp29g8749XvX9k_p2bX8Q1mZ_xV5k',
+      embedUrl: '',
+      khanUnitUrl: 'https://www.khanacademy.org/math/in-ncert-class-6-math',
       khanQuery: 'class 6 perimeter and area formulas and word problems',
       description: 'Understand the difference between perimeter boundary and enclosed surface area.'
     },
@@ -550,9 +556,10 @@
       chapterTitle: 'Fractions',
       title: 'Fractions Visualised: Proper, Improper & Mixed Numbers',
       duration: '21 min',
-      source: 'Khan Academy',
-      embedId: '', // unavailable on YouTube — app opens a YouTube search instead
-      embedUrl: 'https://www.youtube-nocookie.com/embed/videoseries?list=PL4wbsp29g8758XvX9k_p2bX8Q1mZ_xV5k',
+      source: 'Khan Academy India',
+      embedId: '',
+      embedUrl: '',
+      khanUnitUrl: 'https://www.khanacademy.org/math/in-ncert-class-6-math',
       khanQuery: 'class 6 fractions ncert ganita prakash',
       description: 'Fraction number line representations, equivalent fractions, and simplest forms.'
     },
@@ -567,6 +574,7 @@
       source: 'Khan Academy India',
       embedId: '',
       embedUrl: '',
+      khanUnitUrl: 'https://www.khanacademy.org/math/in-ncert-class-6-math',
       khanQuery: 'construction of circle compass ruler class 6 ganita prakash khan academy',
       description: 'Step-by-step compass and straightedge techniques to construct accurate circles, arcs, and right-angled figures.'
     },
@@ -581,6 +589,7 @@
       source: 'Khan Academy India',
       embedId: 'jg84L1LTqe4',
       embedUrl: 'https://www.youtube-nocookie.com/embed/jg84L1LTqe4',
+      khanUnitUrl: 'https://www.khanacademy.org/math/in-ncert-class-6-math',
       khanQuery: 'symmetry multiple lines of symmetry class 6 ganita prakash khan academy',
       description: 'Identify lines of symmetry in polygons, letters, and patterns using reflection and rotational intuition.'
     },
@@ -595,6 +604,7 @@
       source: 'Khan Academy India',
       embedId: '',
       embedUrl: '',
+      khanUnitUrl: 'https://www.khanacademy.org/math/in-ncert-class-6-math',
       khanQuery: 'integers negative numbers number line class 6 ganita prakash khan academy',
       description: 'Understand integers on the number line, compare positive and negative values, and add or subtract visually.'
     },

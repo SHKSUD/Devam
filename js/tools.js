@@ -434,7 +434,7 @@ function renderVideos(category = 'ALL') {
     const stitchedTopicsHtml = Array.isArray(v.topics) && v.topics.length > 0 ? `
       <div class="gemini-stitched-list">
         <div class="gemini-stitched-header">
-          <span>Stitched Khan Academy Topic Sequence</span>
+          <span>Topics</span>
           <span>${v.topics.length} Parts</span>
         </div>
         ${v.topics.map((t, idx) => `
@@ -469,7 +469,7 @@ function renderVideos(category = 'ALL') {
           </div>
 
           <div class="gemini-video-sub">
-            Chapter ${v.chapterNum}: ${v.chapterTitle} • ${v.source}
+            Ch ${v.chapterNum}: ${v.chapterTitle} · ${v.source}
           </div>
 
           <p class="gemini-video-desc">
@@ -483,11 +483,11 @@ function renderVideos(category = 'ALL') {
               <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
                 <polygon points="5 3 19 12 5 21 5 3"></polygon>
               </svg>
-              ${Array.isArray(v.topics) && v.topics.length > 1 ? `Play Stitched (${v.topics.length} Topics)` : 'Watch Masterclass'}
+              ${Array.isArray(v.topics) && v.topics.length > 1 ? `Play (${v.topics.length} Topics)` : (v.embedId ? 'Watch' : 'Open on Khan')}
             </button>
 
             <a class="btn-gemini-outline" href="${khanLink}" target="_blank" rel="noopener" title="Open Khan Academy Course / Practice">
-              Khan Course ↗
+              Khan Academy ↗
             </a>
           </div>
         </div>
@@ -513,8 +513,13 @@ function openGeminiVideoModal(videoId, topicIdx = 0) {
   const activeTopic = topics ? topics[safeIdx] : null;
   const currentEmbedId = activeTopic ? activeTopic.embedId : video.embedId;
   if (!currentEmbedId) {
+    if (video.khanUnitUrl) {
+      window.open(video.khanUnitUrl, '_blank', 'noopener');
+      showToast('Opening this chapter on Khan Academy');
+      return;
+    }
     window.open(youtubeSearchUrl(`${ACTIVE_CLASS.label} NCERT ${video.subjectName} ${activeTopic ? activeTopic.title : video.title}`), '_blank', 'noopener');
-    showToast('That video is unavailable — opened a YouTube search instead');
+    showToast('Video unavailable — opened a YouTube search instead');
     return;
   }
 
@@ -529,7 +534,7 @@ function openGeminiVideoModal(videoId, topicIdx = 0) {
   if (mount) {
     let embedUrl = `https://www.youtube-nocookie.com/embed/${currentEmbedId}?autoplay=1&rel=0&modestbranding=1`;
     if (topics && topics.length > 1) {
-      const remainingIds = topics.slice(safeIdx + 1).map(t => t.embedId).join(',');
+      const remainingIds = topics.slice(safeIdx + 1).map(t => t.embedId).filter(Boolean).join(',');
       if (remainingIds) embedUrl += `&playlist=${remainingIds}`;
     }
     mount.innerHTML = `<iframe id="theatreVideoFrame" src="${embedUrl}" title="${escapeHtml(video.title || 'Video Masterclass')}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
@@ -828,15 +833,22 @@ function openReader(docUrl, title, badge = 'DOCUMENT', preferSplitOrOpts = false
     }
   }
 
-  // Setup Khan Academy button
+  // Setup Khan Academy button (prefer verified unit URL when matched)
   const khanBtn = document.getElementById('readerKhanBtn');
   if (khanBtn) {
-    const sub = subjectId ? SUBJECTS.find(s => s.id === subjectId) : null;
-    const baseQuery = (sub && chapterNum && sub.chapters[chapterNum - 1])
-      ? `Class 6 NCERT ${sub.name} ${sub.chapters[chapterNum - 1]}`
-      : `Class 6 NCERT ${title}`;
-    const query = encodeURIComponent(baseQuery);
-    khanBtn.onclick = () => window.open(`https://www.khanacademy.org/search?page_search_query=${query}`, '_blank');
+    const matchedForKhan = (typeof CURATED_VIDEOS_DATABASE !== 'undefined' && subjectId && chapterNum)
+      ? CURATED_VIDEOS_DATABASE.find(v => v.subjectId === subjectId && Number(v.chapterNum) === Number(chapterNum))
+      : null;
+    if (matchedForKhan && matchedForKhan.khanUnitUrl) {
+      khanBtn.onclick = () => window.open(matchedForKhan.khanUnitUrl, '_blank', 'noopener');
+    } else {
+      const sub = subjectId ? SUBJECTS.find(s => s.id === subjectId) : null;
+      const baseQuery = (sub && chapterNum && sub.chapters[chapterNum - 1])
+        ? `Class 6 NCERT ${sub.name} ${sub.chapters[chapterNum - 1]}`
+        : `Class 6 NCERT ${title}`;
+      const query = encodeURIComponent(baseQuery);
+      khanBtn.onclick = () => window.open(`https://www.khanacademy.org/search?page_search_query=${query}`, '_blank', 'noopener');
+    }
   }
 
   // Setup Whiteboard Solver button (dynamic across all manifested chapters)
@@ -1474,6 +1486,17 @@ function setChapterTab(tabKey) {
 }
 
 function playChapterHeroVideo() {
+  const cur = appState.currentChapter;
+  const video = cur ? chapterVideo(cur.subjectId, cur.chapterNum) : null;
+  const topics = video && Array.isArray(video.topics) && video.topics.length ? video.topics : null;
+  const primaryEmbedId = video ? ((topics && topics[0] && topics[0].embedId) ? topics[0].embedId : video.embedId) : '';
+  if (video && !primaryEmbedId && video.khanUnitUrl) {
+    window.open(video.khanUnitUrl, '_blank', 'noopener');
+    appState.todayTasks.video = true;
+    saveTodayTasks();
+    showToast('Opening this chapter on Khan Academy');
+    return;
+  }
   appState.chapterVideoPlaying = true;
   appState.todayTasks.video = true;
   saveTodayTasks();
@@ -1536,7 +1559,7 @@ function renderChapterPage() {
     const primaryEmbedId = (topics && topics[0] && topics[0].embedId) ? topics[0].embedId : video.embedId;
     const durLabel = video.duration || '12:00';
     if (appState.chapterVideoPlaying && primaryEmbedId) {
-      const remainingIds = topics && topics.length > 1 ? topics.slice(1).map(t => t.embedId).join(',') : '';
+      const remainingIds = topics && topics.length > 1 ? topics.slice(1).map(t => t.embedId).filter(Boolean).join(',') : '';
       const playlistParam = remainingIds ? `&playlist=${remainingIds}` : '';
       heroStageHtml = `
         <div class="ive-video-stage">
@@ -1664,6 +1687,18 @@ function renderChapterPage() {
             </button>
           `;
         })()}
+        ${(video.khanUnitUrl || video.khanQuery) ? `
+          <a class="ive-hairline-row" style="text-decoration:none;" href="${video.khanUnitUrl || `https://www.khanacademy.org/search?page_search_query=${encodeURIComponent(video.khanQuery)}`}" target="_blank" rel="noopener">
+            <div class="ive-row-left">
+              <span class="ive-row-num">KA</span>
+              <div>
+                <div class="ive-row-title">Open on Khan Academy</div>
+                <div class="ive-row-sub">${escapeHtml(sub.name)} · Chapter ${n} lessons &amp; practice</div>
+              </div>
+            </div>
+            <div class="ive-row-right"><span>↗</span></div>
+          </a>
+        ` : ''}
         <button class="ive-hairline-row" onclick="openReader('${escapeJs(pdf)}', '${escapeJs(readTitle)}', '${sub.code}', { preferSplit: true, subjectId: '${sub.id}', chapterNum: ${n} })">
           <div class="ive-row-left">
             <span class="ive-row-num">📖</span>
@@ -1737,6 +1772,18 @@ function renderChapterPage() {
           <div class="ive-row-right"><span>Open PDF</span><span class="ive-row-chevron">›</span></div>
         </button>
 
+        ${(video.khanUnitUrl || video.khanQuery) ? `
+          <a class="ive-hairline-row" style="text-decoration:none;" href="${video.khanUnitUrl || `https://www.khanacademy.org/search?page_search_query=${encodeURIComponent(video.khanQuery)}`}" target="_blank" rel="noopener">
+            <div class="ive-row-left">
+              <span class="ive-row-num">KA</span>
+              <div>
+                <div class="ive-row-title">Open on Khan Academy</div>
+                <div class="ive-row-sub">${escapeHtml(sub.name)} · Chapter ${n} lessons &amp; practice</div>
+              </div>
+            </div>
+            <div class="ive-row-right"><span>↗</span></div>
+          </a>
+        ` : ''}
         <button class="ive-hairline-row" onclick="openReader('${escapeJs(pdf)}', '${escapeJs(readTitle)}', '${sub.code}', { preferSplit: true, subjectId: '${sub.id}', chapterNum: ${n} })">
           <div class="ive-row-left">
             <span class="ive-row-num">02</span>

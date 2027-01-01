@@ -219,8 +219,8 @@
       </div>
       <div class="section-header" style="border-bottom: none; margin-bottom: 1rem;">
         <div class="section-title-wrap">
-          <h2>Chapter Videos</h2>
-          <p>Distraction-free concept videos across all subjects.</p>
+          <h2>Videos</h2>
+          <p>Khan Academy &amp; curated chapter lessons.</p>
         </div>
         <div class="filter-pills-row" id="videoSubjectPills" role="tablist" aria-label="Filter videos by subject">
           <button class="pill-filter-btn active" onclick="filterVideoCategory('ALL', this)">All</button>
@@ -244,7 +244,6 @@
       <div class="section-header">
         <div class="section-title-wrap">
           <h2>Formulas &amp; Grammar</h2>
-          <p>Core maths formulas, science tables, and language grammar charts across all subjects.</p>
         </div>
         <div class="filter-pills-row" id="formulaSubjectPills" role="tablist" aria-label="Filter formulas by subject">
           <button class="pill-filter-btn active" onclick="filterFormulaCategory('ALL', this)">All</button>
@@ -257,7 +256,7 @@
         </div>
       </div>
 
-      <div style="margin-bottom: 1.5rem; max-width: 400px; position: relative;">
+      <div class="ive-formula-search-wrap">
         <svg style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-tertiary);" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="11" cy="11" r="8"></circle>
           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
@@ -265,9 +264,9 @@
         <input 
           type="text" 
           id="formulaInnerSearch" 
+          class="ive-formula-search-input"
           placeholder="Filter formulas, rules, tables..." 
           oninput="onFormulaSearchInput(this.value)"
-          style="width: 100%; padding: 7px 12px 7px 32px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); background: var(--bg-surface); color: var(--text-primary); font-size: 12px; outline: none;"
         />
       </div>
 
@@ -302,10 +301,9 @@
       </div>
       <div class="section-header">
         <div class="section-title-wrap">
-          <h2>NotebookLM &amp; Study Notes</h2>
-          <p>Grounded AI study prompts, notebook links, and your saved notes.</p>
+          <h2>NotebookLM &amp; Notes</h2>
         </div>
-        <button class="btn-suave" onclick="window.open('https://notebooklm.google.com/', '_blank')">
+        <button class="btn-suave" onclick="launchNotebookLM('', 'Study Notebook')">
           Open NotebookLM ↗
         </button>
       </div>
@@ -332,12 +330,10 @@
         <div style="display: flex; flex-direction: column; gap: 20px;">
           <div class="studio-card">
             <div class="studio-card-header">
-              <h4>Scratchpad Notes</h4>
+              <h4>Scratchpad</h4>
               <div style="display: flex; gap: 6px; flex-wrap: wrap;">
                 <button class="btn-suave" style="font-size: 11px; padding: 4px 9px;" onclick="copyScratchpadNotes()" aria-label="Copy scratchpad notes">Copy</button>
-                <button class="btn-suave" style="font-size: 11px; padding: 4px 9px;" onclick="exportScratchpadTxt()" aria-label="Download scratchpad notes as text file">⬇ .txt</button>
-                <button class="btn-suave" style="font-size: 11px; padding: 4px 9px;" onclick="exportDevamBackupJson()" aria-label="Export full study backup as JSON">⬇ Backup JSON</button>
-                <button class="btn-suave" style="font-size: 11px; padding: 4px 9px;" onclick="triggerDevamBackupRestore()" aria-label="Restore study backup from JSON file">⬆ Restore</button>
+                <button class="btn-suave" style="font-size: 11px; padding: 4px 9px;" onclick="exportScratchpadTxt()" aria-label="Download scratchpad notes as text file">.txt</button>
                 <button class="btn-suave" style="font-size: 11px; padding: 4px 9px;" onclick="clearScratchpadNotes()" aria-label="Clear scratchpad notes">Clear</button>
               </div>
             </div>
@@ -363,7 +359,6 @@
       <div class="section-header">
         <div class="section-title-wrap">
           <h2>Interactive Labs</h2>
-          <p>Hands-on simulations for Data Handling, Numbers, and NCERT practice.</p>
         </div>
       </div>
       <div class="subjects-layout" id="webappsContainer"></div>
@@ -377,7 +372,6 @@
       <div class="section-header">
         <div class="section-title-wrap">
           <h2>Exam Dates</h2>
-          <p>Official school datesheets and assessment portions.</p>
         </div>
       </div>
       <div class="subjects-layout" id="examScheduleContainer"></div>
@@ -663,7 +657,8 @@
   <script src="js/deep-lab.js"></script>
   <script src="js/pronounce.js"></script>
   <script src="js/paper-studio.js"></script>
-  <script src="js/quiz-engine.js"></script>
+  <script src="js/visuals.js"></script>
+<script src="js/quiz-engine.js"></script>
   <script src="js/tools.js"></script>
   <script src="js/views.js"></script>
   <script src="js/modes.js"></script>

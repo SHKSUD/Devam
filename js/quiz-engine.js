@@ -65,6 +65,7 @@ function generateParametricQuestions(subjectId, chapterNum = null) {
         chapter: 'Chapter 1 - Patterns in Mathematics',
         question: `What is the ${n}th square number in the sequence 1, 4, 9, 16, ...?`,
         ...opts,
+        visual: { kind: 'param', type: 'square_grid', params: { n }, reveal: 'question', caption: `${n} × ${n} square pattern` },
         explanation: `The nth square number is n × n. So ${n} × ${n} = ${sq}.`
       });
     }
@@ -77,6 +78,7 @@ function generateParametricQuestions(subjectId, chapterNum = null) {
         chapter: 'Chapter 2 - Lines and Angles',
         question: `An angle measuring ${deg}° is classified as a:`,
         ...opts,
+        visual: { kind: 'param', type: 'angle_arc', params: { deg }, reveal: 'question', caption: `Angle = ${deg}°` },
         explanation: `${deg}° is ${deg < 90 ? 'less than 90° (acute)' : deg === 90 ? 'exactly 90° (right)' : 'between 90° and 180° (obtuse)'}.`
       });
     }
@@ -105,6 +107,7 @@ function generateParametricQuestions(subjectId, chapterNum = null) {
         chapter: 'Chapter 4 - Data Handling',
         question: `Find the average (mean) of the observations: ${nums.join(', ')}.`,
         ...opts,
+        visual: { kind: 'param', type: 'bar_chart', params: { nums }, reveal: 'question', caption: 'Data bars' },
         explanation: `Sum = ${nums.reduce((s, x) => s + x, 0)}. Mean = Sum ÷ 4 = ${mean}.`
       });
     }
@@ -118,6 +121,7 @@ function generateParametricQuestions(subjectId, chapterNum = null) {
         chapter: 'Chapter 6 - Perimeter and Area',
         question: `A rectangular notebook has length ${L} cm and breadth ${B} cm. What is its perimeter?`,
         ...opts,
+        visual: { kind: 'param', type: 'rect_perimeter', params: { L, B }, reveal: 'question', caption: `Rectangle ${L} × ${B} cm` },
         explanation: `Perimeter of a rectangle = 2 × (Length + Breadth) = 2 × (${L} + ${B}) = ${perim} cm.`
       });
     }
@@ -132,6 +136,7 @@ function generateParametricQuestions(subjectId, chapterNum = null) {
         chapter: 'Chapter 7 - Fractions',
         question: `What is the fraction ${num}/${den} expressed as a percentage?`,
         ...opts,
+        visual: { kind: 'param', type: 'fraction_bar', params: { num, den }, reveal: 'question', caption: `Fraction bar (${num}/${den})` },
         explanation: `(${num} ÷ ${den}) × 100 = ${pct}%.`
       });
     }
@@ -145,6 +150,7 @@ function generateParametricQuestions(subjectId, chapterNum = null) {
         chapter: 'Chapter 10 - The Other Side of Zero (Integers)',
         question: `On a number line, if you start at ${start} and move ${move} steps to the right, where do you land?`,
         ...opts,
+        visual: { kind: 'param', type: 'number_line_int', params: { start, move }, reveal: 'question', caption: 'Integer number line' },
         explanation: `Moving right adds to the integer: (${start}) + ${move} = ${res}.`
       });
     }
@@ -162,6 +168,7 @@ function generateParametricQuestions(subjectId, chapterNum = null) {
         chapter: 'Chapter 5 - Measurement of Length and Motion',
         question: `A broken ruler starts at ${startCm} cm. If one end of a pencil is at ${startCm} cm and the other end is at ${endCm} cm, what is the true length of the pencil?`,
         ...opts,
+        visual: { kind: 'param', type: 'broken_ruler', params: { startCm, endCm }, reveal: 'question', caption: 'Broken ruler reading' },
         explanation: `True length = Final reading − Initial reading = ${endCm} − ${startCm} = ${lenCm}.0 cm.`
       });
     }
@@ -174,6 +181,7 @@ function generateParametricQuestions(subjectId, chapterNum = null) {
         chapter: 'Chapter 7 - Temperature and its Measurement',
         question: `Convert ${c} °C into the SI temperature scale (Kelvin, using T(K) = T(°C) + 273.15):`,
         ...opts,
+        visual: { kind: 'param', type: 'thermometer', params: { sub: 'kelvin', c }, reveal: 'question', caption: `Thermometer at ${c} °C` },
         explanation: `T(K) = ${c} + 273.15 = ${k} K.`
       });
 
@@ -186,6 +194,7 @@ function generateParametricQuestions(subjectId, chapterNum = null) {
         chapter: 'Chapter 7 - Temperature and its Measurement',
         question: `In a laboratory thermometer, there are ${divs} equal small divisions between 10 °C and 30 °C. What is its least count?`,
         ...opts2,
+        visual: { kind: 'param', type: 'thermometer', params: { sub: 'least_count', divs }, reveal: 'question', caption: `Scale (${divs} divisions)` },
         explanation: `Least count = (30 − 10) ÷ ${divs} = ${span} ÷ ${divs} = ${lc} °C.`
       });
     }
@@ -207,6 +216,7 @@ function generateParametricQuestions(subjectId, chapterNum = null) {
         chapter: 'Chapter 1 - Locating Places on the Earth',
         question: `If it is 12:00 noon at Greenwich (0° Prime Meridian), what will be the local time at ${deg}°${dir} longitude?`,
         ...opts,
+        visual: { kind: 'param', type: 'longitude_globe', params: { deg, dir }, reveal: 'question', caption: `${deg}°${dir} from Greenwich` },
         explanation: `Every 15° of longitude equals 1 hour. ${deg}° ÷ 15° = ${hrs} hour(s) ${isEast ? 'ahead (East)' : 'behind (West)'} of 12:00 noon, which is ${rightTime}.`
       });
     }
@@ -220,6 +230,7 @@ function generateParametricQuestions(subjectId, chapterNum = null) {
         chapter: 'Chapter 4 - Timeline and Sources of History',
         question: `How many years elapsed between ${bce} BCE and ${ce} CE on the historical timeline (remembering there is no Year Zero)?`,
         ...opts,
+        visual: { kind: 'param', type: 'timeline_bce_ce', params: { bce, ce }, reveal: 'question', caption: 'BCE to CE timeline' },
         explanation: `To find years between a BCE date and a CE date, add them and subtract 1 (since there is no Year 0): ${bce} + ${ce} − 1 = ${diff} years.`
       });
     }
@@ -237,6 +248,9 @@ function buildDynamicQuizPool(subjectId, chapterNum = null) {
     const key = (item.question || '').trim().toLowerCase().slice(0, 90);
     if (!key || seenQ.has(key)) return;
     seenQ.add(key);
+    if (!item.visual && typeof window.DevamVisuals !== 'undefined') {
+      item.visual = window.DevamVisuals.resolveConceptVisual(subjectId, item.chapterNum, `${item.question || ''} ${item.explanation || ''}`);
+    }
     pool.push(item);
   };
 
@@ -602,6 +616,13 @@ function renderQuizCard() {
 
   const sel = activeQuiz.selectedIdx;
   const checked = activeQuiz.checked;
+  const hasVis = Boolean(q.visual && typeof window.DevamVisuals !== 'undefined');
+  const qVisualHtml = (hasVis && q.visual.reveal === 'question')
+    ? window.DevamVisuals.renderQuizVisual(q.visual, checked ? 'answer' : 'prompt')
+    : '';
+  const hintVisualHtml = (hasVis && q.visual.reveal === 'hint')
+    ? window.DevamVisuals.renderQuizVisual(q.visual, checked ? 'answer' : 'prompt')
+    : '';
 
   container.innerHTML = `
     ${topbarHtml}
@@ -610,6 +631,8 @@ function renderQuizCard() {
       <h1 class="ive-quiz-question-title" style="margin-bottom:14px;">${escapeHtml(q.question)}</h1>
       <button class="btn-card" style="flex-shrink:0;padding:6px 12px;font-size:12px;" data-idle-label="🔊 Read" onclick="speakStudyText('${escapeJs(q.question)}', '${escapeJs(activeQuiz.subjectId)}', this)" title="Listen offline (supports English, Hindi & Sanskrit)">🔊 Read</button>
     </div>
+
+    ${qVisualHtml}
 
     <div class="ive-quiz-options-list" id="quizOptionList" role="radiogroup" aria-label="Answer choices">
       ${q.options.map((opt, i) => {
@@ -646,12 +669,14 @@ function renderQuizCard() {
     ${activeQuiz.hintOpen && !checked ? `
       <div class="ive-quiz-inline-note">
         <strong>Hint:</strong> ${escapeHtml(synthesizeQuizHint(q))}
+        ${hintVisualHtml}
       </div>
     ` : ''}
 
     ${checked ? `
       <div class="ive-quiz-inline-note">
         <strong>${sel === q.correct ? 'Correct.' : 'Not quite.'}</strong> ${escapeHtml(q.explanation || '')}
+        ${hintVisualHtml}
       </div>
     ` : ''}
 

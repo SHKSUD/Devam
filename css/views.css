@@ -3483,3 +3483,186 @@
   color: var(--text-secondary);
 }
 
+/* Visual-Centric Quiz Inline SVG Cards & Zoom Modal */
+.ive-quiz-visual-card {
+  margin: 0 0 18px;
+  padding: 12px 14px 8px;
+  border-radius: 16px;
+  background: var(--bg-surface-2, rgba(255, 255, 255, 0.035));
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.1));
+  color: var(--text-primary);
+  transition: border-color 180ms ease, background 180ms ease;
+}
+.ive-quiz-visual-card.is-answer {
+  border-color: rgba(52, 211, 153, 0.38);
+}
+.ive-quiz-inline-note .ive-quiz-visual-card {
+  margin: 12px 0 4px;
+}
+.ive-visual-svg-wrap {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+.ive-visual-svg {
+  width: 100%;
+  max-width: 440px;
+  height: auto;
+  display: block;
+}
+.ive-visual-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+}
+.ive-visual-caption {
+  font-size: 11.5px;
+  color: var(--text-tertiary, var(--text-secondary));
+  letter-spacing: 0.01em;
+}
+.ive-visual-zoom-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.12));
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 150ms ease, border-color 150ms ease;
+}
+.ive-visual-zoom-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--accent-primary);
+}
+.ive-visual-zoom-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(5, 8, 20, 0.82);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.ive-visual-zoom-modal.open {
+  display: flex;
+}
+.ive-visual-zoom-sheet {
+  position: relative;
+  width: min(760px, 96vw);
+  background: var(--bg-surface, #0f1424);
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.14));
+  border-radius: 20px;
+  padding: 28px 24px 20px;
+  color: var(--text-primary);
+}
+.ive-visual-zoom-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.16));
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+  font-size: 15px;
+}
+.ive-visual-zoom-body svg {
+  width: 100%;
+  max-height: 68vh;
+  height: auto;
+  display: block;
+}
+.ive-visual-zoom-cap {
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 10px;
+}
+
+/* iPad Touch Subject Avatar Swipe Switcher on Learn Hero */
+.learn-hero-left-with-avatar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.subject-swipe-wrap {
+  flex-shrink: 0;
+}
+.subject-swipe-avatar {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  padding: 0;
+  overflow: hidden;
+  cursor: grab;
+  background: transparent;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  display: block;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+}
+.subject-swipe-avatar:active {
+  cursor: grabbing;
+}
+.sub-avatar-layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #ffffff;
+  will-change: transform;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.sub-avatar-layer.incoming {
+  opacity: 0;
+  transform: translateY(-100%);
+}
+.ive-formula-search-wrap {
+  margin-bottom: 1.25rem;
+  max-width: 380px;
+  position: relative;
+}
+.ive-formula-search-input {
+  width: 100%;
+  padding: 8px 12px 8px 32px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 13px;
+  outline: none;
+}
+.ive-formula-search-input:focus {
+  border-color: var(--accent-primary);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+

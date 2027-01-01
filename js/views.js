@@ -645,16 +645,25 @@ function renderIveLearn() {
         </span>
       </div>
 
-      <!-- Compact Subject Hero Summary -->
-      <div class="learn-hero-card" style="--sub-col:${col};">
-        <div class="learn-hero-left">
-          <div class="learn-hero-kicker">${escapeHtml(sub.book)} · ${sub.count} Chapters</div>
-          <div class="learn-hero-title">${escapeHtml(sub.name)}</div>
-          <div class="learn-hero-progress">
-            <div class="learn-progress-track">
-              <div class="learn-progress-fill" style="width:${subPct}%;background:${col};"></div>
+      <!-- Compact Subject Hero Summary (with iPad Touch Subject Avatar Swipe Switcher) -->
+      <div class="learn-hero-card" id="learnHeroSwipeCard" style="--sub-col:${col};">
+        <div class="learn-hero-left learn-hero-left-with-avatar">
+          <div class="subject-swipe-wrap">
+            <button type="button" class="subject-swipe-avatar" id="subjectSwipeAvatar" aria-label="Subject switcher: ${escapeHtml(sub.name)}. Swipe up or down, press ArrowUp or ArrowDown, or tap to switch subject." title="${escapeHtml(sub.name)} · Swipe up/down or tap to switch">
+              <span class="sub-avatar-layer current" id="subAvatarCur" style="background:${col};">${escapeHtml((SUBJECT_SHORT_NAMES[sub.id] || sub.name).slice(0, 2))}</span>
+              <span class="sub-avatar-layer incoming" id="subAvatarInc" aria-hidden="true"></span>
+            </button>
+            <span class="sr-only" id="subSwipeLive" aria-live="polite"></span>
+          </div>
+          <div style="min-width:0;flex:1;">
+            <div class="learn-hero-kicker">${escapeHtml(sub.book)} · ${sub.count} Chapters</div>
+            <div class="learn-hero-title">${escapeHtml(sub.name)}</div>
+            <div class="learn-hero-progress">
+              <div class="learn-progress-track">
+                <div class="learn-progress-fill" style="width:${subPct}%;background:${col};"></div>
+              </div>
+              <span class="learn-progress-label">${doneCount}/${sub.count} done (${subPct}%)</span>
             </div>
-            <span class="learn-progress-label">${doneCount}/${sub.count} done (${subPct}%)</span>
           </div>
         </div>
         <div class="learn-hero-actions">
@@ -745,6 +754,159 @@ function renderIveLearn() {
       `}
     </div>
   `;
+
+  if (typeof initSubjectSwipeSwitcher === 'function') {
+    initSubjectSwipeSwitcher(learnSubjects, sub.id);
+  }
+}
+
+function initSubjectSwipeSwitcher(subjectsList, activeSubId) {
+  if (!Array.isArray(subjectsList) || subjectsList.length < 2) return;
+  const curIdx = Math.max(0, subjectsList.findIndex(s => s.id === activeSubId));
+  const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const badge = document.getElementById('subjectSwipeAvatar');
+  const curEl = document.getElementById('subAvatarCur');
+  const incEl = document.getElementById('subAvatarInc');
+  const liveEl = document.getElementById('subSwipeLive');
+  const hero = document.getElementById('learnHeroSwipeCard');
+
+  const getByDir = (dir) => {
+    const n = subjectsList.length;
+    return subjectsList[(curIdx + dir + n) % n];
+  };
+
+  const switchTo = (targetSub) => {
+    if (!targetSub) return;
+    if (liveEl) liveEl.textContent = `Switched to ${targetSub.name}`;
+    appState.learnFilter = 'ALL';
+    openSubjectInLearn(targetSub.id);
+  };
+
+  if (badge && curEl && incEl && badge.dataset.swipeReady !== '1') {
+    badge.dataset.swipeReady = '1';
+    let dragging = false;
+    let pointerId = null;
+    let startY = 0;
+    let lastY = 0;
+    let lastT = 0;
+    let dy = 0;
+    let vel = 0;
+    let previewDir = 0;
+
+    const paintIncoming = (dir) => {
+      const nextSub = getByDir(dir);
+      const nextCol = SUBJECT_ACCENT_COLORS[nextSub.id] || '#4F46E5';
+      incEl.textContent = (SUBJECT_SHORT_NAMES[nextSub.id] || nextSub.name).slice(0, 2);
+      incEl.style.background = nextCol;
+      incEl.style.opacity = '1';
+    };
+
+    badge.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      dragging = true;
+      pointerId = e.pointerId;
+      startY = lastY = e.clientY;
+      lastT = performance.now();
+      dy = 0;
+      vel = 0;
+      previewDir = 0;
+      try { badge.setPointerCapture(pointerId); } catch (_) {}
+      curEl.style.transition = 'none';
+      incEl.style.transition = 'none';
+    });
+
+    badge.addEventListener('pointermove', (e) => {
+      if (!dragging || e.pointerId !== pointerId) return;
+      const h = badge.clientHeight || 46;
+      dy = Math.max(-h, Math.min(h, e.clientY - startY));
+      const now = performance.now();
+      vel = (e.clientY - lastY) / Math.max(1, now - lastT);
+      lastY = e.clientY;
+      lastT = now;
+      if (Math.abs(dy) < 2) return;
+      const dir = dy > 0 ? 1 : -1;
+      if (dir !== previewDir) {
+        previewDir = dir;
+        paintIncoming(dir);
+      }
+      curEl.style.transform = `translateY(${dy}px)`;
+      incEl.style.transform = `translateY(calc(${-dir * 100}% + ${dy}px))`;
+    });
+
+    const endDrag = (e, cancelled) => {
+      if (!dragging || (pointerId !== null && e.pointerId !== pointerId)) return;
+      dragging = false;
+      try { badge.releasePointerCapture(pointerId); } catch (_) {}
+      pointerId = null;
+      const h = badge.clientHeight || 46;
+      if (cancelled) {
+        curEl.style.transform = 'translateY(0)';
+        incEl.style.opacity = '0';
+        return;
+      }
+      if (Math.abs(dy) <= 6 && Math.abs(vel) <= 0.45) {
+        // Quick tap cycles to next subject
+        switchTo(getByDir(1));
+        return;
+      }
+      if (Math.abs(dy) > h * 0.32 || (Math.abs(vel) > 0.45 && Math.abs(dy) > 6)) {
+        const dir = dy > 0 ? 1 : -1;
+        const target = getByDir(dir);
+        if (reducedMotion()) {
+          switchTo(target);
+          return;
+        }
+        curEl.style.transition = 'transform 160ms ease-in';
+        incEl.style.transition = 'transform 240ms cubic-bezier(0.22, 1, 0.36, 1)';
+        curEl.style.transform = `translateY(${dir * 100}%)`;
+        incEl.style.transform = 'translateY(0)';
+        setTimeout(() => switchTo(target), 190);
+      } else {
+        curEl.style.transition = 'transform 180ms ease-out';
+        incEl.style.transition = 'transform 180ms ease-out';
+        curEl.style.transform = 'translateY(0)';
+        incEl.style.transform = `translateY(${-Math.sign(previewDir || 1) * 100}%)`;
+        setTimeout(() => { incEl.style.opacity = '0'; }, 180);
+      }
+    };
+
+    badge.addEventListener('pointerup', (e) => endDrag(e, false));
+    badge.addEventListener('pointercancel', (e) => endDrag(e, true));
+    badge.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        switchTo(getByDir(1));
+      } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        switchTo(getByDir(-1));
+      }
+    });
+  }
+
+  // Horizontal touch swipe across the Learn hero card (ignores interactive buttons/links)
+  if (hero && hero.dataset.hSwipeReady !== '1') {
+    hero.dataset.hSwipeReady = '1';
+    let sx = 0;
+    let sy = 0;
+    let active = false;
+    hero.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) return;
+      if (e.target.closest('button, a, input, select')) return;
+      sx = e.touches[0].clientX;
+      sy = e.touches[0].clientY;
+      active = true;
+    }, { passive: true });
+    hero.addEventListener('touchend', (e) => {
+      if (!active || !e.changedTouches.length) return;
+      active = false;
+      const dx = e.changedTouches[0].clientX - sx;
+      const dy = e.changedTouches[0].clientY - sy;
+      if (Math.abs(dx) >= 54 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        switchTo(getByDir(dx < 0 ? 1 : -1));
+      }
+    }, { passive: true });
+  }
 }
 
 function renderIvePractice() {

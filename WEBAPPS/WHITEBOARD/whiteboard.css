@@ -167,22 +167,22 @@ body.focus-mode .steps-list {
 body.focus-mode .actions { margin-top: 10px; justify-content: center; }
 body.focus-mode .actions .btn { padding: 9px 18px; min-height: 44px; font-size: 0.9rem; }
 
-.wrap { max-width: 1120px; margin: 0 auto; padding: 14px 16px 36px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 10px 16px 28px; }
 
 /* Controls Row */
 .controls-row {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-  gap: 10px; margin-bottom: 12px;
+  gap: 8px; margin-bottom: 8px;
 }
 .tier-seg {
-  display: inline-flex; gap: 4px;
-  background: var(--surface); padding: 4px; border-radius: 12px;
+  display: inline-flex; gap: 2px;
+  background: var(--surface); padding: 3px; border-radius: 10px;
   border: 1px solid var(--border);
 }
 .tier-btn {
   border: none; background: transparent; color: var(--muted);
-  padding: 8px 14px; min-height: 38px; border-radius: 9px;
-  font-size: 0.83rem; font-weight: 600; cursor: pointer;
+  padding: 6px 13px; min-height: 36px; border-radius: 8px;
+  font-size: 0.82rem; font-weight: 600; cursor: pointer;
   transition: background 160ms ease, color 160ms ease, box-shadow 160ms ease;
 }
 .tier-btn:hover { color: var(--text); }
@@ -192,9 +192,9 @@ body.focus-mode .actions .btn { padding: 9px 18px; min-height: 44px; font-size: 
 }
 .mode-wrap { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .ch-progress-pill {
-  font-size: 0.76rem; font-weight: 700; color: var(--green);
-  background: rgba(52, 211, 153, 0.12);
-  border: 1px solid rgba(52, 211, 153, 0.35);
+  font-size: 0.74rem; font-weight: 600; color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--border);
   border-radius: 999px; padding: 4px 10px;
 }
 .mode-hint { font-size: 0.76rem; color: var(--muted); }

@@ -767,10 +767,9 @@ function renderDeepLearningLab() {
         </div>
       </div>
 
-      <div class="ive-page-header deep-hero-header" style="margin-bottom:14px;">
+      <div class="ive-page-header deep-hero-header" style="margin-bottom:12px;">
         <div>
-          <h1 class="ive-page-title">Frontier Deep Learning Lab</h1>
-          <p class="ive-page-sub">First-principles derivations &amp; live simulators bridging Class VI NCERT to SpaceX, YC startups, biomimicry &amp; ancient planetary math.</p>
+          <h1 class="ive-page-title">Deep Learning</h1>
         </div>
       </div>
 
