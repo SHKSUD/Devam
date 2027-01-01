@@ -972,43 +972,40 @@ function renderIveMore() {
 
   el.innerHTML = `
     <div class="ive-page-wrap">
-      <div class="ive-page-header">
-        <div>
-          <h1 class="ive-page-title">More</h1>
-          <p class="ive-page-sub">Search, study tools, and settings.</p>
-        </div>
+      <div class="ive-page-header" style="margin-bottom:18px;">
+        <h1 class="ive-page-title">More</h1>
       </div>
 
-      <div style="margin-bottom:28px;">
+      <div style="margin-bottom:24px;">
         <input
           type="text"
           id="moreQuickSearchInput"
-          placeholder="Search any chapter, formula, or sample paper..."
+          placeholder="Search chapters, formulas, or papers..."
           value="${escapeHtml(appState.searchQuery || '')}"
           oninput="onMoreQuickSearch(this.value)"
-          style="width:100%;max-width:460px;height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--border-subtle);background:var(--bg-surface);color:var(--text-primary);font-size:14px;outline:none;"
+          style="width:100%;max-width:440px;height:42px;padding:0 16px;border-radius:12px;border:1px solid var(--border-subtle);background:var(--bg-surface);color:var(--text-primary);font-size:14px;outline:none;"
         />
         <div id="moreQuickSearchResults"></div>
       </div>
 
-      <div class="ive-today-label">STUDY MODES</div>
-      <div class="ive-hairline-table" style="margin-bottom:36px;">
+      <div class="ive-today-label">TOOLS</div>
+      <div class="ive-hairline-table" style="margin-bottom:28px;">
         <a class="ive-hairline-row" style="text-decoration:none;color:inherit;" href="WEBAPPS/MINDMAP/mindmap.html?subject=MATH&ch=6">
           <div class="ive-row-left">
-            <span class="ive-row-num">🧠</span>
+            <span class="ive-row-num">01</span>
             <div>
-              <div class="ive-row-title">Mind Maps · 76 Chapters</div>
-              <div class="ive-row-sub">Radial · Tree · Recall</div>
+              <div class="ive-row-title">Mind Maps</div>
+              <div class="ive-row-sub">76 chapters · Radial, Tree &amp; Hanger</div>
             </div>
           </div>
           <div class="ive-row-right"><span>Open</span><span class="ive-row-chevron">›</span></div>
         </a>
         <button class="ive-hairline-row" onclick="switchTab('deep')">
           <div class="ive-row-left">
-            <span class="ive-row-num">🚀</span>
+            <span class="ive-row-num">02</span>
             <div>
-              <div class="ive-row-title">Deep Learning Lab (${(DEEP_LEARNING_DATA.missions || []).length})</div>
-              <div class="ive-row-sub">First-principles STEM sims</div>
+              <div class="ive-row-title">Deep Learning</div>
+              <div class="ive-row-sub">${(DEEP_LEARNING_DATA.missions || []).length} interactive STEM simulations</div>
             </div>
           </div>
           <div class="ive-row-right"><span>Open</span><span class="ive-row-chevron">›</span></div>
@@ -1016,7 +1013,7 @@ function renderIveMore() {
         ${typeof getWhiteboardSubjectRowsHtml === 'function' ? getWhiteboardSubjectRowsHtml(true) : ''}
         <button class="ive-hairline-row" onclick="switchTab('focus')">
           <div class="ive-row-left">
-            <span class="ive-row-num">⏱</span>
+            <span class="ive-row-num">03</span>
             <div>
               <div class="ive-row-title">Focus Mode</div>
               <div class="ive-row-sub">Timer &amp; split PDF</div>
@@ -1027,24 +1024,24 @@ function renderIveMore() {
 
         <button class="ive-hairline-row" onclick="toggleParentMode(true)">
           <div class="ive-row-left">
-            <span class="ive-row-num">🛡</span>
+            <span class="ive-row-num">04</span>
             <div>
-              <div class="ive-row-title">Parent Command Center</div>
-              <div class="ive-row-sub">Readiness diagnostics, weak chapter alerts &amp; 1-click paper print</div>
+              <div class="ive-row-title">Parent View</div>
+              <div class="ive-row-sub">Readiness alerts &amp; print papers</div>
             </div>
           </div>
           <div class="ive-row-right"><span>${appState.parentMode ? 'Active' : 'Open'}</span><span class="ive-row-chevron">›</span></div>
         </button>
       </div>
 
-      <div class="ive-today-label">REFERENCE &amp; ARCHIVES</div>
-      <div class="ive-hairline-table" style="margin-bottom:36px;">
+      <div class="ive-today-label">LIBRARY</div>
+      <div class="ive-hairline-table" style="margin-bottom:28px;">
         <button class="ive-hairline-row" onclick="switchTab('formulas')">
           <div class="ive-row-left">
             <span class="ive-row-num">01</span>
             <div>
-              <div class="ive-row-title">Formulas &amp; Grammar Library</div>
-              <div class="ive-row-sub">Maths formulas, science tables, and Hindi/Sanskrit grammar</div>
+              <div class="ive-row-title">Formulas &amp; Grammar</div>
+              <div class="ive-row-sub">Maths, Science &amp; language sheets</div>
             </div>
           </div>
           <div class="ive-row-right"><span>${FORMULA_DATABASE.length} sheets</span><span class="ive-row-chevron">›</span></div>
@@ -1054,8 +1051,8 @@ function renderIveMore() {
           <div class="ive-row-left">
             <span class="ive-row-num">02</span>
             <div>
-              <div class="ive-row-title">School Sample Paper PDFs</div>
-              <div class="ive-row-sub">Official Bloom Public School Mid-Term PDF papers across all 6 subjects</div>
+              <div class="ive-row-title">Sample Paper PDFs</div>
+              <div class="ive-row-sub">Bloom Public School · 6 subjects</div>
             </div>
           </div>
           <div class="ive-row-right"><span>${SAMPLE_PAPERS_DATA.length} PDFs</span><span class="ive-row-chevron">›</span></div>
@@ -1065,8 +1062,8 @@ function renderIveMore() {
           <div class="ive-row-left">
             <span class="ive-row-num">03</span>
             <div>
-              <div class="ive-row-title">Exam Dates &amp; Timetable</div>
-              <div class="ive-row-sub">Periodic Assessment II and Annual Final Examination schedule</div>
+              <div class="ive-row-title">Datesheets</div>
+              <div class="ive-row-sub">PA-II &amp; Annual schedule</div>
             </div>
           </div>
           <div class="ive-row-right"><span class="ive-row-chevron">›</span></div>
@@ -1076,8 +1073,8 @@ function renderIveMore() {
           <div class="ive-row-left">
             <span class="ive-row-num">04</span>
             <div>
-              <div class="ive-row-title">NotebookLM &amp; Study Scratchpad</div>
-              <div class="ive-row-sub">AI study prompts, subject notebook links, and your saved notes</div>
+              <div class="ive-row-title">NotebookLM &amp; Notes</div>
+              <div class="ive-row-sub">AI prompts &amp; saved notes</div>
             </div>
           </div>
           <div class="ive-row-right"><span class="ive-row-chevron">›</span></div>
@@ -1087,8 +1084,8 @@ function renderIveMore() {
           <div class="ive-row-left">
             <span class="ive-row-num">05</span>
             <div>
-              <div class="ive-row-title">All Chapter Videos</div>
-              <div class="ive-row-sub">Browse all ${CURATED_VIDEOS_DATABASE.length} curated ad-free chapter videos</div>
+              <div class="ive-row-title">Chapter Videos</div>
+              <div class="ive-row-sub">${CURATED_VIDEOS_DATABASE.length} curated videos</div>
             </div>
           </div>
           <div class="ive-row-right"><span class="ive-row-chevron">›</span></div>
@@ -1098,46 +1095,46 @@ function renderIveMore() {
           <div class="ive-row-left">
             <span class="ive-row-num">06</span>
             <div>
-              <div class="ive-row-title">Content Schema &amp; Coverage Audit</div>
-              <div class="ive-row-sub">76 chapters audited · 100% NCERT PDFs verified · module gap report</div>
+              <div class="ive-row-title">Coverage Audit</div>
+              <div class="ive-row-sub">76 chapters · 100% PDFs verified</div>
             </div>
           </div>
-          <div class="ive-row-right"><span>Audit</span><span class="ive-row-chevron">›</span></div>
+          <div class="ive-row-right"><span>View</span><span class="ive-row-chevron">›</span></div>
         </button>
       </div>
 
-      <div class="ive-today-label">AMBIENT FOCUS SOUND &amp; APPEARANCE</div>
+      <div class="ive-today-label">PREFERENCES</div>
       <div class="ive-hairline-table">
         <div class="ive-hairline-row" style="cursor:default;">
           <div class="ive-row-left">
-            <span class="ive-row-num">💾</span>
+            <span class="ive-row-num">01</span>
             <div>
-              <div class="ive-row-title">Study Notes &amp; Mastery Backup</div>
-              <div class="ive-row-sub">Export Scratchpad notes &amp; Revise mastery so clearing browser cache never loses progress</div>
+              <div class="ive-row-title">Backup &amp; Restore</div>
+              <div class="ive-row-sub">Export or restore notes and progress</div>
             </div>
           </div>
           <div class="ive-row-right" style="gap:8px;flex-wrap:wrap;">
-            <button class="btn-suave primary" onclick="exportDevamBackupJson()" aria-label="Export full study backup as JSON" style="min-height:36px;">⬇ Export JSON</button>
-            <button class="btn-suave" onclick="exportScratchpadTxt()" aria-label="Download scratchpad notes as text file" style="min-height:36px;">⬇ Notes .txt</button>
-            <button class="btn-suave" onclick="triggerDevamBackupRestore()" aria-label="Restore backup from JSON file" style="min-height:36px;">⬆ Restore Backup</button>
+            <button class="btn-suave primary" onclick="exportDevamBackupJson()" aria-label="Export full study backup as JSON" style="min-height:34px;">Export JSON</button>
+            <button class="btn-suave" onclick="exportScratchpadTxt()" aria-label="Download scratchpad notes as text file" style="min-height:34px;">Notes .txt</button>
+            <button class="btn-suave" onclick="triggerDevamBackupRestore()" aria-label="Restore backup from JSON file" style="min-height:34px;">Restore</button>
           </div>
         </div>
 
         <div class="ive-hairline-row" style="cursor:default;">
           <div class="ive-row-left">
-            <span class="ive-row-num">♪</span>
+            <span class="ive-row-num">02</span>
             <div>
-              <div class="ive-row-title">Focus Sound (${playing ? 'Playing' : 'Paused'})</div>
-              <div class="ive-row-sub">Gentle background audio while reading or solving</div>
+              <div class="ive-row-title">Focus Sound</div>
+              <div class="ive-row-sub">${playing ? 'Playing' : 'Paused'}</div>
             </div>
           </div>
           <div class="ive-row-right" style="gap:8px;flex-wrap:wrap;">
             ${['lofi', 'rain', 'focus', 'classical'].map(ch => `
-              <button class="btn-suave ${activeChannel === ch ? 'primary' : ''}" onclick="selectMusicChannel('${ch}', this); renderIveMore();" style="min-height:36px;">
+              <button class="btn-suave ${activeChannel === ch ? 'primary' : ''}" onclick="selectMusicChannel('${ch}', this); renderIveMore();" style="min-height:34px;">
                 ${ch === 'lofi' ? 'Lo-Fi' : ch.charAt(0).toUpperCase() + ch.slice(1)}
               </button>
             `).join('')}
-            <button class="btn-suave ${playing ? 'primary' : ''}" onclick="toggleMusicPlayback(); renderIveMore();" style="min-height:36px;">
+            <button class="btn-suave ${playing ? 'primary' : ''}" onclick="toggleMusicPlayback(); renderIveMore();" style="min-height:34px;">
               ${playing ? 'Pause' : 'Play'}
             </button>
           </div>
@@ -1145,10 +1142,10 @@ function renderIveMore() {
 
         <div class="ive-hairline-row" style="cursor:default;">
           <div class="ive-row-left">
-            <span class="ive-row-num">◐</span>
+            <span class="ive-row-num">03</span>
             <div>
-              <div class="ive-row-title">Student Neon Skins &amp; Appearance</div>
-              <div class="ive-row-sub">Active: ${escapeHtml((STUDENT_SKINS.find(s => s.id === (appState.skin || 'cyber')) || STUDENT_SKINS[0]).fullName)}</div>
+              <div class="ive-row-title">Appearance</div>
+              <div class="ive-row-sub">${escapeHtml((STUDENT_SKINS.find(s => s.id === (appState.skin || 'cyber')) || STUDENT_SKINS[0]).fullName)}</div>
             </div>
           </div>
           <div class="ive-row-right ive-more-skins-grid">
@@ -1163,14 +1160,14 @@ function renderIveMore() {
 
         <button class="ive-hairline-row" onclick="triggerPWAInstall()">
           <div class="ive-row-left">
-            <span class="ive-row-num">↓</span>
+            <span class="ive-row-num">04</span>
             <div>
-              <div class="ive-row-title">Install App &amp; Offline Access</div>
-              <div class="ive-row-sub">${navigator.onLine ? 'Online · Core quiz &amp; study data cached for offline use' : 'Offline mode active · Cached chapters &amp; quizzes ready'}</div>
+              <div class="ive-row-title">Install &amp; Offline</div>
+              <div class="ive-row-sub">${navigator.onLine ? 'Online · Cached for offline use' : 'Offline · Ready'}</div>
             </div>
           </div>
           <div class="ive-row-right">
-            <span>${deferredPWAInstallPrompt ? 'Install App' : 'How to Install'}</span>
+            <span>${deferredPWAInstallPrompt ? 'Install' : 'Guide'}</span>
             <span class="ive-row-chevron">›</span>
           </div>
         </button>

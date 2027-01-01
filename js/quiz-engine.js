@@ -954,17 +954,17 @@ function renderConceptHub(category = 'ALL') {
 
   const summary = document.getElementById('reviseSummary');
   if (summary) {
-    summary.textContent = `${dueNowCount + missedQuizList.length} due today · ${masteredCount} of ${filtered.length} concepts mastered · ${streakVal}-day streak${attemptsCount ? ` · ${attemptsCount} quiz rounds logged` : ''}`;
+    summary.textContent = `${dueNowCount + missedQuizList.length} due · ${masteredCount}/${filtered.length} mastered · ${streakVal}d streak`;
   }
 
   // Missed Quiz Questions Queue (Collapsible so Revise cards stay uncluttered)
   const missedQueueOpen = Boolean(appState.missedQueueOpen);
   const missedQueueHtml = missedQuizList.length > 0 ? `
-    <div style="grid-column: 1/-1; margin-bottom: 16px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:12px;background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.25);">
-        <span style="font-size:12.5px;font-weight:700;color:var(--accent-primary);">🎯 ${missedQuizList.length} Missed Quiz ${missedQuizList.length === 1 ? 'Question' : 'Questions'} Due</span>
-        <button class="btn-suave" style="font-size:11.5px;padding:4px 10px;" onclick="appState.missedQueueOpen = !appState.missedQueueOpen; renderConceptHub('${category}');">
-          ${missedQueueOpen ? 'Hide ▴' : 'Review Now ▾'}
+    <div style="grid-column: 1/-1; margin-bottom: 14px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:12px;background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.22);">
+        <span style="font-size:13px;font-weight:600;color:var(--accent-primary);">${missedQuizList.length} missed quiz ${missedQuizList.length === 1 ? 'item' : 'items'} due</span>
+        <button class="btn-suave" style="font-size:12px;padding:4px 10px;" onclick="appState.missedQueueOpen = !appState.missedQueueOpen; renderConceptHub('${category}');">
+          ${missedQueueOpen ? 'Hide' : 'Review ›'}
         </button>
       </div>
       ${missedQueueOpen ? `
@@ -1050,7 +1050,7 @@ function renderConceptHub(category = 'ALL') {
               <h3 class="swipe-subject-title">${escapeHtml(item.title)}</h3>
             </div>
             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-              <button class="btn-suave" style="font-size:11px;padding:3px 9px;" data-idle-label="🔊 Listen" onclick="speakStudyText('${escapeJs(`${item.title}. ${item.idea}. ${item.explain}`)}', '${item.subjectId}', this)" title="Offline Read-Aloud">🔊 Listen</button>
+              <button class="btn-suave" style="font-size:11.5px;padding:3px 9px;" data-idle-label="Listen" onclick="speakStudyText('${escapeJs(`${item.title}. ${item.idea}. ${item.explain}`)}', '${item.subjectId}', this)" title="Offline Read-Aloud">Listen</button>
               <span class="swipe-counter-pill">${idx + 1} / ${filtered.length}</span>
               <span class="concept-status-pill ${mastered ? 'done' : 'pending'}">
                 ${escapeHtml(schedBadge)}
@@ -1069,16 +1069,16 @@ function renderConceptHub(category = 'ALL') {
 
           <div class="swipe-card-actions" style="margin-top: 14px;">
             <button class="btn-card highlight" onclick="openChapter('${item.subjectId}', ${item.chapterNum}, '${item.id}')">
-              Open Ch ${item.chapterNum} →
+              Open Ch ${item.chapterNum} ›
             </button>
             ${matchedSandbox ? `
               <button class="btn-card gemini-highlight" onclick="openReader('${escapeJs(matchedSandbox.path)}', '${escapeJs(matchedSandbox.title)}', 'INTERACTIVE', { subjectId: '${item.subjectId}', chapterNum: ${item.chapterNum} })">
-                🧪 Sandbox ›
+                Sandbox ›
               </button>
             ` : ''}
             ${matchedVideo ? `
               <button class="btn-card" onclick="openGeminiVideoModal('${matchedVideo.id}', 0)">
-                ▶ Watch
+                Watch
               </button>
             ` : ''}
           </div>
@@ -1114,10 +1114,10 @@ function renderConceptHub(category = 'ALL') {
 
         <div class="concept-hub-footer">
           <div class="concept-resource-tags">
-            <span class="res-tag">${(item.check || []).length} Check Qs</span>
-            ${hasSandbox ? '<span class="res-tag gemini">🧪 Sandbox</span>' : ''}
+            <span class="res-tag">${(item.check || []).length} Qs</span>
+            ${hasSandbox ? '<span class="res-tag gemini">Sandbox</span>' : ''}
           </div>
-          <span class="concept-open-arrow">${mastered ? 'Review' : 'Study'} →</span>
+          <span class="concept-open-arrow">${mastered ? 'Review' : 'Study'} ›</span>
         </div>
       </div>
     `;

@@ -410,13 +410,9 @@
             <button class="ive-text-tab" onclick="filterConceptCategory('ENGLISH', this)">English</button>
             <button class="ive-text-tab" onclick="filterConceptCategory('SANSKRIT', this)">Sanskrit</button>
           </div>
-          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-            <div class="mode-seg-pill" id="conceptViewModeToggle" role="group" aria-label="Revise layout">
-              <button class="mode-seg-btn active" id="conceptModeSwipeBtn" onclick="setConceptViewMode('swipe')">Cards</button>
-              <button class="mode-seg-btn" id="conceptModeGridBtn" onclick="setConceptViewMode('grid')">List</button>
-            </div>
-            <button class="btn-suave" style="font-size:11.5px;padding:5px 10px;" onclick="exportDevamBackupJson()" title="Download backup of Revise mastery and notes" aria-label="Backup Revise mastery and notes">⬇ Backup</button>
-            <button class="btn-suave" style="font-size:11.5px;padding:5px 10px;" onclick="triggerDevamBackupRestore()" title="Restore Revise mastery and notes from JSON backup" aria-label="Restore Revise mastery and notes">⬆ Restore</button>
+          <div class="mode-seg-pill" id="conceptViewModeToggle" role="group" aria-label="Revise layout">
+            <button class="mode-seg-btn active" id="conceptModeSwipeBtn" onclick="setConceptViewMode('swipe')">Cards</button>
+            <button class="mode-seg-btn" id="conceptModeGridBtn" onclick="setConceptViewMode('grid')">List</button>
           </div>
         </div>
       </div>
