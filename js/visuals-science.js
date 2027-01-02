@@ -66,8 +66,15 @@
         <text x="296" y="75" text-anchor="middle" fill="currentColor" opacity="0.7" font-size="8.5">Heat specialists</text>
       </svg>`
     },
+    's2-herbs-shrubs': {
+      caption: 'Herbs, Shrubs & Trees',
+      img: 'assets/quiz-images/s2_herbs_shrubs_trees.jpg',
+      alt: 'Comparison of Herb (Mint, Coriander), Shrub (Rose, Hibiscus) and Tree (Mango, Neem)'
+    },
     's2-plants': {
       caption: 'Leaf Venation & Root Type',
+      img: 'assets/quiz-images/s2_leaf_venation_roots.jpg',
+      alt: 'Reticulate venation with taproot vs parallel venation with fibrous roots',
       svg: `<svg viewBox="0 0 360 124" class="ive-visual-svg" role="img" aria-label="Reticulate vs Parallel Venation and Roots">
         <rect x="8" y="8" width="166" height="108" rx="12" fill="rgba(52,211,153,0.09)" stroke="rgba(52,211,153,0.45)" stroke-width="1.2"/>
         <text x="91" y="25" text-anchor="middle" fill="#34d399" font-size="10.5" font-weight="700">Reticulate + Taproot</text>
@@ -208,6 +215,8 @@
     },
     's4-materials': {
       caption: 'Magnetic vs Non-Magnetic Materials',
+      img: 'assets/quiz-images/s4_magnetic_materials.jpg',
+      alt: 'Horseshoe magnet attracting iron nails, paper clips and safety pin vs non-magnetic wood, plastic, rubber and glass',
       svg: `<svg viewBox="0 0 360 106" class="ive-visual-svg" role="img" aria-label="Magnetic vs Non-magnetic materials">
         <rect x="12" y="14" width="160" height="78" rx="12" fill="rgba(52,211,153,0.1)" stroke="#34d399" stroke-width="1.4"/>
         <text x="92" y="34" text-anchor="middle" fill="#34d399" font-size="10.5" font-weight="700">Magnetic (Attracted)</text>
@@ -221,6 +230,8 @@
     },
     's4-poles': {
       caption: 'Magnetic Poles Rule',
+      img: 'assets/quiz-images/s4_magnetic_poles.jpg',
+      alt: 'Unlike poles attract (N-S) and like poles repel (N-N) with magnetic field lines',
       svg: `<svg viewBox="0 0 360 108" class="ive-visual-svg" role="img" aria-label="Magnet Poles Attract and Repel">
         <rect x="10" y="10" width="162" height="88" rx="12" fill="rgba(52,211,153,0.08)" stroke="rgba(52,211,153,0.45)" stroke-width="1.2"/>
         <text x="91" y="28" text-anchor="middle" fill="#34d399" font-size="10" font-weight="700">Unlike Poles Attract</text>

@@ -29,7 +29,8 @@
       kind: 'concept',
       key: conceptId,
       reveal: entry.reveal || 'answer',
-      caption: entry.caption || ''
+      caption: entry.caption || '',
+      hasImg: Boolean(entry.img)
     };
   }
 
@@ -296,13 +297,18 @@
   }
 
   function resolveConceptVisual(subjectId, chapterNum, text, conceptId) {
+    const ch = Number(chapterNum) || 0;
+    const t = String(text || '').toLowerCase();
+
+    // 0. Topic-specific image override (e.g. Herb/Shrub/Tree questions under s2-plants)
+    if (subjectId === 'SCIENCE' && ch === 2 && /\b(herb|herbs|shrub|shrubs|tree|trees|mint|coriander|rose|woody stem|thick trunk|bushy)\b/.test(t) && CONCEPT_VISUALS['s2-herbs-shrubs']) {
+      return getByConceptId('s2-herbs-shrubs');
+    }
+
     // 1. Exact 1:1 micro-conceptId match (highest precision)
     if (conceptId && CONCEPT_VISUALS[conceptId]) {
       return getByConceptId(conceptId);
     }
-
-    const ch = Number(chapterNum) || 0;
-    const t = String(text || '').toLowerCase();
 
     // 2. Keyword fallback for legacy/blueprint questions without conceptId
     if (subjectId === 'SCIENCE') {
@@ -390,18 +396,22 @@
 
   function renderQuizVisual(spec, mode = 'prompt') {
     if (!spec) return '';
-    let svg = '';
+    let mediaHtml = '';
     if (spec.kind === 'concept') {
       const entry = CONCEPT_VISUALS[spec.key];
-      svg = entry && entry.svg ? entry.svg : '';
+      if (entry && entry.img) {
+        mediaHtml = `<img class="ive-visual-img" src="${esc(entry.img)}" alt="${esc(entry.alt || entry.caption || 'Concept diagram')}" loading="lazy" decoding="async" />`;
+      } else if (entry && entry.svg) {
+        mediaHtml = entry.svg;
+      }
     } else {
-      svg = renderParametricSvg(spec.type, spec.params || {}, mode);
+      mediaHtml = renderParametricSvg(spec.type, spec.params || {}, mode);
     }
-    if (!svg) return '';
+    if (!mediaHtml) return '';
     const caption = spec.caption ? `<span class="ive-visual-caption">${esc(spec.caption)}</span>` : '';
     return `
       <div class="ive-quiz-visual-card ${mode === 'answer' ? 'is-answer' : ''}">
-        <div class="ive-visual-svg-wrap">${svg}</div>
+        <div class="ive-visual-svg-wrap">${mediaHtml}</div>
         <div class="ive-visual-foot">
           ${caption}
           <button type="button" class="ive-visual-zoom-btn" onclick="DevamVisuals.openZoom(this.closest('.ive-quiz-visual-card'))" aria-label="Expand diagram" title="Expand diagram">⤢</button>
@@ -411,8 +421,9 @@
 
   function openZoom(cardEl) {
     if (!cardEl) return;
+    const imgEl = cardEl.querySelector('img');
     const svgEl = cardEl.querySelector('svg');
-    if (!svgEl) return;
+    if (!imgEl && !svgEl) return;
     let modal = document.getElementById('iveVisualZoomModal');
     if (!modal) {
       modal = document.createElement('div');
@@ -432,7 +443,10 @@
     }
     const body = modal.querySelector('.ive-visual-zoom-body');
     const cap = cardEl.querySelector('.ive-visual-caption');
-    body.innerHTML = svgEl.outerHTML + (cap ? `<div class="ive-visual-zoom-cap">${esc(cap.textContent)}</div>` : '');
+    const mediaOut = imgEl
+      ? `<img class="ive-visual-zoom-img" src="${esc(imgEl.getAttribute('src') || '')}" alt="${esc(imgEl.getAttribute('alt') || '')}" />`
+      : svgEl.outerHTML;
+    body.innerHTML = mediaOut + (cap ? `<div class="ive-visual-zoom-cap">${esc(cap.textContent)}</div>` : '');
     modal.classList.add('open');
   }
 

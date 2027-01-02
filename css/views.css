@@ -3518,6 +3518,21 @@
   height: auto;
   display: block;
 }
+.ive-visual-img {
+  width: 100%;
+  max-width: 520px;
+  height: auto;
+  display: block;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.ive-visual-zoom-img {
+  width: 100%;
+  max-height: 74vh;
+  object-fit: contain;
+  display: block;
+  border-radius: 12px;
+}
 .ive-visual-foot {
   display: flex;
   align-items: center;
