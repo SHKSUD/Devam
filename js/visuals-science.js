@@ -399,6 +399,8 @@
     },
     's7-thermometers': {
       caption: 'Clinical vs Laboratory Thermometer',
+      img: 'assets/quiz-images/s7_thermometers.jpg',
+      alt: 'Clinical thermometer (35-42 C with kink) vs Laboratory thermometer (-10 to 110 C immersed in beaker)',
       svg: `<svg viewBox="0 0 360 112" class="ive-visual-svg" role="img" aria-label="Clinical 35-42 C vs Laboratory -10 to 110 C thermometer">
         <rect x="12" y="12" width="160" height="88" rx="12" fill="rgba(251,113,133,0.1)" stroke="#fb7185"/>
         <text x="92" y="34" text-anchor="middle" fill="#fb7185" font-size="10.5" font-weight="700">Clinical</text>
@@ -490,6 +492,8 @@
     },
     's9-liquids': {
       caption: 'Liquid–Solid Separation Steps',
+      img: 'assets/quiz-images/s9_separation_liquids.jpg',
+      alt: 'Three sequential beaker steps: Sedimentation, Decantation and Filtration funnel',
       svg: `<svg viewBox="0 0 360 104" class="ive-visual-svg" role="img" aria-label="Sedimentation, decantation and filtration">
         <rect x="10" y="16" width="100" height="72" rx="10" fill="rgba(251,191,36,0.1)" stroke="#fbbf24"/>
         <text x="60" y="42" text-anchor="middle" fill="#fbbf24" font-size="9.5" font-weight="700">1. Sedimentation</text>
@@ -576,6 +580,8 @@
     },
     's11-renewable': {
       caption: 'Renewable vs Non-Renewable Resources',
+      img: 'assets/quiz-images/s11_renewable_resources.jpg',
+      alt: 'Renewable (Sun, Wind, Water, Trees) vs Non-renewable fossil fuels (Coal, Petroleum, Natural Gas)',
       svg: `<svg viewBox="0 0 360 104" class="ive-visual-svg" role="img" aria-label="Renewable vs Non-renewable resources">
         <rect x="12" y="14" width="160" height="76" rx="12" fill="rgba(52,211,153,0.12)" stroke="#34d399" stroke-width="1.4"/>
         <text x="92" y="34" text-anchor="middle" fill="#34d399" font-size="10.5" font-weight="700">Renewable</text>
