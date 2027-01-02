@@ -5,7 +5,7 @@
  * - Tier 2 (PDF_CACHE): Opened NCERT chapter & syllabus PDFs persisted across app-shell updates
  *   so students never lose hundreds of MBs of cached textbooks when code/styles update.
  */
-const APP_SHELL_CACHE = 'devam-shell-v3-ux94';
+const APP_SHELL_CACHE = 'devam-shell-v3-ux95';
 const PDF_CACHE = 'devam-pdfs-v1';
 
 const CORE_ASSETS = [
@@ -40,6 +40,21 @@ const CORE_ASSETS = [
   './assets/quiz-images/s7_thermometers.jpg',
   './assets/quiz-images/s9_separation_liquids.jpg',
   './assets/quiz-images/s11_renewable_resources.jpg',
+  './assets/quiz-images/s2_animals_real.jpg',
+  './assets/quiz-images/s3_nutrients_real.jpg',
+  './assets/quiz-images/s3_millets_real.jpg',
+  './assets/quiz-images/s5_measure_real.jpg',
+  './assets/quiz-images/s6_matter_real.jpg',
+  './assets/quiz-images/s8_evap_real.jpg',
+  './assets/quiz-images/s9_grains_real.jpg',
+  './assets/quiz-images/s9_other_real.jpg',
+  './assets/quiz-images/s10_living_real.jpg',
+  './assets/quiz-images/s10_germination_real.jpg',
+  './assets/quiz-images/s10_frog_lifecycle.jpg',
+  './assets/quiz-images/s11_resources_real.jpg',
+  './assets/quiz-images/s12_saptarishi_polestar.jpg',
+  './assets/quiz-images/s12_solar_real.jpg',
+  './assets/quiz-images/s12_universe_real.jpg',
   './js/quiz-engine.js',
   './js/tools.js',
   './js/views.js',

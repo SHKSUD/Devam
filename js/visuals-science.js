@@ -67,14 +67,14 @@
       </svg>`
     },
     's2-herbs-shrubs': {
-      caption: 'Herbs, Shrubs & Trees',
+      caption: 'Herbs, Shrubs & Trees (NCERT Fig. 2.3)',
       img: 'assets/quiz-images/s2_herbs_shrubs_trees.jpg',
-      alt: 'Comparison of Herb (Mint, Coriander), Shrub (Rose, Hibiscus) and Tree (Mango, Neem)'
+      alt: 'Real NCERT photos of Tomato herb, Rose shrub and Mango tree'
     },
     's2-plants': {
-      caption: 'Leaf Venation & Root Type',
+      caption: 'Leaf Venation & Root Systems (NCERT Fig. 2.4–2.5)',
       img: 'assets/quiz-images/s2_leaf_venation_roots.jpg',
-      alt: 'Reticulate venation with taproot vs parallel venation with fibrous roots',
+      alt: 'Real NCERT figures of Hibiscus reticulate leaf, Banana parallel leaf, Mustard taproot and Grass fibrous roots',
       svg: `<svg viewBox="0 0 360 124" class="ive-visual-svg" role="img" aria-label="Reticulate vs Parallel Venation and Roots">
         <rect x="8" y="8" width="166" height="108" rx="12" fill="rgba(52,211,153,0.09)" stroke="rgba(52,211,153,0.45)" stroke-width="1.2"/>
         <text x="91" y="25" text-anchor="middle" fill="#34d399" font-size="10.5" font-weight="700">Reticulate + Taproot</text>
@@ -102,7 +102,9 @@
       </svg>`
     },
     's2-animals': {
-      caption: 'Grouping Animals by Movement',
+      caption: 'Grouping Animals by Movement (NCERT Ch. 2)',
+      img: 'assets/quiz-images/s2_animals_real.jpg',
+      alt: 'Real NCERT photos of Fish (aquatic), Pigeon (aerial) and Tiger (terrestrial)',
       svg: `<svg viewBox="0 0 360 104" class="ive-visual-svg" role="img" aria-label="Animals grouped by habitat and movement">
         <rect x="10" y="14" width="106" height="76" rx="12" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="1.4"/>
         <text x="63" y="38" text-anchor="middle" fill="#38bdf8" font-size="10.5" font-weight="700">Swim (Fins)</text>
@@ -119,9 +121,9 @@
       </svg>`
     },
     's2-habitat': {
-      caption: 'Habitat Adaptations',
+      caption: 'Habitat Adaptations (NCERT Ch. 2)',
       img: 'assets/quiz-images/s2_habitat_adaptations.jpg',
-      alt: 'Desert cactus with spines, mountain deodar pine cone shape and aquatic lotus hollow stem',
+      alt: 'Real NCERT photos of Desert Cactus, Mountain Deodar Pine and Desert Camel',
       svg: `<svg viewBox="0 0 360 112" class="ive-visual-svg" role="img" aria-label="Desert cactus, mountain deodar pine and aquatic lotus adaptations">
         <rect x="8" y="10" width="108" height="92" rx="12" fill="rgba(251,191,36,0.1)" stroke="#fbbf24" stroke-width="1.3"/>
         <text x="62" y="29" text-anchor="middle" fill="#fbbf24" font-size="10" font-weight="700">Desert · Cactus</text>
@@ -139,7 +141,9 @@
       </svg>`
     },
     's3-nutrients': {
-      caption: 'Core Food Nutrients',
+      caption: 'Core Food Nutrients (NCERT Ch. 3)',
+      img: 'assets/quiz-images/s3_nutrients_real.jpg',
+      alt: 'Real NCERT food photos showing Carbohydrates, Proteins, Fats and Vitamins & Minerals',
       svg: `<svg viewBox="0 0 360 110" class="ive-visual-svg" role="img" aria-label="Balanced Diet Nutrients">
         <rect x="8" y="8" width="80" height="94" rx="12" fill="rgba(251,191,36,0.12)" stroke="#fbbf24" stroke-width="1.4"/>
         <text x="48" y="32" text-anchor="middle" fill="currentColor" font-size="11" font-weight="700">Carbs</text>
@@ -204,7 +208,9 @@
       </svg>`
     },
     's3-millets': {
-      caption: 'Millets — Nutri-Cereals',
+      caption: 'Millets — Nutri-Cereals (NCERT Ch. 3)',
+      img: 'assets/quiz-images/s3_millets_real.jpg',
+      alt: 'Real NCERT photos of green millet crop and roasted chana whole grains',
       svg: `<svg viewBox="0 0 360 100" class="ive-visual-svg" role="img" aria-label="Jowar, Bajra and Ragi nutri-cereals">
         <rect x="12" y="14" width="104" height="72" rx="12" fill="rgba(251,191,36,0.12)" stroke="#fbbf24"/>
         <text x="64" y="42" text-anchor="middle" fill="#fbbf24" font-size="11.5" font-weight="700">Jowar</text>
@@ -218,9 +224,9 @@
       </svg>`
     },
     's4-materials': {
-      caption: 'Magnetic vs Non-Magnetic Materials',
+      caption: 'Magnetic Materials & Shapes (NCERT Ch. 4)',
       img: 'assets/quiz-images/s4_magnetic_materials.jpg',
-      alt: 'Horseshoe magnet attracting iron nails, paper clips and safety pin vs non-magnetic wood, plastic, rubber and glass',
+      alt: 'Real NCERT photos of U-shaped magnet, hand holding bar magnet attracting clips and ring magnet',
       svg: `<svg viewBox="0 0 360 106" class="ive-visual-svg" role="img" aria-label="Magnetic vs Non-magnetic materials">
         <rect x="12" y="14" width="160" height="78" rx="12" fill="rgba(52,211,153,0.1)" stroke="#34d399" stroke-width="1.4"/>
         <text x="92" y="34" text-anchor="middle" fill="#34d399" font-size="10.5" font-weight="700">Magnetic (Attracted)</text>
@@ -233,9 +239,9 @@
       </svg>`
     },
     's4-poles': {
-      caption: 'Magnetic Poles Rule',
+      caption: 'Poles of a Magnet — Attraction & Repulsion (NCERT Fig. 4.4 & 4.8)',
       img: 'assets/quiz-images/s4_magnetic_poles.jpg',
-      alt: 'Unlike poles attract (N-S) and like poles repel (N-N) with magnetic field lines',
+      alt: 'Real NCERT photos of iron filings concentrated at N and S poles and bar magnets attracting and repelling on pencils',
       svg: `<svg viewBox="0 0 360 108" class="ive-visual-svg" role="img" aria-label="Magnet Poles Attract and Repel">
         <rect x="10" y="10" width="162" height="88" rx="12" fill="rgba(52,211,153,0.08)" stroke="rgba(52,211,153,0.45)" stroke-width="1.2"/>
         <text x="91" y="28" text-anchor="middle" fill="#34d399" font-size="10" font-weight="700">Unlike Poles Attract</text>
@@ -256,9 +262,9 @@
       </svg>`
     },
     's4-compass': {
-      caption: 'Magnetic Compass Aligns N–S',
+      caption: 'Freely Suspended Magnet & Compass (NCERT Fig. 4.5–4.6)',
       img: 'assets/quiz-images/s4_compass.jpg',
-      alt: 'Freely suspended bar magnet aligning North-South beside a magnetic compass dial',
+      alt: 'Real NCERT figures of a freely suspended bar magnet and magnetic compass',
       svg: `<svg viewBox="0 0 360 112" class="ive-visual-svg" role="img" aria-label="Compass aligning North-South">
         <circle cx="180" cy="56" r="38" fill="rgba(56,189,248,0.08)" stroke="#38bdf8" stroke-width="1.5"/>
         <polygon points="180,22 173,56 187,56" fill="#ef4444"/>
@@ -290,7 +296,9 @@
       </svg>`
     },
     's5-measure': {
-      caption: 'Parallax-Free Eye Position',
+      caption: 'Measuring Length Correctly (NCERT Ch. 5)',
+      img: 'assets/quiz-images/s5_measure_real.jpg',
+      alt: 'Real NCERT photos of ruler aligned with pencil and flexible measuring tape',
       svg: `<svg viewBox="0 0 360 112" class="ive-visual-svg" role="img" aria-label="Correct eye position directly above scale mark">
         <line x1="180" y1="24" x2="180" y2="74" stroke="#34d399" stroke-width="2"/>
         <circle cx="180" cy="20" r="8" fill="rgba(52,211,153,0.28)" stroke="#34d399" stroke-width="1.5"/>
@@ -369,7 +377,9 @@
       </svg>`
     },
     's6-matter': {
-      caption: 'What Defines Matter?',
+      caption: 'Matter Has Mass & Volume (NCERT Ch. 6)',
+      img: 'assets/quiz-images/s6_matter_real.jpg',
+      alt: 'Real NCERT photos of digital balance showing 44.92 g mass and water tumblers showing volume',
       svg: `<svg viewBox="0 0 360 100" class="ive-visual-svg" role="img" aria-label="Matter has mass and occupies space">
         <rect x="18" y="18" width="144" height="64" rx="14" fill="rgba(56,189,248,0.14)" stroke="#38bdf8" stroke-width="1.5"/>
         <text x="90" y="45" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="700">Has Mass</text>
@@ -398,9 +408,9 @@
       </svg>`
     },
     's7-thermometers': {
-      caption: 'Clinical vs Laboratory Thermometer',
+      caption: 'Clinical & Laboratory Thermometers (NCERT Ch. 7)',
       img: 'assets/quiz-images/s7_thermometers.jpg',
-      alt: 'Clinical thermometer (35-42 C with kink) vs Laboratory thermometer (-10 to 110 C immersed in beaker)',
+      alt: 'Real NCERT photos of digital clinical thermometer showing 37.0 C and reading a laboratory thermometer immersed in water',
       svg: `<svg viewBox="0 0 360 112" class="ive-visual-svg" role="img" aria-label="Clinical 35-42 C vs Laboratory -10 to 110 C thermometer">
         <rect x="12" y="12" width="160" height="88" rx="12" fill="rgba(251,113,133,0.1)" stroke="#fb7185"/>
         <text x="92" y="34" text-anchor="middle" fill="#fb7185" font-size="10.5" font-weight="700">Clinical</text>
@@ -437,7 +447,9 @@
       </svg>`
     },
     's8-evap': {
-      caption: 'Factors Speeding Up Evaporation',
+      caption: 'Condensation & Evaporative Cooling (NCERT Ch. 8)',
+      img: 'assets/quiz-images/s8_evap_real.jpg',
+      alt: 'Real NCERT photos of condensation droplets on cold glass, earthen pot Matka and morning dew',
       svg: `<svg viewBox="0 0 360 100" class="ive-visual-svg" role="img" aria-label="Surface area, heat and wind speed up evaporation">
         <rect x="10" y="16" width="106" height="68" rx="12" fill="rgba(56,189,248,0.12)" stroke="#38bdf8"/>
         <text x="63" y="44" text-anchor="middle" fill="#38bdf8" font-size="10.5" font-weight="700">Surface Area ↑</text>
@@ -470,7 +482,9 @@
       </svg>`
     },
     's9-grains': {
-      caption: 'Dry Separation Methods',
+      caption: 'Sieving & Winnowing (NCERT Ch. 9)',
+      img: 'assets/quiz-images/s9_grains_real.jpg',
+      alt: 'Real NCERT photo of hands sieving flour and winnowing husk from grain',
       svg: `<svg viewBox="0 0 360 104" class="ive-visual-svg" role="img" aria-label="Handpicking, threshing, winnowing and sieving">
         <rect x="8" y="12" width="80" height="78" rx="10" fill="rgba(251,113,133,0.1)" stroke="#fb7185"/>
         <text x="48" y="36" text-anchor="middle" fill="#fb7185" font-size="9" font-weight="700">Handpicking</text>
@@ -491,9 +505,9 @@
       </svg>`
     },
     's9-liquids': {
-      caption: 'Liquid–Solid Separation Steps',
+      caption: 'Lab Filtration & Evaporation (NCERT Ch. 9)',
       img: 'assets/quiz-images/s9_separation_liquids.jpg',
-      alt: 'Three sequential beaker steps: Sedimentation, Decantation and Filtration funnel',
+      alt: 'Real NCERT lab photos of folding filter paper, glass funnel filtration and china dish evaporation',
       svg: `<svg viewBox="0 0 360 104" class="ive-visual-svg" role="img" aria-label="Sedimentation, decantation and filtration">
         <rect x="10" y="16" width="100" height="72" rx="10" fill="rgba(251,191,36,0.1)" stroke="#fbbf24"/>
         <text x="60" y="42" text-anchor="middle" fill="#fbbf24" font-size="9.5" font-weight="700">1. Sedimentation</text>
@@ -509,7 +523,9 @@
       </svg>`
     },
     's9-other': {
-      caption: 'Evaporation, Churning & Magnetic Separation',
+      caption: 'Magnetic Separation, Evaporation & Churning (NCERT Ch. 9)',
+      img: 'assets/quiz-images/s9_other_real.jpg',
+      alt: 'Real NCERT photos of electromagnet scrap crane, salt evaporation dish and butter churning',
       svg: `<svg viewBox="0 0 360 100" class="ive-visual-svg" role="img" aria-label="Evaporation, churning and magnetic separation">
         <rect x="10" y="14" width="106" height="72" rx="12" fill="rgba(167,139,250,0.12)" stroke="#a78bfa"/>
         <text x="63" y="42" text-anchor="middle" fill="#a78bfa" font-size="10" font-weight="700">Evaporation</text>
@@ -523,7 +539,9 @@
       </svg>`
     },
     's10-living': {
-      caption: 'Characteristics of Living Things',
+      caption: 'Response to Stimuli in Plants (NCERT Ch. 10)',
+      img: 'assets/quiz-images/s10_living_real.jpg',
+      alt: 'Real NCERT photos of Mimosa touch-me-not plant and insectivorous Drosera plant',
       svg: `<svg viewBox="0 0 360 104" class="ive-visual-svg" role="img" aria-label="Six traits of living organisms">
         <rect x="12" y="12" width="106" height="34" rx="8" fill="rgba(52,211,153,0.14)" stroke="#34d399"/><text x="65" y="33" text-anchor="middle" fill="currentColor" font-size="10" font-weight="600">Grow</text>
         <rect x="127" y="12" width="106" height="34" rx="8" fill="rgba(56,189,248,0.14)" stroke="#38bdf8"/><text x="180" y="33" text-anchor="middle" fill="currentColor" font-size="10" font-weight="600">Respire / Breathe</text>
@@ -534,7 +552,9 @@
       </svg>`
     },
     's10-germination': {
-      caption: 'Conditions for Seed Germination',
+      caption: 'Seed Germination & Tropism (NCERT Ch. 10)',
+      img: 'assets/quiz-images/s10_germination_real.jpg',
+      alt: 'Real NCERT experiment photos showing root growing downward and shoot bending toward sunlight',
       svg: `<svg viewBox="0 0 360 100" class="ive-visual-svg" role="img" aria-label="Water, air and warmth needed for seed germination">
         <rect x="12" y="28" width="76" height="44" rx="10" fill="rgba(56,189,248,0.16)" stroke="#38bdf8"/>
         <text x="50" y="54" text-anchor="middle" fill="currentColor" font-size="10" font-weight="700">Water</text>
@@ -550,7 +570,9 @@
       </svg>`
     },
     's10-lifecycle': {
-      caption: 'Frog Life Cycle',
+      caption: 'Frog Life Cycle (NCERT Ch. 10)',
+      img: 'assets/quiz-images/s10_frog_lifecycle.jpg',
+      alt: 'Official NCERT diagram of Frog Life Cycle: Eggs, Tadpole, Froglet and Adult Frog',
       svg: `<svg viewBox="0 0 360 100" class="ive-visual-svg" role="img" aria-label="Frog life cycle from egg to tadpole to froglet to adult frog">
         <rect x="8" y="26" width="72" height="44" rx="10" fill="rgba(56,189,248,0.16)" stroke="#38bdf8"/>
         <text x="44" y="52" text-anchor="middle" fill="currentColor" font-size="10" font-weight="700">Eggs</text>
@@ -567,7 +589,9 @@
       </svg>`
     },
     's11-resources': {
-      caption: 'Air Composition & Natural Resources',
+      caption: 'Natural Resources — Water, Rocks & Minerals (NCERT Ch. 11)',
+      img: 'assets/quiz-images/s11_resources_real.jpg',
+      alt: 'Real NCERT photos of historic Indian Stepwell Bawadi, rock quarry and natural mineral crystals',
       svg: `<svg viewBox="0 0 360 106" class="ive-visual-svg" role="img" aria-label="Air composition: 78 percent Nitrogen, 21 percent Oxygen, 1 percent other gases">
         <text x="180" y="26" text-anchor="middle" fill="currentColor" font-size="11" font-weight="700">Composition of Earth's Air</text>
         <rect x="20" y="38" width="249" height="30" rx="6" fill="rgba(56,189,248,0.45)" stroke="#38bdf8"/>
@@ -594,7 +618,9 @@
       </svg>`
     },
     's12-stars': {
-      caption: 'Saptarishi → Pole Star (Dhruva)',
+      caption: 'Constellations & Pole Star (NCERT Ch. 12)',
+      img: 'assets/quiz-images/s12_saptarishi_polestar.jpg',
+      alt: 'Real NCERT night-sky photos of Big Dipper pointing to Pole Star and Orion pointing to Sirius',
       svg: `<svg viewBox="0 0 360 112" class="ive-visual-svg" role="img" aria-label="Finding Pole Star using Saptarishi Big Dipper pointer stars">
         <polyline points="62,74 96,68 124,72 150,82 178,84 182,58 152,58 150,82" fill="none" stroke="#38bdf8" stroke-width="1.5"/>
         <circle cx="62" cy="74" r="3.2" fill="#e0f2fe"/><circle cx="96" cy="68" r="3.2" fill="#e0f2fe"/>
@@ -608,7 +634,9 @@
       </svg>`
     },
     's12-solar': {
-      caption: 'Our Solar System (8 Planets)',
+      caption: 'Solar System, Moon & Comet (NCERT Ch. 12)',
+      img: 'assets/quiz-images/s12_solar_real.jpg',
+      alt: 'Real NCERT astronomy photos of the Solar System, Moon craters and a Comet',
       svg: `<svg viewBox="0 0 360 100" class="ive-visual-svg" role="img" aria-label="Solar System planet order">
         <circle cx="24" cy="50" r="18" fill="#fbbf24"/>
         <circle cx="64" cy="50" r="4.5" fill="#94a3b8"/>
@@ -632,7 +660,9 @@
       </svg>`
     },
     's12-universe': {
-      caption: 'Cosmic Scale Hierarchy',
+      caption: 'Milky Way Galaxy & Hanle Observatory (NCERT Ch. 12)',
+      img: 'assets/quiz-images/s12_universe_real.jpg',
+      alt: 'Real NCERT astrophotography of Milky Way galaxy and Indian Astronomical Observatory at Hanle, Ladakh',
       svg: `<svg viewBox="0 0 360 110" class="ive-visual-svg" role="img" aria-label="Nested rings: Earth inside Solar System inside Milky Way inside Universe">
         <ellipse cx="180" cy="55" rx="154" ry="44" fill="rgba(167,139,250,0.08)" stroke="#a78bfa"/>
         <text x="180" y="21" text-anchor="middle" fill="#a78bfa" font-size="8.5" font-weight="700">Universe</text>
