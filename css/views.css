@@ -3518,13 +3518,50 @@
   height: auto;
   display: block;
 }
+.ive-quiz-visual-card.is-img {
+  padding: 0;
+  border: none;
+  background: transparent;
+  margin: 12px 0 4px;
+}
+.ive-visual-img-frame {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+  max-width: 560px;
+}
 .ive-visual-img {
   width: 100%;
-  max-width: 520px;
+  max-width: 560px;
   height: auto;
   display: block;
-  border-radius: 12px;
+  border-radius: 14px;
   border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+.ive-visual-zoom-fab {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #f8fafc;
+  font-size: 13px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.ive-visual-zoom-fab:hover {
+  background: rgba(15, 23, 42, 0.92);
+}
+.ive-visual-img-cap {
+  margin-top: 6px;
 }
 .ive-visual-zoom-img {
   width: 100%;

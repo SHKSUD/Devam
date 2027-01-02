@@ -408,7 +408,18 @@
       mediaHtml = renderParametricSvg(spec.type, spec.params || {}, mode);
     }
     if (!mediaHtml) return '';
+    const isImg = Boolean(spec.kind === 'concept' && CONCEPT_VISUALS[spec.key] && CONCEPT_VISUALS[spec.key].img);
     const caption = spec.caption ? `<span class="ive-visual-caption">${esc(spec.caption)}</span>` : '';
+    if (isImg) {
+      return `
+      <div class="ive-quiz-visual-card is-img ${mode === 'answer' ? 'is-answer' : ''}">
+        <div class="ive-visual-img-frame">
+          ${mediaHtml}
+          <button type="button" class="ive-visual-zoom-fab" onclick="DevamVisuals.openZoom(this.closest('.ive-quiz-visual-card'))" aria-label="Expand image" title="Expand image">⤢</button>
+        </div>
+        ${caption ? `<div class="ive-visual-img-cap">${caption}</div>` : ''}
+      </div>`;
+    }
     return `
       <div class="ive-quiz-visual-card ${mode === 'answer' ? 'is-answer' : ''}">
         <div class="ive-visual-svg-wrap">${mediaHtml}</div>

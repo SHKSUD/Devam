@@ -120,6 +120,8 @@
     },
     's2-habitat': {
       caption: 'Habitat Adaptations',
+      img: 'assets/quiz-images/s2_habitat_adaptations.jpg',
+      alt: 'Desert cactus with spines, mountain deodar pine cone shape and aquatic lotus hollow stem',
       svg: `<svg viewBox="0 0 360 112" class="ive-visual-svg" role="img" aria-label="Desert cactus, mountain deodar pine and aquatic lotus adaptations">
         <rect x="8" y="10" width="108" height="92" rx="12" fill="rgba(251,191,36,0.1)" stroke="#fbbf24" stroke-width="1.3"/>
         <text x="62" y="29" text-anchor="middle" fill="#fbbf24" font-size="10" font-weight="700">Desert · Cactus</text>
@@ -163,6 +165,8 @@
     },
     's3-tests': {
       caption: 'Lab Nutrient Tests',
+      img: 'assets/quiz-images/s3_food_tests.jpg',
+      alt: 'Iodine starch test turning blue-black, paper fat oily patch test and CuSO4 NaOH protein violet test',
       svg: `<svg viewBox="0 0 360 112" class="ive-visual-svg" role="img" aria-label="Starch, Fat and Protein lab tests">
         <rect x="10" y="12" width="106" height="88" rx="12" fill="rgba(59,130,246,0.14)" stroke="#60a5fa" stroke-width="1.4"/>
         <circle cx="63" cy="40" r="14" fill="#1e3a8a" stroke="#93c5fd" stroke-width="1.5"/>
@@ -253,6 +257,8 @@
     },
     's4-compass': {
       caption: 'Magnetic Compass Aligns N–S',
+      img: 'assets/quiz-images/s4_compass.jpg',
+      alt: 'Freely suspended bar magnet aligning North-South beside a magnetic compass dial',
       svg: `<svg viewBox="0 0 360 112" class="ive-visual-svg" role="img" aria-label="Compass aligning North-South">
         <circle cx="180" cy="56" r="38" fill="rgba(56,189,248,0.08)" stroke="#38bdf8" stroke-width="1.5"/>
         <polygon points="180,22 173,56 187,56" fill="#ef4444"/>
@@ -300,6 +306,8 @@
     },
     's5-motion': {
       caption: 'Four Types of Motion',
+      img: 'assets/quiz-images/s5_motion_types.jpg',
+      alt: 'Linear, circular, rotational and oscillatory types of motion',
       svg: `<svg viewBox="0 0 360 108" class="ive-visual-svg" role="img" aria-label="Linear, circular, rotational and oscillatory motion">
         <rect x="8" y="12" width="80" height="84" rx="10" fill="rgba(56,189,248,0.1)" stroke="#38bdf8"/>
         <line x1="22" y1="48" x2="74" y2="48" stroke="#38bdf8" stroke-width="2.2"/>
@@ -339,6 +347,8 @@
     },
     's6-properties': {
       caption: 'Light Transmission & Properties',
+      img: 'assets/quiz-images/s6_light_transmission.jpg',
+      alt: 'Light beams hitting transparent glass, translucent frosted pane and opaque wooden board',
       svg: `<svg viewBox="0 0 360 108" class="ive-visual-svg" role="img" aria-label="Transparent, Translucent and Opaque light rays">
         <rect x="8" y="10" width="108" height="88" rx="10" fill="rgba(56,189,248,0.08)" stroke="#38bdf8" stroke-width="1.2"/>
         <text x="62" y="28" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="700">Transparent</text>
@@ -440,6 +450,8 @@
     },
     's8-cycle': {
       caption: 'The Water Cycle',
+      img: 'assets/quiz-images/s8_water_cycle.jpg',
+      alt: 'The water cycle loop: evaporation, condensation, precipitation rain and collection',
       svg: `<svg viewBox="0 0 360 108" class="ive-visual-svg" role="img" aria-label="Water cycle evaporation, condensation, rain, collection">
         <rect x="10" y="34" width="76" height="40" rx="10" fill="rgba(56,189,248,0.16)" stroke="#38bdf8"/>
         <text x="48" y="58" text-anchor="middle" fill="currentColor" font-size="9.5" font-weight="700">Collection</text>
