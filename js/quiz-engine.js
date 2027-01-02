@@ -249,7 +249,12 @@ function buildDynamicQuizPool(subjectId, chapterNum = null) {
     if (!key || seenQ.has(key)) return;
     seenQ.add(key);
     if (!item.visual && typeof window.DevamVisuals !== 'undefined') {
-      item.visual = window.DevamVisuals.resolveConceptVisual(subjectId, item.chapterNum, `${item.question || ''} ${item.explanation || ''}`);
+      item.visual = window.DevamVisuals.resolveConceptVisual(
+        subjectId,
+        item.chapterNum,
+        `${item.question || ''} ${item.explanation || ''}`,
+        item.conceptId || null
+      );
     }
     pool.push(item);
   };
@@ -621,7 +626,10 @@ function renderQuizCard() {
     ? window.DevamVisuals.renderQuizVisual(q.visual, checked ? 'answer' : 'prompt')
     : '';
   const hintVisualHtml = (hasVis && q.visual.reveal === 'hint')
-    ? window.DevamVisuals.renderQuizVisual(q.visual, checked ? 'answer' : 'prompt')
+    ? window.DevamVisuals.renderQuizVisual(q.visual, 'prompt')
+    : '';
+  const answerVisualHtml = (hasVis && (q.visual.reveal === 'answer' || q.visual.reveal === 'hint'))
+    ? window.DevamVisuals.renderQuizVisual(q.visual, 'answer')
     : '';
 
   container.innerHTML = `
@@ -676,7 +684,7 @@ function renderQuizCard() {
     ${checked ? `
       <div class="ive-quiz-inline-note">
         <strong>${sel === q.correct ? 'Correct.' : 'Not quite.'}</strong> ${escapeHtml(q.explanation || '')}
-        ${hintVisualHtml}
+        ${answerVisualHtml}
       </div>
     ` : ''}
 
